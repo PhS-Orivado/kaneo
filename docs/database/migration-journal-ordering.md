@@ -97,3 +97,26 @@ databases that applied 0075 will apply 0076 on the next API startup.
 The historical `when` violations at entries 5-6 and 24-26 documented under
 "Known Remaining Anomalies" are pre-existing on both sides of the sync and
 were deliberately left untouched.
+
+## Upstream Sync Renumbering (2026-11-29)
+
+Upstream `usekaneo/kaneo` added four migrations at journal indexes 74-77
+(`0074_repair_legacy_credential_accounts`, `0075_plugins`,
+`0076_scheduled_job_occurrence`, `0077_durable_label_deletion_effects`). This
+fork owns indexes 73-76, so the upstream migrations were renumbered rather
+than overwriting the fork's entries:
+
+| upstream tag | fork idx | fork tag | `when` (unchanged) |
+| --- | --- | --- | --- |
+| `0074_repair_legacy_credential_accounts` | 77 | `0077_repair_legacy_credential_accounts` | `1795806906994` |
+| `0075_plugins` | 78 | `0078_plugins` | `1795859344312` |
+| `0076_scheduled_job_occurrence` | 79 | `0079_scheduled_job_occurrence` | `1795859806847` |
+| `0077_durable_label_deletion_effects` | 80 | `0080_durable_label_deletion_effects` | `1795863592749` |
+
+The SQL files and `meta/` snapshots were renamed to match
+(`0077`-`0080`), and the snapshot `prevId` chain was verified to link
+unbroken from the fork's `0076_thick_talisman` snapshot through the four
+renumbered upstream snapshots. All four `when` values are higher than
+`0076_thick_talisman` (`1793798733016`), so journal monotonicity is
+preserved and existing databases apply the new migrations on the next API
+startup.
