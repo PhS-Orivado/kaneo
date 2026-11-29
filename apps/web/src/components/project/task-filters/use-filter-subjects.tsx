@@ -2,7 +2,7 @@ import { parseDateCondition } from "@/lib/task-filters/date-condition";
 import { formatDateCondition } from "./format-date-condition";
 import { CalendarDays, CircleDot, Rocket, Tag, UserRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { SPRINT_FILTER_VALUES } from "@/hooks/use-task-filters";
+import { SPRINT_FILTER_VALUES } from "@/lib/task-filters/sprint-filter-values";
 import { getColumnIcon } from "@/lib/column";
 import { getPriorityLabel } from "@/lib/i18n/domain";
 import { getPriorityIcon } from "@/lib/priority";

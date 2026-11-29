@@ -16,7 +16,7 @@ import useGetLabelsByWorkspace from "@/hooks/queries/label/use-get-labels-by-wor
 import { useGetSprints } from "@/hooks/queries/sprint/use-get-sprints";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import useGetProjectMembers from "@/hooks/queries/workspace-users/use-get-project-members";
-import { SPRINT_FILTER_VALUES } from "@/hooks/use-task-filters";
+import { SPRINT_FILTER_VALUES } from "@/lib/task-filters/sprint-filter-values";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { PriorityGlyph } from "@/components/task-chips/priority-glyph";
 import { type ToastIcon, toast } from "@/lib/toast";
