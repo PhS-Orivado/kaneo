@@ -120,3 +120,23 @@ renumbered upstream snapshots. All four `when` values are higher than
 `0076_thick_talisman` (`1793798733016`), so journal monotonicity is
 preserved and existing databases apply the new migrations on the next API
 startup.
+
+## Upstream Sync Renumbering (2026-11-30)
+
+Upstream `usekaneo/kaneo` added `0078_tangled_integration` at journal index
+78. This fork already owns indexes 77-80 (the renumbered upstream migrations
+from 2026-11-29 plus the fork's own entries), so the new upstream migration
+was renumbered rather than appended to the upstream numbering:
+
+| upstream tag | fork idx | fork tag | `when` (unchanged) |
+| --- | --- | --- | --- |
+| `0078_tangled_integration` | 81 | `0081_tangled_integration` | `1795887239165` |
+
+The SQL file and `meta/` snapshot were renamed to match
+(`apps/api/drizzle/0081_tangled_integration.sql`,
+`apps/api/drizzle/meta/0081_snapshot.json`), and the snapshot's `prevId`
+(`2a82ac97-4053-4f14-9da8-9def1ea6dccb`) matches the fork's `0080` snapshot
+`id`, keeping the chain unbroken. The `when` value is higher than
+`0080_durable_label_deletion_effects` (`1795863592749`), so journal
+monotonicity is preserved and existing databases apply the migration on the
+next API startup.
