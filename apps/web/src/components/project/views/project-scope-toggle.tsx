@@ -27,7 +27,8 @@ export function ProjectScopeToggle({
       className="flex h-7 shrink-0 items-center gap-0.5 rounded-lg border border-border/80 bg-background p-0.5 dark:bg-input/32"
     >
       <ProjectScopeLink
-        view={onBacklog || onSprints ? tasksView : currentView}
+        view={tasksView}
+        currentView={currentView}
         workspaceId={workspaceId}
         projectId={projectId}
         active={!onBacklog && !onSprints}
@@ -37,6 +38,7 @@ export function ProjectScopeToggle({
       </ProjectScopeLink>
       <ProjectScopeLink
         view="backlog"
+        currentView={currentView}
         workspaceId={workspaceId}
         projectId={projectId}
         active={onBacklog}
@@ -46,6 +48,7 @@ export function ProjectScopeToggle({
       </ProjectScopeLink>
       <ProjectScopeLink
         view="sprints"
+        currentView={currentView}
         workspaceId={workspaceId}
         projectId={projectId}
         active={onSprints}

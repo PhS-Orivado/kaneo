@@ -26,6 +26,7 @@ export type ProjectRoute =
   | "calendar"
   | "sprints"
   | PluginLayoutId;
+export type BoardLayout = "board" | "list";
 
 export const PROJECT_ROUTE_PATHS = {
   board: "/dashboard/workspace/$workspaceId/project/$projectId/board",
@@ -82,6 +83,22 @@ export function resolveProjectView(
 
 // Board, list and calendar are task layouts; backlog and sprints are
 // their own full pages and stay out of the layout switch.
+export function parseTaskLayout(value: unknown): TaskLayout | undefined {
+  if (
+    value === "board" ||
+    value === "list" ||
+    value === "calendar" ||
+    isPluginLayoutId(value)
+  ) {
+    return value;
+  }
+}
+
+export function parseBoardLayout(value: unknown): BoardLayout | undefined {
+  return value === "board" || value === "list" ? value : undefined;
+}
+
+
 export const TASK_LAYOUTS = PROJECT_VIEWS.filter(
   (view) => view.id !== "backlog" && view.id !== "sprints",
 );
