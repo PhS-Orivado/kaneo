@@ -156,6 +156,13 @@
 				"statusLoadError": "Project statuses couldn’t be loaded."
 			}
 		},
+		"plugins": {
+			"commandFailed": "प्लगइन कमांड विफल रहा",
+			"failedToLoad": "यह प्लगइन लोड नहीं हो सका",
+			"openTaskFailed": "कार्य नहीं खोला जा सका",
+			"unavailable": "यह प्लगइन व्यू उपलब्ध नहीं है",
+			"layoutPageTitle": "{{name}} / {{view}}"
+		},
 		"editor": {
 			"link": {
 				"label": "लिंक URL",
@@ -757,7 +764,6 @@
 			"selectViewMode": "दृश्य मोड चुनें",
 			"board": "बोर्ड",
 			"list": "सूची",
-			"gantt": "गैंट",
 			"priorityIcons": "प्राथमिकता आइकन",
 			"priorityIconsDescription": "कार्ड, पंक्तियों और मेनू में कार्य की प्राथमिकता कैसी दिखती है।",
 			"priorityIconsMarks": "निशान",
@@ -773,7 +779,8 @@
 			"priority": "प्राथमिकता",
 			"projectBackgrounds": "Project backgrounds",
 			"projectBackgroundsDescription": "प्रोजेक्ट द्वारा अपने बोर्ड के पीछे सेट की गई छवि दिखाएँ।",
-			"advancedTitle": "उन्नत"
+			"advancedTitle": "उन्नत",
+			"gantt": "गैंट"
 		},
 		"managedProfile": {
 			"note": "आपके संगठन द्वारा प्रबंधित।",
@@ -1069,7 +1076,9 @@
 			"validation": {
 				"nameRequired": "भूमिका का नाम आवश्यक है",
 				"nameExists": "इस नाम की भूमिका पहले से मौजूद है",
-				"permissionRequired": "कम से कम एक अनुमति चुनी जानी चाहिए"
+				"permissionRequired": "कम से कम एक अनुमति चुनी जानी चाहिए",
+				"nameTooLong": "Role name must be 64 characters or fewer",
+				"noCommas": "Role name may not contain commas"
 			},
 			"toast": {
 				"created": "भूमिका बनाई गई",
@@ -1211,7 +1220,8 @@
 			"connect": "कनेक्ट करें",
 			"configure": "कॉन्फ़िगर करें",
 			"done": "हो गया",
-			"turnedOffByAdmin": "Turned off by an administrator"
+			"turnedOffByAdmin": "Turned off by an administrator",
+			"tangledSectionSubtitle": "Link Tangled branches to tasks and automate task status."
 		},
 		"projectVisibility": {
 			"pageTitle": "प्रोजेक्ट दृश्यता",
@@ -1422,7 +1432,9 @@
 			"validation": {
 				"botTokenInvalid": "वैध Telegram बॉट टोकन दर्ज करें",
 				"chatIdRequired": "चैट ID आवश्यक है",
-				"threadIdInvalid": "वैध टॉपिक ID दर्ज करें"
+				"threadIdInvalid": "वैध टॉपिक ID दर्ज करें",
+				"botTokenRequiredForServer": "Enter the bot token again to use a different server",
+				"serverUrlInvalid": "Enter a valid server URL, for example https://tg.example.com"
 			},
 			"toast": {
 				"saved": "Telegram एकीकरण सफलतापूर्वक सहेजा गया",
@@ -1437,6 +1449,9 @@
 			"botTokenPlaceholder": "123456789:AAExampleBotToken",
 			"botTokenHint": "BotFather के साथ बॉट बनाएँ और इसका टोकन यहाँ चिपकाएँ।",
 			"botTokenHintConfigured": "मौजूदा टोकन: {{token}}",
+			"serverUrlHint": "Optional. Set this if you run your own Bot API server. Leave empty to use api.telegram.org.",
+			"serverUrlLabel": "Bot API server URL",
+			"serverUrlPlaceholder": "https://api.telegram.org",
 			"chatIdLabel": "चैट ID",
 			"chatIdPlaceholder": "-1001234567890 या @team_updates",
 			"threadIdLabel": "टॉपिक ID",
@@ -1496,7 +1511,8 @@
 				"pr_opened": "पुल रिक्वेस्ट खोली गई",
 				"pr_merged": "पुल रिक्वेस्ट मर्ज हुई",
 				"issue_opened": "इश्यू खोला गया",
-				"issue_closed": "इश्यू बंद हुआ"
+				"issue_closed": "इश्यू बंद हुआ",
+				"issue_reopened": "इश्यू फिर से खोला गया"
 			},
 			"connectMore": "{{providers}} को भी ऑटोमेट करने के लिए उन्हें <link>एकीकरण</link> में कनेक्ट करें।",
 			"dontMove": "न ले जाएँ",
@@ -1988,6 +2004,43 @@
 				"title": "सदस्यता लेने के लिए धन्यवाद",
 				"description": "भुगतान प्राप्त हुआ। पुष्टि होते ही नीचे दी गई योजना अपडेट हो जाएगी।"
 			}
+		},
+		"workspacePlugins": {
+			"empty": {
+				"description": "प्लगइन इंस्टेंस व्यवस्थापक द्वारा kaneo.config.ts में जोड़े जाते हैं। इंस्टॉल होने के बाद प्लगइन यहाँ दिखाई देता है, ताकि वर्कस्पेस व्यवस्थापक उसे चालू कर सकें।",
+				"link": "प्लगइन के बारे में जानें",
+				"title": "कोई प्लगइन इंस्टॉल नहीं है"
+			},
+			"enable": "{{name}} सक्षम करें",
+			"form": {
+				"none": "कोई नहीं",
+				"save": "सेटिंग सहेजें",
+				"secretCancel": "रद्द करें",
+				"secretClear": "साफ़ करें",
+				"secretConfigured": "कॉन्फ़िगर किया गया",
+				"secretPlaceholder": "नया मान दर्ज करें",
+				"secretReplace": "बदलें",
+				"secretUndo": "पूर्ववत करें",
+				"secretWillClear": "सहेजने पर साफ़ हो जाएगा",
+				"selectPlaceholder": "कोई विकल्प चुनें"
+			},
+			"loadError": "प्लगइन लोड नहीं हो सके। फिर से प्रयास करने के लिए पेज रिफ़्रेश करें।",
+			"pageTitle": "प्लगइन सेटिंग",
+			"status": {
+				"failed": "लोड करने में विफल",
+				"loaded": "सक्रिय",
+				"loading": "लोड हो रहा है"
+			},
+			"subtitle": "चुनें कि यह वर्कस्पेस कौन से इंस्टॉल किए गए प्लगइन उपयोग करता है और उन्हें कॉन्फ़िगर करें।",
+			"title": "प्लगइन",
+			"toast": {
+				"disabled": "{{name}} अक्षम किया गया",
+				"enabled": "{{name}} सक्षम किया गया",
+				"invalid": "कुछ सेटिंग पर ध्यान देना आवश्यक है",
+				"saved": "प्लगइन सेटिंग सहेजी गईं",
+				"updateError": "प्लगइन अपडेट नहीं हो सका"
+			},
+			"builtIn": "अंतर्निहित"
 		},
 		"syncRules": {
 			"addLabel": "Add label",
@@ -2555,6 +2608,7 @@
 				"roleDeleted": "Role deleted",
 				"roleUpdated": "Role updated",
 				"instanceSettingsUpdated": "Updated instance settings",
+				"pluginDataPurged": "प्लगइन डेटा मिटाया गया",
 				"webhookCreated": "Created webhook",
 				"webhookDeleted": "Deleted webhook",
 				"webhookSecretRotated": "Rotated webhook secret",
@@ -2872,6 +2926,43 @@
 			"url": "URL",
 			"save": "Save"
 		},
+		"tangledIntegration": {
+			"active": "Enable this connection",
+			"baseUrl": "Tangled read API origin",
+			"branchPattern": "Branch naming pattern",
+			"connect": "Connect Tangled",
+			"disconnectDescription": "This removes the connection and its managed links. Manual links and tasks remain.",
+			"disconnectTitle": "Disconnect Tangled?",
+			"instructions": "Choose a spindle in Tangled, then create a signed webhook using the URL below. The Kaneo API must be publicly reachable without redirects. Pull request events are not linked automatically.",
+			"loadError": "Could not load the Tangled connection.",
+			"outcomeEmpty": "No Tangled deliveries have been processed yet.",
+			"outcomeError": "Could not load the latest delivery result.",
+			"outcomeLoading": "Loading the latest delivery result…",
+			"outcomes": {
+				"branchConflict": "The branch is linked to a different task. Review the existing link.",
+				"branchLinked": "A branch was linked to a task.",
+				"branchUnchanged": "The branch link is up to date.",
+				"branchUnmatched": "The branch name does not match this project's pattern.",
+				"prUnsupported": "Pull request events cannot be linked automatically yet.",
+				"repositoryChanged": "The repository identity changed. Verify and update the connection.",
+				"tagIgnored": "Tag updates are not linked to tasks.",
+				"taskNotFound": "No task matches the branch name.",
+				"upstreamFailed": "Could not read the current branch from Tangled. Check the read API and retry.",
+				"branchMissing": "The branch no longer exists. Scheduled reconciliation removes its link."
+			},
+			"removed": "Tangled connection removed",
+			"removeError": "Could not disconnect Tangled. Try again.",
+			"repositoryDid": "Repository DID",
+			"repositoryId": "Webhook repository identity (owner DID/name)",
+			"repositoryUrl": "Repository URL",
+			"retry": "Retry",
+			"saved": "Tangled connection saved",
+			"saveError": "Could not save the Tangled connection. Check the repository identity and read API, then retry.",
+			"secret": "Webhook secret",
+			"secretHint": "Leave the secret blank to keep the current secret. Use the same secret in Tangled.",
+			"webhookUrl": "Webhook URL",
+			"repositoryDidHint": "Disconnect and reconnect Tangled to change the repository DID."
+		},
 		"adminBranding": {
 			"form": {
 				"accentColor": "Accent color",
@@ -2924,7 +3015,8 @@
 				"navigate": "नेविगेट करें",
 				"open": "खोलें",
 				"close": "बंद करें"
-			}
+			},
+			"plugins": "प्लगइन"
 		},
 		"sidebar": {
 			"projects": "प्रोजेक्ट",
@@ -3329,6 +3421,20 @@
 		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
 	},
 	"tasks": {
+		"dateFilter": {
+			"startDate": "आरंभ तिथि",
+			"noDate": "कोई तिथि नहीं",
+			"condition": "तिथि की शर्त",
+			"exact": "निश्चित तिथि",
+			"range": "तिथि सीमा",
+			"before": "से पहले",
+			"after": "के बाद",
+			"apply": "तिथि फ़िल्टर लागू करें",
+			"exactValue": "{{date}} को",
+			"beforeValue": "{{date}} से पहले",
+			"afterValue": "{{date}} के बाद",
+			"rangeValue": "{{date}} – {{end}}"
+		},
 		"title": "कार्य",
 		"status": {
 			"label": "स्थिति",
@@ -3814,6 +3920,8 @@
 			}
 		},
 		"calendar": {
+			"wrapTaskTitles": "Wrap task titles",
+			"showAllTasks": "Show all tasks per day",
 			"dayTasksAriaLabel": "{{date}} के सभी कार्य दिखाएँ",
 			"moreTasks": "+{{count}} और",
 			"nextMonth": "अगला महीना",
@@ -3883,7 +3991,9 @@
 			"showOnRows": "पंक्तियों में दिखाएँ",
 			"checklistProgress": "चेकलिस्ट प्रगति",
 			"projectBackground": "प्रोजेक्ट पृष्ठभूमि",
-			"layout": "लेआउट"
+			"layout": "लेआउट",
+			"includeSubtasks": "उपकार्य शामिल करें",
+			"useProjectDefault": "प्रोजेक्ट का डिफ़ॉल्ट इस्तेमाल करें"
 		},
 		"filterBar": {
 			"label": "सक्रिय फ़िल्टर",
@@ -3927,6 +4037,21 @@
 			"startsOn": "शुरुआत: {{date}}",
 			"beforeStart": "{{date}} प्रारंभ तारीख से पहले है",
 			"afterDue": "{{date}} नियत तारीख के बाद है"
+		},
+		"timeTracking": {
+			"empty": "अभी तक कोई समय दर्ज नहीं किया गया है।",
+			"loadError": "समय प्रविष्टियाँ लोड नहीं हो सकीं।",
+			"retry": "फिर से प्रयास करें",
+			"running": "चल रहा है",
+			"start": "टाइमर शुरू करें",
+			"startError": "टाइमर शुरू नहीं हो सका।",
+			"stop": "टाइमर रोकें",
+			"stopError": "टाइमर रोका नहीं जा सका।",
+			"title": "समय ट्रैकिंग",
+			"unknownUser": "अज्ञात",
+			"durationSeconds": "{{seconds, number}} से",
+			"durationMinutes": "{{minutes, number}} मि",
+			"durationHoursMinutes": "{{hours, number}} घं {{minutes, number}} मि"
 		},
 		"sprints": {
 			"activeBadge": "सक्रिय",
@@ -4631,7 +4756,8 @@
 				"empty": "कोई लिंक नहीं",
 				"url": "URL",
 				"titleLabel": "शीर्षक",
-				"optional": "वैकल्पिक"
+				"optional": "वैकल्पिक",
+				"openFailed": "Couldn’t open this link."
 			},
 			"time": {
 				"title": "समय",

@@ -64,7 +64,9 @@
 							"type": "string"
 						}
 					},
-					"required": ["toggleSidebar"]
+					"required": [
+						"toggleSidebar"
+					]
 				},
 				"sidebar": {
 					"type": "object",
@@ -77,7 +79,10 @@
 							"type": "string"
 						}
 					},
-					"required": ["title", "mobileDescription"]
+					"required": [
+						"title",
+						"mobileDescription"
+					]
 				},
 				"empty": {
 					"type": "object",
@@ -87,7 +92,9 @@
 							"type": "string"
 						}
 					},
-					"required": ["loading"]
+					"required": [
+						"loading"
+					]
 				},
 				"pagination": {
 					"type": "object",
@@ -132,7 +139,10 @@
 							"type": "string"
 						}
 					},
-					"required": ["label", "more"]
+					"required": [
+						"label",
+						"more"
+					]
 				},
 				"language": {
 					"type": "object",
@@ -193,7 +203,10 @@
 							"type": "string"
 						}
 					},
-					"required": ["someone", "unknown"]
+					"required": [
+						"someone",
+						"unknown"
+					]
 				},
 				"error": {
 					"type": "object",
@@ -237,7 +250,13 @@
 									"type": "string"
 								}
 							},
-							"required": ["cors", "network", "auth", "server", "unknown"]
+							"required": [
+								"cors",
+								"network",
+								"auth",
+								"server",
+								"unknown"
+							]
 						},
 						"troubleshootingSteps": {
 							"type": "object",
@@ -296,7 +315,10 @@
 									]
 								}
 							},
-							"required": ["cors", "network"]
+							"required": [
+								"cors",
+								"network"
+							]
 						}
 					},
 					"required": [
@@ -612,7 +634,39 @@
 							]
 						}
 					},
-					"required": ["createProject", "createWorkspace", "createTask"]
+					"required": [
+						"createProject",
+						"createWorkspace",
+						"createTask"
+					]
+				},
+				"plugins": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"failedToLoad": {
+							"type": "string"
+						},
+						"unavailable": {
+							"type": "string"
+						},
+						"commandFailed": {
+							"type": "string"
+						},
+						"openTaskFailed": {
+							"type": "string"
+						},
+						"layoutPageTitle": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"failedToLoad",
+						"unavailable",
+						"commandFailed",
+						"openTaskFailed",
+						"layoutPageTitle"
+					]
 				},
 				"editor": {
 					"type": "object",
@@ -635,10 +689,17 @@
 									"type": "string"
 								}
 							},
-							"required": ["label", "placeholder", "apply", "remove"]
+							"required": [
+								"label",
+								"placeholder",
+								"apply",
+								"remove"
+							]
 						}
 					},
-					"required": ["link"]
+					"required": [
+						"link"
+					]
 				},
 				"boolean": {
 					"type": "object",
@@ -657,7 +718,12 @@
 							"type": "string"
 						}
 					},
-					"required": ["false", "notSet", "true", "undefined"]
+					"required": [
+						"false",
+						"notSet",
+						"true",
+						"undefined"
+					]
 				}
 			},
 			"required": [
@@ -672,8 +738,8 @@
 				"people",
 				"error",
 				"modals",
-				"editor",
-				"boolean"
+				"plugins",
+				"editor"
 			]
 		},
 		"auth": {
@@ -772,7 +838,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "fallbackTitle", "description"]
+							"required": [
+								"title",
+								"fallbackTitle",
+								"description"
+							]
 						},
 						"footer": {
 							"type": "object",
@@ -830,7 +900,13 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "subtitle", "opening", "stuck", "continue"]
+							"required": [
+								"title",
+								"subtitle",
+								"opening",
+								"stuck",
+								"continue"
+							]
 						}
 					},
 					"required": [
@@ -1038,7 +1114,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["email", "password", "providers"]
+							"required": [
+								"email",
+								"password",
+								"providers"
+							]
 						},
 						"invitation": {
 							"type": "object",
@@ -1048,7 +1128,9 @@
 									"type": "string"
 								}
 							},
-							"required": ["description"]
+							"required": [
+								"description"
+							]
 						},
 						"verifyEmail": {
 							"type": "string"
@@ -1086,7 +1168,9 @@
 									"type": "string"
 								}
 							},
-							"required": ["codeLength"]
+							"required": [
+								"codeLength"
+							]
 						},
 						"toast": {
 							"type": "object",
@@ -1163,7 +1247,9 @@
 							"type": "string"
 						}
 					},
-					"required": ["sendFailed"]
+					"required": [
+						"sendFailed"
+					]
 				},
 				"signInForm": {
 					"type": "object",
@@ -1176,7 +1262,10 @@
 							"type": "string"
 						}
 					},
-					"required": ["failedSignIn", "emailNotVerified"]
+					"required": [
+						"failedSignIn",
+						"emailNotVerified"
+					]
 				},
 				"invitation": {
 					"type": "object",
@@ -1211,7 +1300,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["acceptFailed", "acceptSuccess"]
+							"required": [
+								"acceptFailed",
+								"acceptSuccess"
+							]
 						},
 						"description": {
 							"type": "string"
@@ -1251,7 +1343,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "description"]
+							"required": [
+								"title",
+								"description"
+							]
 						},
 						"expired": {
 							"type": "object",
@@ -1264,7 +1359,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "description"]
+							"required": [
+								"title",
+								"description"
+							]
 						},
 						"invalid": {
 							"type": "object",
@@ -1277,7 +1375,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "description"]
+							"required": [
+								"title",
+								"description"
+							]
 						},
 						"loadFailed": {
 							"type": "object",
@@ -1290,7 +1391,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "description"]
+							"required": [
+								"title",
+								"description"
+							]
 						}
 					},
 					"required": [
@@ -1346,7 +1450,9 @@
 									"type": "string"
 								}
 							},
-							"required": ["createFailed"]
+							"required": [
+								"createFailed"
+							]
 						},
 						"validation": {
 							"type": "object",
@@ -1359,7 +1465,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["workspaceNameRequired", "projectNameRequired"]
+							"required": [
+								"workspaceNameRequired",
+								"projectNameRequired"
+							]
 						},
 						"cloud": {
 							"type": "object",
@@ -1448,7 +1557,11 @@
 											"type": "string"
 										}
 									},
-									"required": ["trialUsed", "recommended", "continueTrial"]
+									"required": [
+										"trialUsed",
+										"recommended",
+										"continueTrial"
+									]
 								}
 							},
 							"required": [
@@ -1479,7 +1592,10 @@
 											"type": "string"
 										}
 									},
-									"required": ["title", "description"]
+									"required": [
+										"title",
+										"description"
+									]
 								},
 								"details": {
 									"type": "object",
@@ -1492,7 +1608,10 @@
 											"type": "string"
 										}
 									},
-									"required": ["title", "description"]
+									"required": [
+										"title",
+										"description"
+									]
 								},
 								"invite": {
 									"type": "object",
@@ -1505,7 +1624,10 @@
 											"type": "string"
 										}
 									},
-									"required": ["title", "description"]
+									"required": [
+										"title",
+										"description"
+									]
 								},
 								"integrations": {
 									"type": "object",
@@ -1518,7 +1640,10 @@
 											"type": "string"
 										}
 									},
-									"required": ["title", "description"]
+									"required": [
+										"title",
+										"description"
+									]
 								},
 								"create": {
 									"type": "object",
@@ -1531,7 +1656,10 @@
 											"type": "string"
 										}
 									},
-									"required": ["title", "description"]
+									"required": [
+										"title",
+										"description"
+									]
 								}
 							},
 							"required": [
@@ -1543,12 +1671,6 @@
 							]
 						},
 						"progress": {
-							"type": "string"
-						},
-						"welcome": {
-							"type": "string"
-						},
-						"settingUp": {
 							"type": "string"
 						},
 						"continue": {
@@ -1571,7 +1693,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "description"]
+							"required": [
+								"title",
+								"description"
+							]
 						},
 						"usage": {
 							"type": "object",
@@ -1584,7 +1709,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "description"]
+							"required": [
+								"title",
+								"description"
+							]
 						},
 						"project": {
 							"type": "object",
@@ -1599,11 +1727,19 @@
 								"label": {
 									"type": "string"
 								},
+								"ticketStart": {
+									"type": "string"
+								},
 								"numbered": {
 									"type": "string"
 								}
 							},
-							"required": ["title", "description", "label", "numbered"]
+							"required": [
+								"title",
+								"description",
+								"label",
+								"ticketStart"
+							]
 						},
 						"invite": {
 							"type": "object",
@@ -1640,7 +1776,12 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "description", "label", "sendNone"]
+							"required": [
+								"title",
+								"description",
+								"label",
+								"sendNone"
+							]
 						},
 						"plan": {
 							"type": "object",
@@ -1681,7 +1822,10 @@
 											"type": "string"
 										}
 									},
-									"required": ["team", "personal"]
+									"required": [
+										"team",
+										"personal"
+									]
 								},
 								"perUserMonth": {
 									"type": "string"
@@ -1718,9 +1862,6 @@
 							"type": "object",
 							"additionalProperties": false,
 							"properties": {
-								"eyebrow": {
-									"type": "string"
-								},
 								"title": {
 									"type": "string"
 								},
@@ -1774,10 +1915,12 @@
 								},
 								"open": {
 									"type": "string"
+								},
+								"eyebrow": {
+									"type": "string"
 								}
 							},
 							"required": [
-								"eyebrow",
 								"title",
 								"description",
 								"workspace",
@@ -1790,6 +1933,9 @@
 							"type": "object",
 							"additionalProperties": false,
 							"properties": {
+								"untitled": {
+									"type": "string"
+								},
 								"live": {
 									"type": "string"
 								},
@@ -1798,12 +1944,17 @@
 								},
 								"ready": {
 									"type": "string"
-								},
-								"untitled": {
-									"type": "string"
 								}
 							},
-							"required": ["live", "liveNoName", "ready", "untitled"]
+							"required": [
+								"untitled"
+							]
+						},
+						"welcome": {
+							"type": "string"
+						},
+						"settingUp": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -1819,8 +1970,6 @@
 						"projectNameDefault",
 						"starterTasks",
 						"progress",
-						"welcome",
-						"settingUp",
 						"continue",
 						"signedInAs",
 						"signOut",
@@ -1875,7 +2024,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["updateSuccess", "updateFailed"]
+							"required": [
+								"updateSuccess",
+								"updateFailed"
+							]
 						},
 						"validation": {
 							"type": "object",
@@ -1888,7 +2040,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["nameRequired", "nameShort"]
+							"required": [
+								"nameRequired",
+								"nameShort"
+							]
 						}
 					},
 					"required": [
@@ -2032,7 +2187,10 @@
 							"type": "string"
 						}
 					},
-					"required": ["terms", "privacy"]
+					"required": [
+						"terms",
+						"privacy"
+					]
 				},
 				"device": {
 					"type": "object",
@@ -2121,7 +2279,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "description"]
+							"required": [
+								"title",
+								"description"
+							]
 						},
 						"denied": {
 							"type": "object",
@@ -2134,7 +2295,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "description"]
+							"required": [
+								"title",
+								"description"
+							]
 						},
 						"openApp": {
 							"type": "string"
@@ -2153,7 +2317,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "description", "enterCode"]
+							"required": [
+								"title",
+								"description",
+								"enterCode"
+							]
 						},
 						"signIn": {
 							"type": "object",
@@ -2169,7 +2337,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "description", "submit"]
+							"required": [
+								"title",
+								"description",
+								"submit"
+							]
 						}
 					},
 					"required": [
@@ -2241,7 +2413,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "description"]
+							"required": [
+								"title",
+								"description"
+							]
 						},
 						"signIn": {
 							"type": "object",
@@ -2257,10 +2432,18 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "description", "submit"]
+							"required": [
+								"title",
+								"description",
+								"submit"
+							]
 						}
 					},
-					"required": ["authorize", "expired", "signIn"]
+					"required": [
+						"authorize",
+						"expired",
+						"signIn"
+					]
 				}
 			},
 			"required": [
@@ -2696,7 +2879,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["admin", "user"]
+							"required": [
+								"admin",
+								"user"
+							]
 						},
 						"status": {
 							"type": "object",
@@ -2709,7 +2895,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["active", "deactivated"]
+							"required": [
+								"active",
+								"deactivated"
+							]
 						},
 						"actions": {
 							"type": "object",
@@ -2812,7 +3001,11 @@
 											"type": "string"
 										}
 									},
-									"required": ["title", "description", "action"]
+									"required": [
+										"title",
+										"description",
+										"action"
+									]
 								},
 								"reactivate": {
 									"type": "object",
@@ -2828,7 +3021,11 @@
 											"type": "string"
 										}
 									},
-									"required": ["title", "description", "action"]
+									"required": [
+										"title",
+										"description",
+										"action"
+									]
 								},
 								"delete": {
 									"type": "object",
@@ -2844,7 +3041,11 @@
 											"type": "string"
 										}
 									},
-									"required": ["title", "description", "action"]
+									"required": [
+										"title",
+										"description",
+										"action"
+									]
 								},
 								"sendPasswordReset": {
 									"type": "object",
@@ -2857,7 +3058,10 @@
 											"type": "string"
 										}
 									},
-									"required": ["title", "action"]
+									"required": [
+										"title",
+										"action"
+									]
 								},
 								"sendVerification": {
 									"type": "object",
@@ -2870,7 +3074,10 @@
 											"type": "string"
 										}
 									},
-									"required": ["title", "action"]
+									"required": [
+										"title",
+										"action"
+									]
 								},
 								"markEmailVerified": {
 									"type": "object",
@@ -2883,7 +3090,10 @@
 											"type": "string"
 										}
 									},
-									"required": ["title", "action"]
+									"required": [
+										"title",
+										"action"
+									]
 								}
 							},
 							"required": [
@@ -3089,7 +3299,9 @@
 											"type": "string"
 										}
 									},
-									"required": ["password"]
+									"required": [
+										"password"
+									]
 								},
 								"uploadAvatar": {
 									"type": "string"
@@ -3477,7 +3689,11 @@
 											"type": "string"
 										}
 									},
-									"required": ["title", "description", "action"]
+									"required": [
+										"title",
+										"description",
+										"action"
+									]
 								},
 								"remove": {
 									"type": "object",
@@ -3493,7 +3709,11 @@
 											"type": "string"
 										}
 									},
-									"required": ["title", "description", "action"]
+									"required": [
+										"title",
+										"description",
+										"action"
+									]
 								},
 								"archive": {
 									"type": "object",
@@ -3509,7 +3729,11 @@
 											"type": "string"
 										}
 									},
-									"required": ["title", "description", "action"]
+									"required": [
+										"title",
+										"description",
+										"action"
+									]
 								},
 								"restore": {
 									"type": "object",
@@ -3522,7 +3746,10 @@
 											"type": "string"
 										}
 									},
-									"required": ["title", "action"]
+									"required": [
+										"title",
+										"action"
+									]
 								},
 								"delete": {
 									"type": "object",
@@ -3541,7 +3768,12 @@
 											"type": "string"
 										}
 									},
-									"required": ["title", "description", "typeName", "action"]
+									"required": [
+										"title",
+										"description",
+										"typeName",
+										"action"
+									]
 								}
 							},
 							"required": [
@@ -3634,7 +3866,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["open", "archive", "restore"]
+							"required": [
+								"open",
+								"archive",
+								"restore"
+							]
 						}
 					},
 					"required": [
@@ -3771,7 +4007,12 @@
 									"type": "string"
 								}
 							},
-							"required": ["action", "actor", "target", "time"]
+							"required": [
+								"action",
+								"actor",
+								"target",
+								"time"
+							]
 						},
 						"targetTypes": {
 							"type": "object",
@@ -3793,7 +4034,13 @@
 									"type": "string"
 								}
 							},
-							"required": ["user", "workspace", "role", "instance", "webhook"]
+							"required": [
+								"user",
+								"workspace",
+								"role",
+								"instance",
+								"webhook"
+							]
 						},
 						"actions": {
 							"type": "object",
@@ -3883,6 +4130,9 @@
 								"instanceSettingsUpdated": {
 									"type": "string"
 								},
+								"pluginDataPurged": {
+									"type": "string"
+								},
 								"webhookCreated": {
 									"type": "string"
 								},
@@ -3948,7 +4198,12 @@
 									"type": "string"
 								}
 							},
-							"required": ["name", "email", "emailVerified", "image"]
+							"required": [
+								"name",
+								"email",
+								"emailVerified",
+								"image"
+							]
 						},
 						"details": {
 							"type": "object",
@@ -4078,7 +4333,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["nameRequired", "nameShort"]
+							"required": [
+								"nameRequired",
+								"nameShort"
+							]
 						},
 						"avatar": {
 							"type": "object",
@@ -4765,9 +5023,6 @@
 						"list": {
 							"type": "string"
 						},
-						"gantt": {
-							"type": "string"
-						},
 						"priorityIcons": {
 							"type": "string"
 						},
@@ -4815,6 +5070,9 @@
 						},
 						"advancedTitle": {
 							"type": "string"
+						},
+						"gantt": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -4839,7 +5097,6 @@
 						"selectViewMode",
 						"board",
 						"list",
-						"gantt",
 						"priorityIcons",
 						"priorityIconsDescription",
 						"priorityIconsMarks",
@@ -4869,7 +5126,10 @@
 							"type": "string"
 						}
 					},
-					"required": ["note", "edit"]
+					"required": [
+						"note",
+						"edit"
+					]
 				},
 				"developerPage": {
 					"type": "object",
@@ -5044,7 +5304,10 @@
 											"type": "string"
 										}
 									},
-									"required": ["nameRequired", "nameShort"]
+									"required": [
+										"nameRequired",
+										"nameShort"
+									]
 								}
 							},
 							"required": [
@@ -5098,7 +5361,12 @@
 							]
 						}
 					},
-					"required": ["createdModal", "table", "createDialog", "row"]
+					"required": [
+						"createdModal",
+						"table",
+						"createDialog",
+						"row"
+					]
 				},
 				"workspaceGeneral": {
 					"type": "object",
@@ -5166,7 +5434,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["nameRequired", "nameShort"]
+							"required": [
+								"nameRequired",
+								"nameShort"
+							]
 						},
 						"transferOwnership": {
 							"type": "object",
@@ -5360,7 +5631,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["viewer", "member", "admin"]
+							"required": [
+								"viewer",
+								"member",
+								"admin"
+							]
 						},
 						"resources": {
 							"type": "object",
@@ -5425,7 +5700,10 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										},
 										"read": {
 											"type": "object",
@@ -5438,7 +5716,10 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										},
 										"update": {
 											"type": "object",
@@ -5451,7 +5732,10 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										},
 										"delete": {
 											"type": "object",
@@ -5464,7 +5748,10 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										},
 										"share": {
 											"type": "object",
@@ -5477,10 +5764,19 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										}
 									},
-									"required": ["create", "read", "update", "delete", "share"]
+									"required": [
+										"create",
+										"read",
+										"update",
+										"delete",
+										"share"
+									]
 								},
 								"task": {
 									"type": "object",
@@ -5497,7 +5793,10 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										},
 										"read": {
 											"type": "object",
@@ -5510,7 +5809,10 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										},
 										"update": {
 											"type": "object",
@@ -5523,7 +5825,10 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										},
 										"delete": {
 											"type": "object",
@@ -5536,7 +5841,10 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										},
 										"assign": {
 											"type": "object",
@@ -5549,10 +5857,19 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										}
 									},
-									"required": ["create", "read", "update", "delete", "assign"]
+									"required": [
+										"create",
+										"read",
+										"update",
+										"delete",
+										"assign"
+									]
 								},
 								"label": {
 									"type": "object",
@@ -5569,7 +5886,10 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										},
 										"read": {
 											"type": "object",
@@ -5582,7 +5902,10 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										},
 										"update": {
 											"type": "object",
@@ -5595,7 +5918,10 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										},
 										"delete": {
 											"type": "object",
@@ -5608,10 +5934,18 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										}
 									},
-									"required": ["create", "read", "update", "delete"]
+									"required": [
+										"create",
+										"read",
+										"update",
+										"delete"
+									]
 								},
 								"workspace": {
 									"type": "object",
@@ -5628,7 +5962,10 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										},
 										"update": {
 											"type": "object",
@@ -5641,7 +5978,10 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										},
 										"delete": {
 											"type": "object",
@@ -5654,7 +5994,10 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										},
 										"manage_settings": {
 											"type": "object",
@@ -5667,10 +6010,18 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										}
 									},
-									"required": ["read", "update", "delete", "manage_settings"]
+									"required": [
+										"read",
+										"update",
+										"delete",
+										"manage_settings"
+									]
 								},
 								"organization": {
 									"type": "object",
@@ -5687,7 +6038,10 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										},
 										"delete": {
 											"type": "object",
@@ -5700,10 +6054,16 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										}
 									},
-									"required": ["update", "delete"]
+									"required": [
+										"update",
+										"delete"
+									]
 								},
 								"member": {
 									"type": "object",
@@ -5720,7 +6080,10 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										},
 										"update": {
 											"type": "object",
@@ -5733,7 +6096,10 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										},
 										"delete": {
 											"type": "object",
@@ -5746,10 +6112,17 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										}
 									},
-									"required": ["create", "update", "delete"]
+									"required": [
+										"create",
+										"update",
+										"delete"
+									]
 								},
 								"invitation": {
 									"type": "object",
@@ -5766,7 +6139,10 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										},
 										"cancel": {
 											"type": "object",
@@ -5779,10 +6155,16 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										}
 									},
-									"required": ["create", "cancel"]
+									"required": [
+										"create",
+										"cancel"
+									]
 								},
 								"team": {
 									"type": "object",
@@ -5799,7 +6181,10 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										},
 										"update": {
 											"type": "object",
@@ -5812,7 +6197,10 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										},
 										"delete": {
 											"type": "object",
@@ -5825,10 +6213,17 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										}
 									},
-									"required": ["create", "update", "delete"]
+									"required": [
+										"create",
+										"update",
+										"delete"
+									]
 								},
 								"ac": {
 									"type": "object",
@@ -5845,7 +6240,10 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										},
 										"read": {
 											"type": "object",
@@ -5858,7 +6256,10 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										},
 										"update": {
 											"type": "object",
@@ -5871,7 +6272,10 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										},
 										"delete": {
 											"type": "object",
@@ -5884,10 +6288,18 @@
 													"type": "string"
 												}
 											},
-											"required": ["label", "description"]
+											"required": [
+												"label",
+												"description"
+											]
 										}
 									},
-									"required": ["create", "read", "update", "delete"]
+									"required": [
+										"create",
+										"read",
+										"update",
+										"delete"
+									]
 								}
 							},
 							"required": [
@@ -5909,6 +6321,12 @@
 								"nameRequired": {
 									"type": "string"
 								},
+								"noCommas": {
+									"type": "string"
+								},
+								"nameTooLong": {
+									"type": "string"
+								},
 								"nameExists": {
 									"type": "string"
 								},
@@ -5916,7 +6334,13 @@
 									"type": "string"
 								}
 							},
-							"required": ["nameRequired", "nameExists", "permissionRequired"]
+							"required": [
+								"nameRequired",
+								"noCommas",
+								"nameTooLong",
+								"nameExists",
+								"permissionRequired"
+							]
 						},
 						"toast": {
 							"type": "object",
@@ -5961,7 +6385,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "description"]
+							"required": [
+								"title",
+								"description"
+							]
 						}
 					},
 					"required": [
@@ -6144,6 +6571,158 @@
 						"loadError"
 					]
 				},
+				"workspacePlugins": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"pageTitle": {
+							"type": "string"
+						},
+						"title": {
+							"type": "string"
+						},
+						"subtitle": {
+							"type": "string"
+						},
+						"loadError": {
+							"type": "string"
+						},
+						"enable": {
+							"type": "string"
+						},
+						"builtIn": {
+							"type": "string"
+						},
+						"empty": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"link": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"title",
+								"description",
+								"link"
+							]
+						},
+						"status": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"loading": {
+									"type": "string"
+								},
+								"loaded": {
+									"type": "string"
+								},
+								"failed": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"loading",
+								"loaded",
+								"failed"
+							]
+						},
+						"form": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"save": {
+									"type": "string"
+								},
+								"none": {
+									"type": "string"
+								},
+								"selectPlaceholder": {
+									"type": "string"
+								},
+								"secretPlaceholder": {
+									"type": "string"
+								},
+								"secretConfigured": {
+									"type": "string"
+								},
+								"secretReplace": {
+									"type": "string"
+								},
+								"secretClear": {
+									"type": "string"
+								},
+								"secretCancel": {
+									"type": "string"
+								},
+								"secretUndo": {
+									"type": "string"
+								},
+								"secretWillClear": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"save",
+								"none",
+								"selectPlaceholder",
+								"secretPlaceholder",
+								"secretConfigured",
+								"secretReplace",
+								"secretClear",
+								"secretCancel",
+								"secretUndo",
+								"secretWillClear"
+							]
+						},
+						"toast": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"enabled": {
+									"type": "string"
+								},
+								"disabled": {
+									"type": "string"
+								},
+								"saved": {
+									"type": "string"
+								},
+								"invalid": {
+									"type": "string"
+								},
+								"updateError": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"enabled",
+								"disabled",
+								"saved",
+								"invalid",
+								"updateError"
+							]
+						}
+					},
+					"required": [
+						"pageTitle",
+						"title",
+						"subtitle",
+						"loadError",
+						"enable",
+						"builtIn",
+						"empty",
+						"status",
+						"form",
+						"toast"
+					]
+				},
 				"workspaceImport": {
 					"type": "object",
 					"additionalProperties": false,
@@ -6174,7 +6753,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "description"]
+							"required": [
+								"title",
+								"description"
+							]
 						},
 						"sources": {
 							"type": "object",
@@ -6203,7 +6785,10 @@
 											"type": "string"
 										}
 									},
-									"required": ["description", "intro"]
+									"required": [
+										"description",
+										"intro"
+									]
 								},
 								"jira": {
 									"type": "object",
@@ -6216,7 +6801,10 @@
 											"type": "string"
 										}
 									},
-									"required": ["description", "intro"]
+									"required": [
+										"description",
+										"intro"
+									]
 								},
 								"trello": {
 									"type": "object",
@@ -6229,7 +6817,10 @@
 											"type": "string"
 										}
 									},
-									"required": ["description", "intro"]
+									"required": [
+										"description",
+										"intro"
+									]
 								},
 								"plane": {
 									"type": "object",
@@ -6242,7 +6833,10 @@
 											"type": "string"
 										}
 									},
-									"required": ["description", "intro"]
+									"required": [
+										"description",
+										"intro"
+									]
 								},
 								"planka": {
 									"type": "object",
@@ -6255,7 +6849,10 @@
 											"type": "string"
 										}
 									},
-									"required": ["description", "intro"]
+									"required": [
+										"description",
+										"intro"
+									]
 								},
 								"kaneo": {
 									"type": "object",
@@ -6271,7 +6868,11 @@
 											"type": "string"
 										}
 									},
-									"required": ["pickerName", "description", "intro"]
+									"required": [
+										"pickerName",
+										"description",
+										"intro"
+									]
 								}
 							},
 							"required": [
@@ -6350,7 +6951,12 @@
 									"type": "string"
 								}
 							},
-							"required": ["importing", "partial", "failed", "imported"]
+							"required": [
+								"importing",
+								"partial",
+								"failed",
+								"imported"
+							]
 						},
 						"steps": {
 							"type": "object",
@@ -6369,7 +6975,12 @@
 									"type": "string"
 								}
 							},
-							"required": ["label", "connect", "import", "done"]
+							"required": [
+								"label",
+								"connect",
+								"import",
+								"done"
+							]
 						},
 						"back": {
 							"type": "object",
@@ -6385,7 +6996,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["allSources", "changeKey", "overview"]
+							"required": [
+								"allSources",
+								"changeKey",
+								"overview"
+							]
 						},
 						"connect": {
 							"type": "object",
@@ -6895,7 +7510,13 @@
 											"type": "string"
 										}
 									},
-									"required": ["step", "section", "pick", "empty", "limit"]
+									"required": [
+										"step",
+										"section",
+										"pick",
+										"empty",
+										"limit"
+									]
 								},
 								"board": {
 									"type": "object",
@@ -7025,7 +7646,13 @@
 											"type": "string"
 										}
 									},
-									"required": ["step", "section", "pick", "empty", "limit"]
+									"required": [
+										"step",
+										"section",
+										"pick",
+										"empty",
+										"limit"
+									]
 								},
 								"project": {
 									"type": "object",
@@ -7155,10 +7782,20 @@
 											"type": "string"
 										}
 									},
-									"required": ["step", "section", "pick", "empty", "limit"]
+									"required": [
+										"step",
+										"section",
+										"pick",
+										"empty",
+										"limit"
+									]
 								}
 							},
-							"required": ["team", "board", "project"]
+							"required": [
+								"team",
+								"board",
+								"project"
+							]
 						},
 						"counts": {
 							"type": "object",
@@ -7461,7 +8098,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["finished", "partial", "failed"]
+							"required": [
+								"finished",
+								"partial",
+								"failed"
+							]
 						},
 						"entry": {
 							"type": "object",
@@ -7500,7 +8141,12 @@
 									"type": "string"
 								}
 							},
-							"required": ["reading", "sprints", "tasks", "users"]
+							"required": [
+								"reading",
+								"sprints",
+								"tasks",
+								"users"
+							]
 						}
 					},
 					"required": [
@@ -7774,20 +8420,165 @@
 						"moveTargetLabel",
 						"moveDialogTitle",
 						"moveDialogDescription",
-						"moving",
-						"sprintLength",
-						"sprintLengthDescription",
-						"sprintLengthError",
-						"sprintLengthSave",
-						"sprintLengthSaved",
-						"sprints",
-						"sprintsSubtitle"
+						"moving"
+					]
+				},
+				"tangledIntegration": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"instructions": {
+							"type": "string"
+						},
+						"webhookUrl": {
+							"type": "string"
+						},
+						"baseUrl": {
+							"type": "string"
+						},
+						"repositoryDid": {
+							"type": "string"
+						},
+						"repositoryDidHint": {
+							"type": "string"
+						},
+						"repositoryId": {
+							"type": "string"
+						},
+						"repositoryUrl": {
+							"type": "string"
+						},
+						"secret": {
+							"type": "string"
+						},
+						"secretHint": {
+							"type": "string"
+						},
+						"branchPattern": {
+							"type": "string"
+						},
+						"active": {
+							"type": "string"
+						},
+						"connect": {
+							"type": "string"
+						},
+						"saved": {
+							"type": "string"
+						},
+						"saveError": {
+							"type": "string"
+						},
+						"removed": {
+							"type": "string"
+						},
+						"removeError": {
+							"type": "string"
+						},
+						"disconnectTitle": {
+							"type": "string"
+						},
+						"disconnectDescription": {
+							"type": "string"
+						},
+						"loadError": {
+							"type": "string"
+						},
+						"retry": {
+							"type": "string"
+						},
+						"outcomeLoading": {
+							"type": "string"
+						},
+						"outcomeError": {
+							"type": "string"
+						},
+						"outcomeEmpty": {
+							"type": "string"
+						},
+						"outcomes": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"branchLinked": {
+									"type": "string"
+								},
+								"branchUnchanged": {
+									"type": "string"
+								},
+								"branchMissing": {
+									"type": "string"
+								},
+								"branchUnmatched": {
+									"type": "string"
+								},
+								"branchConflict": {
+									"type": "string"
+								},
+								"taskNotFound": {
+									"type": "string"
+								},
+								"tagIgnored": {
+									"type": "string"
+								},
+								"prUnsupported": {
+									"type": "string"
+								},
+								"upstreamFailed": {
+									"type": "string"
+								},
+								"repositoryChanged": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"branchLinked",
+								"branchUnchanged",
+								"branchMissing",
+								"branchUnmatched",
+								"branchConflict",
+								"taskNotFound",
+								"tagIgnored",
+								"prUnsupported",
+								"upstreamFailed",
+								"repositoryChanged"
+							]
+						}
+					},
+					"required": [
+						"instructions",
+						"webhookUrl",
+						"baseUrl",
+						"repositoryDid",
+						"repositoryDidHint",
+						"repositoryId",
+						"repositoryUrl",
+						"secret",
+						"secretHint",
+						"branchPattern",
+						"active",
+						"connect",
+						"saved",
+						"saveError",
+						"removed",
+						"removeError",
+						"disconnectTitle",
+						"disconnectDescription",
+						"loadError",
+						"retry",
+						"outcomeLoading",
+						"outcomeError",
+						"outcomeEmpty",
+						"outcomes"
 					]
 				},
 				"projectIntegrations": {
 					"type": "object",
 					"additionalProperties": false,
 					"properties": {
+						"tangledSectionSubtitle": {
+							"type": "string"
+						},
 						"turnedOffByAdmin": {
 							"type": "string"
 						},
@@ -7871,6 +8662,7 @@
 						}
 					},
 					"required": [
+						"tangledSectionSubtitle",
 						"turnedOffByAdmin",
 						"pageTitle",
 						"title",
@@ -8031,7 +8823,10 @@
 							"type": "string"
 						}
 					},
-					"required": ["selectProject", "noProjects"]
+					"required": [
+						"selectProject",
+						"noProjects"
+					]
 				},
 				"columnEditor": {
 					"type": "object",
@@ -8551,7 +9346,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["baseUrlRequired", "baseUrlInvalid"]
+							"required": [
+								"baseUrlRequired",
+								"baseUrlInvalid"
+							]
 						},
 						"toast": {
 							"type": "object",
@@ -8685,7 +9483,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["baseUrlRequired", "baseUrlInvalid", "pathInvalid"]
+							"required": [
+								"baseUrlRequired",
+								"baseUrlInvalid",
+								"pathInvalid"
+							]
 						},
 						"toast": {
 							"type": "object",
@@ -8849,7 +9651,9 @@
 									"type": "string"
 								}
 							},
-							"required": ["webhookInvalid"]
+							"required": [
+								"webhookInvalid"
+							]
 						},
 						"toast": {
 							"type": "object",
@@ -8921,7 +9725,9 @@
 									"type": "string"
 								}
 							},
-							"required": ["webhookInvalid"]
+							"required": [
+								"webhookInvalid"
+							]
 						},
 						"toast": {
 							"type": "object",
@@ -8993,7 +9799,9 @@
 									"type": "string"
 								}
 							},
-							"required": ["webhookInvalid"]
+							"required": [
+								"webhookInvalid"
+							]
 						},
 						"toast": {
 							"type": "object",
@@ -9068,7 +9876,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["webhookInvalid", "leadTimeRange"]
+							"required": [
+								"webhookInvalid",
+								"leadTimeRange"
+							]
 						},
 						"toast": {
 							"type": "object",
@@ -9245,12 +10056,20 @@
 								},
 								"threadIdInvalid": {
 									"type": "string"
+								},
+								"serverUrlInvalid": {
+									"type": "string"
+								},
+								"botTokenRequiredForServer": {
+									"type": "string"
 								}
 							},
 							"required": [
 								"botTokenInvalid",
 								"chatIdRequired",
-								"threadIdInvalid"
+								"threadIdInvalid",
+								"serverUrlInvalid",
+								"botTokenRequiredForServer"
 							]
 						},
 						"toast": {
@@ -9301,6 +10120,15 @@
 						"botTokenHintConfigured": {
 							"type": "string"
 						},
+						"serverUrlLabel": {
+							"type": "string"
+						},
+						"serverUrlPlaceholder": {
+							"type": "string"
+						},
+						"serverUrlHint": {
+							"type": "string"
+						},
 						"chatIdLabel": {
 							"type": "string"
 						},
@@ -9336,6 +10164,9 @@
 						"botTokenPlaceholder",
 						"botTokenHint",
 						"botTokenHintConfigured",
+						"serverUrlLabel",
+						"serverUrlPlaceholder",
+						"serverUrlHint",
 						"chatIdLabel",
 						"chatIdPlaceholder",
 						"threadIdLabel",
@@ -9574,6 +10405,9 @@
 								},
 								"issue_closed": {
 									"type": "string"
+								},
+								"issue_reopened": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -9581,7 +10415,8 @@
 								"pr_opened",
 								"pr_merged",
 								"issue_opened",
-								"issue_closed"
+								"issue_closed",
+								"issue_reopened"
 							]
 						},
 						"dontMove": {
@@ -9734,7 +10569,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "description"]
+							"required": [
+								"title",
+								"description"
+							]
 						},
 						"validation": {
 							"type": "object",
@@ -10001,7 +10839,9 @@
 									"type": "string"
 								}
 							},
-							"required": ["title"]
+							"required": [
+								"title"
+							]
 						},
 						"foundingFree": {
 							"type": "object",
@@ -10017,7 +10857,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "badge", "description"]
+							"required": [
+								"title",
+								"badge",
+								"description"
+							]
 						},
 						"seats_one": {
 							"type": "string"
@@ -10105,7 +10949,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "subtitle"]
+							"required": [
+								"title",
+								"subtitle"
+							]
 						},
 						"interval": {
 							"type": "object",
@@ -10121,7 +10968,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["monthly", "annual", "annualBadge"]
+							"required": [
+								"monthly",
+								"annual",
+								"annualBadge"
+							]
 						},
 						"mostPopular": {
 							"type": "string"
@@ -10189,7 +11040,10 @@
 											"type": "string"
 										}
 									},
-									"required": ["name", "tagline"]
+									"required": [
+										"name",
+										"tagline"
+									]
 								},
 								"team": {
 									"type": "object",
@@ -10202,10 +11056,16 @@
 											"type": "string"
 										}
 									},
-									"required": ["name", "tagline"]
+									"required": [
+										"name",
+										"tagline"
+									]
 								}
 							},
-							"required": ["personal", "team"]
+							"required": [
+								"personal",
+								"team"
+							]
 						},
 						"features": {
 							"type": "object",
@@ -10371,7 +11231,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "description"]
+							"required": [
+								"title",
+								"description"
+							]
 						}
 					},
 					"required": [
@@ -10680,7 +11543,9 @@
 							"type": "string"
 						}
 					},
-					"required": ["autosave"]
+					"required": [
+						"autosave"
+					]
 				},
 				"projectCustomFields": {
 					"type": "object",
@@ -10817,7 +11682,12 @@
 									"type": "string"
 								}
 							},
-							"required": ["ok", "warning", "not_configured", "down"]
+							"required": [
+								"ok",
+								"warning",
+								"not_configured",
+								"down"
+							]
 						},
 						"setupStatus": {
 							"type": "object",
@@ -10836,7 +11706,12 @@
 									"type": "string"
 								}
 							},
-							"required": ["ok", "warning", "not_configured", "down"]
+							"required": [
+								"ok",
+								"warning",
+								"not_configured",
+								"down"
+							]
 						},
 						"instance": {
 							"type": "object",
@@ -10946,7 +11821,11 @@
 											"type": "string"
 										}
 									},
-									"required": ["standalone", "sentinel", "cluster"]
+									"required": [
+										"standalone",
+										"sentinel",
+										"cluster"
+									]
 								},
 								"storage": {
 									"type": "string"
@@ -11131,7 +12010,12 @@
 											"type": "string"
 										}
 									},
-									"required": ["ok", "warning", "not_configured", "down"]
+									"required": [
+										"ok",
+										"warning",
+										"not_configured",
+										"down"
+									]
 								}
 							},
 							"required": [
@@ -11152,7 +12036,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["testEmailSent", "testEmailError"]
+							"required": [
+								"testEmailSent",
+								"testEmailError"
+							]
 						}
 					},
 					"required": [
@@ -11402,7 +12289,12 @@
 									"type": "string"
 								}
 							},
-							"required": ["created", "updated", "deleted", "error"]
+							"required": [
+								"created",
+								"updated",
+								"deleted",
+								"error"
+							]
 						},
 						"groups": {
 							"type": "object",
@@ -11418,7 +12310,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["users", "workspaces", "instance"]
+							"required": [
+								"users",
+								"workspaces",
+								"instance"
+							]
 						},
 						"permissions": {
 							"type": "object",
@@ -11576,7 +12472,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["saved", "error"]
+							"required": [
+								"saved",
+								"error"
+							]
 						}
 					},
 					"required": [
@@ -11886,7 +12785,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["saveError", "saved"]
+							"required": [
+								"saveError",
+								"saved"
+							]
 						}
 					},
 					"required": [
@@ -11923,8 +12825,10 @@
 				"workspaceGeneral",
 				"workspaceRoles",
 				"workspaceLabels",
+				"workspacePlugins",
 				"workspaceImport",
 				"projectGeneral",
+				"tangledIntegration",
 				"projectIntegrations",
 				"projectVisibility",
 				"projectWorkflow",
@@ -11957,8 +12861,7 @@
 				"adminOverview",
 				"adminRoles",
 				"adminSettings",
-				"adminWebhooks",
-				"adminBranding"
+				"adminWebhooks"
 			]
 		},
 		"navigation": {
@@ -12025,7 +12928,14 @@
 									"type": "string"
 								}
 							},
-							"required": ["navigate", "open", "close"]
+							"required": [
+								"navigate",
+								"open",
+								"close"
+							]
+						},
+						"plugins": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -12043,7 +12953,8 @@
 						"keyboardShortcuts",
 						"inputPlaceholder",
 						"empty",
-						"footer"
+						"footer",
+						"plugins"
 					]
 				},
 				"sidebar": {
@@ -12181,7 +13092,11 @@
 							]
 						}
 					},
-					"required": ["inputPlaceholder", "minCharsHint", "groups"]
+					"required": [
+						"inputPlaceholder",
+						"minCharsHint",
+						"groups"
+					]
 				},
 				"settingsLayout": {
 					"type": "object",
@@ -12194,7 +13109,10 @@
 							"type": "string"
 						}
 					},
-					"required": ["toggleSidebar", "back"]
+					"required": [
+						"toggleSidebar",
+						"back"
+					]
 				},
 				"userMenu": {
 					"type": "object",
@@ -12280,7 +13198,9 @@
 							"type": "string"
 						}
 					},
-					"required": ["projectLabel"]
+					"required": [
+						"projectLabel"
+					]
 				},
 				"shortcuts": {
 					"type": "object",
@@ -12899,8 +13819,7 @@
 				"workspaceSwitcher",
 				"page",
 				"projectSettings",
-				"shortcuts",
-				"keyboardShortcuts"
+				"shortcuts"
 			]
 		},
 		"notifications": {
@@ -13016,7 +13935,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "content"]
+							"required": [
+								"title",
+								"content"
+							]
 						},
 						"workspace_created": {
 							"type": "object",
@@ -13029,7 +13951,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "content"]
+							"required": [
+								"title",
+								"content"
+							]
 						},
 						"task_status_changed": {
 							"type": "object",
@@ -13042,7 +13967,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "content"]
+							"required": [
+								"title",
+								"content"
+							]
 						},
 						"task_assignee_changed": {
 							"type": "object",
@@ -13055,7 +13983,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "content"]
+							"required": [
+								"title",
+								"content"
+							]
 						},
 						"task_mention": {
 							"type": "object",
@@ -13068,7 +13999,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "content"]
+							"required": [
+								"title",
+								"content"
+							]
 						},
 						"task_comment": {
 							"type": "object",
@@ -13081,7 +14015,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "content"]
+							"required": [
+								"title",
+								"content"
+							]
 						},
 						"due_date_reminder": {
 							"type": "object",
@@ -13094,7 +14031,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "content"]
+							"required": [
+								"title",
+								"content"
+							]
 						},
 						"task_overdue": {
 							"type": "object",
@@ -13107,7 +14047,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "content"]
+							"required": [
+								"title",
+								"content"
+							]
 						},
 						"time_entry_created": {
 							"type": "object",
@@ -13123,7 +14066,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "contentWithTask", "contentWithoutTask"]
+							"required": [
+								"title",
+								"contentWithTask",
+								"contentWithoutTask"
+							]
 						}
 					},
 					"required": [
@@ -13171,7 +14118,12 @@
 									"type": "string"
 								}
 							},
-							"required": ["label", "all", "unread", "mentions"]
+							"required": [
+								"label",
+								"all",
+								"unread",
+								"mentions"
+							]
 						},
 						"emptyFilter": {
 							"type": "string"
@@ -13593,7 +14545,9 @@
 											"type": "string"
 										}
 									},
-									"required": ["renderFailed"]
+									"required": [
+										"renderFailed"
+									]
 								}
 							},
 							"required": [
@@ -13907,7 +14861,10 @@
 											"type": "string"
 										}
 									},
-									"required": ["markIncomplete", "markComplete"]
+									"required": [
+										"markIncomplete",
+										"markComplete"
+									]
 								},
 								"upload": {
 									"type": "object",
@@ -13951,7 +14908,11 @@
 													"type": "string"
 												}
 											},
-											"required": ["text", "lists", "insert"]
+											"required": [
+												"text",
+												"lists",
+												"insert"
+											]
 										},
 										"empty": {
 											"type": "string"
@@ -14001,7 +14962,11 @@
 											]
 										}
 									},
-									"required": ["groups", "empty", "commands"]
+									"required": [
+										"groups",
+										"empty",
+										"commands"
+									]
 								},
 								"languages": {
 									"type": "object",
@@ -14174,7 +15139,10 @@
 													"type": "string"
 												}
 											},
-											"required": ["embedVideo", "keepAsLink"]
+											"required": [
+												"embedVideo",
+												"keepAsLink"
+											]
 										},
 										"inputPlaceholder": {
 											"type": "string"
@@ -14199,7 +15167,10 @@
 													"type": "string"
 												}
 											},
-											"required": ["invalidUrl", "onlyYoutube"]
+											"required": [
+												"invalidUrl",
+												"onlyYoutube"
+											]
 										},
 										"onlyYoutubeInline": {
 											"type": "string"
@@ -14223,7 +15194,9 @@
 											"type": "string"
 										}
 									},
-									"required": ["renderFailed"]
+									"required": [
+										"renderFailed"
+									]
 								},
 								"image": {
 									"type": "object",
@@ -14308,7 +15281,9 @@
 							"type": "string"
 						}
 					},
-					"required": ["task"]
+					"required": [
+						"task"
+					]
 				},
 				"relations": {
 					"type": "object",
@@ -14361,7 +15336,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["blocks", "blocked_by", "related"]
+							"required": [
+								"blocks",
+								"blocked_by",
+								"related"
+							]
 						},
 						"blockedBy": {
 							"type": "string"
@@ -14562,7 +15541,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["unassigned", "updateError"]
+							"required": [
+								"unassigned",
+								"updateError"
+							]
 						},
 						"status": {
 							"type": "object",
@@ -14572,7 +15554,9 @@
 									"type": "string"
 								}
 							},
-							"required": ["updateError"]
+							"required": [
+								"updateError"
+							]
 						},
 						"priority": {
 							"type": "object",
@@ -14582,7 +15566,9 @@
 									"type": "string"
 								}
 							},
-							"required": ["updateError"]
+							"required": [
+								"updateError"
+							]
 						},
 						"dueDate": {
 							"type": "object",
@@ -14595,7 +15581,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["updateError", "clear"]
+							"required": [
+								"updateError",
+								"clear"
+							]
 						},
 						"recurrence": {
 							"type": "object",
@@ -14721,7 +15710,9 @@
 											"type": "string"
 										}
 									},
-									"required": ["label"]
+									"required": [
+										"label"
+									]
 								},
 								"onDays": {
 									"type": "string"
@@ -14756,7 +15747,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["updateError", "clear"]
+							"required": [
+								"updateError",
+								"clear"
+							]
 						},
 						"labels": {
 							"type": "object",
@@ -14945,7 +15939,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["planned", "archived"]
+							"required": [
+								"planned",
+								"archived"
+							]
 						},
 						"noTasksInSection": {
 							"type": "string"
@@ -14964,7 +15961,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["dueThisWeek", "dueNextWeek", "noDueDate"]
+							"required": [
+								"dueThisWeek",
+								"dueNextWeek",
+								"noDueDate"
+							]
 						}
 					},
 					"required": [
@@ -15025,7 +16026,12 @@
 							]
 						}
 					},
-					"required": ["direction", "ascending", "descending", "fields"]
+					"required": [
+						"direction",
+						"ascending",
+						"descending",
+						"fields"
+					]
 				},
 				"boardFilters": {
 					"type": "object",
@@ -15138,14 +16144,19 @@
 						"noCustomFieldValues",
 						"allCustomFieldValues",
 						"subjects",
-						"operators",
-						"allSprints"
+						"operators"
 					]
 				},
 				"calendar": {
 					"type": "object",
 					"additionalProperties": false,
 					"properties": {
+						"wrapTaskTitles": {
+							"type": "string"
+						},
+						"showAllTasks": {
+							"type": "string"
+						},
 						"pageTitle": {
 							"type": "string"
 						},
@@ -15202,6 +16213,8 @@
 						}
 					},
 					"required": [
+						"wrapTaskTitles",
+						"showAllTasks",
 						"pageTitle",
 						"title",
 						"previousMonth",
@@ -15315,7 +16328,13 @@
 							"type": "string"
 						}
 					},
-					"required": ["title", "description", "action", "success", "error"]
+					"required": [
+						"title",
+						"description",
+						"action",
+						"success",
+						"error"
+					]
 				},
 				"duplicate": {
 					"type": "object",
@@ -15331,7 +16350,11 @@
 							"type": "string"
 						}
 					},
-					"required": ["titleSuffix", "success", "error"]
+					"required": [
+						"titleSuffix",
+						"success",
+						"error"
+					]
 				},
 				"archive": {
 					"type": "object",
@@ -15380,7 +16403,9 @@
 							"type": "string"
 						}
 					},
-					"required": ["confirmDescription"]
+					"required": [
+						"confirmDescription"
+					]
 				},
 				"listView": {
 					"type": "object",
@@ -15429,7 +16454,10 @@
 							"type": "string"
 						}
 					},
-					"required": ["addTask", "automaticallySortedHint"]
+					"required": [
+						"addTask",
+						"automaticallySortedHint"
+					]
 				},
 				"pr": {
 					"type": "object",
@@ -15469,7 +16497,13 @@
 							"type": "string"
 						}
 					},
-					"required": ["merged", "draft", "open", "label", "closed"]
+					"required": [
+						"merged",
+						"draft",
+						"open",
+						"label",
+						"closed"
+					]
 				},
 				"assignee": {
 					"type": "object",
@@ -15482,7 +16516,10 @@
 							"type": "string"
 						}
 					},
-					"required": ["label", "unassigned"]
+					"required": [
+						"label",
+						"unassigned"
+					]
 				},
 				"dueDate": {
 					"type": "object",
@@ -15501,7 +16538,12 @@
 							"type": "string"
 						}
 					},
-					"required": ["label", "clear", "updateError", "clearError"]
+					"required": [
+						"label",
+						"clear",
+						"updateError",
+						"clearError"
+					]
 				},
 				"recurrence": {
 					"type": "object",
@@ -15583,7 +16625,9 @@
 							"type": "string"
 						}
 					},
-					"required": ["onDays"]
+					"required": [
+						"onDays"
+					]
 				},
 				"labels": {
 					"type": "object",
@@ -15593,7 +16637,9 @@
 							"type": "string"
 						}
 					},
-					"required": ["empty"]
+					"required": [
+						"empty"
+					]
 				},
 				"update": {
 					"type": "object",
@@ -15603,7 +16649,9 @@
 							"type": "string"
 						}
 					},
-					"required": ["error"]
+					"required": [
+						"error"
+					]
 				},
 				"contextMenu": {
 					"type": "object",
@@ -15616,7 +16664,10 @@
 							"type": "string"
 						}
 					},
-					"required": ["copyLink", "copyLinkSuccess"]
+					"required": [
+						"copyLink",
+						"copyLinkSuccess"
+					]
 				},
 				"actions": {
 					"type": "object",
@@ -15635,7 +16686,12 @@
 							"type": "string"
 						}
 					},
-					"required": ["duplicate", "archive", "markAsPlanned", "delete"]
+					"required": [
+						"duplicate",
+						"archive",
+						"markAsPlanned",
+						"delete"
+					]
 				},
 				"bulk": {
 					"type": "object",
@@ -15950,9 +17006,7 @@
 						"priorityPlaceholder",
 						"assigneePlaceholder",
 						"labelPlaceholder",
-						"columnPlaceholder",
-						"moveToSprint",
-						"updateSprintError"
+						"columnPlaceholder"
 					]
 				},
 				"editor": {
@@ -15996,7 +17050,9 @@
 							]
 						}
 					},
-					"required": ["table"]
+					"required": [
+						"table"
+					]
 				},
 				"customFields": {
 					"type": "object",
@@ -16106,9 +17162,28 @@
 						},
 						"keyboardInstructions": {
 							"type": "string"
+						},
+						"loadErrorTitle": {
+							"type": "string"
+						},
+						"loadErrorDescription": {
+							"type": "string"
+						},
+						"refreshError": {
+							"type": "string"
+						},
+						"tryAgain": {
+							"type": "string"
 						}
 					},
-					"required": ["reorderFailed", "keyboardInstructions"]
+					"required": [
+						"reorderFailed",
+						"keyboardInstructions",
+						"loadErrorTitle",
+						"loadErrorDescription",
+						"refreshError",
+						"tryAgain"
+					]
 				},
 				"toolbar": {
 					"type": "object",
@@ -16157,7 +17232,10 @@
 							"type": "string"
 						}
 					},
-					"required": ["search", "clearSearch"]
+					"required": [
+						"search",
+						"clearSearch"
+					]
 				},
 				"display": {
 					"type": "object",
@@ -16182,6 +17260,12 @@
 							"type": "string"
 						},
 						"layout": {
+							"type": "string"
+						},
+						"includeSubtasks": {
+							"type": "string"
+						},
+						"useProjectDefault": {
 							"type": "string"
 						}
 					},
@@ -16241,7 +17325,11 @@
 							"type": "string"
 						}
 					},
-					"required": ["addFilter", "searchSubject", "noResults"]
+					"required": [
+						"addFilter",
+						"searchSubject",
+						"noResults"
+					]
 				},
 				"shortcuts": {
 					"type": "object",
@@ -16343,7 +17431,11 @@
 							"type": "string"
 						}
 					},
-					"required": ["today", "tomorrow", "fullDate"]
+					"required": [
+						"today",
+						"tomorrow",
+						"fullDate"
+					]
 				},
 				"datePicker": {
 					"type": "object",
@@ -16387,6 +17479,122 @@
 						"startsOn",
 						"beforeStart",
 						"afterDue"
+					]
+				},
+				"dateFilter": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"startDate": {
+							"type": "string"
+						},
+						"noDate": {
+							"type": "string"
+						},
+						"condition": {
+							"type": "string"
+						},
+						"exact": {
+							"type": "string"
+						},
+						"range": {
+							"type": "string"
+						},
+						"before": {
+							"type": "string"
+						},
+						"after": {
+							"type": "string"
+						},
+						"apply": {
+							"type": "string"
+						},
+						"exactValue": {
+							"type": "string"
+						},
+						"beforeValue": {
+							"type": "string"
+						},
+						"afterValue": {
+							"type": "string"
+						},
+						"rangeValue": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"startDate",
+						"noDate",
+						"condition",
+						"exact",
+						"range",
+						"before",
+						"after",
+						"apply",
+						"exactValue",
+						"beforeValue",
+						"afterValue",
+						"rangeValue"
+					]
+				},
+				"timeTracking": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"start": {
+							"type": "string"
+						},
+						"stop": {
+							"type": "string"
+						},
+						"running": {
+							"type": "string"
+						},
+						"empty": {
+							"type": "string"
+						},
+						"unknownUser": {
+							"type": "string"
+						},
+						"startError": {
+							"type": "string"
+						},
+						"stopError": {
+							"type": "string"
+						},
+						"loadError": {
+							"type": "string"
+						},
+						"retry": {
+							"type": "string"
+						},
+						"durationSeconds": {
+							"type": "string"
+						},
+						"durationMinutes": {
+							"type": "string"
+						},
+						"durationHoursMinutes": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"title",
+						"start",
+						"stop",
+						"running",
+						"empty",
+						"unknownUser",
+						"startError",
+						"stopError",
+						"loadError",
+						"retry",
+						"durationSeconds",
+						"durationMinutes",
+						"durationHoursMinutes"
 					]
 				},
 				"sprints": {
@@ -16711,9 +17919,9 @@
 						"loadErrorDescription",
 						"refreshError",
 						"tryAgain",
-            "bug", 
-            "label", 
-            "task"
+						"bug",
+						"label",
+						"task"
 					]
 				}
 			},
@@ -16765,8 +17973,8 @@
 				"shortcuts",
 				"due",
 				"datePicker",
-				"sprints",
-				"type"
+				"dateFilter",
+				"timeTracking"
 			]
 		},
 		"invitations": {
@@ -16821,7 +18029,13 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "sentTo", "instance", "role", "expires"]
+							"required": [
+								"title",
+								"sentTo",
+								"instance",
+								"role",
+								"expires"
+							]
 						}
 					},
 					"required": [
@@ -16871,7 +18085,11 @@
 							"type": "string"
 						}
 					},
-					"required": ["workspace", "invitedBy", "expires"]
+					"required": [
+						"workspace",
+						"invitedBy",
+						"expires"
+					]
 				},
 				"toast": {
 					"type": "object",
@@ -16963,7 +18181,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["notStarted", "complete", "inProgress"]
+							"required": [
+								"notStarted",
+								"complete",
+								"inProgress"
+							]
 						},
 						"noDueDate": {
 							"type": "string"
@@ -17184,7 +18406,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["morning", "afternoon", "evening"]
+							"required": [
+								"morning",
+								"afternoon",
+								"evening"
+							]
 						},
 						"newTask": {
 							"type": "string"
@@ -17215,7 +18441,9 @@
 									"type": "string"
 								}
 							},
-							"required": ["truncated"]
+							"required": [
+								"truncated"
+							]
 						},
 						"upNext": {
 							"type": "object",
@@ -17246,7 +18474,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "viewAll"]
+							"required": [
+								"title",
+								"viewAll"
+							]
 						},
 						"projects": {
 							"type": "object",
@@ -17280,7 +18511,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "all", "loadError"]
+							"required": [
+								"title",
+								"all",
+								"loadError"
+							]
 						},
 						"activity": {
 							"type": "object",
@@ -17364,7 +18599,11 @@
 							]
 						}
 					},
-					"required": ["empty", "loadError", "due"]
+					"required": [
+						"empty",
+						"loadError",
+						"due"
+					]
 				},
 				"myTasks": {
 					"type": "object",
@@ -17390,13 +18629,22 @@
 									"type": "string"
 								}
 							},
-							"required": ["label", "dueDate", "project"]
+							"required": [
+								"label",
+								"dueDate",
+								"project"
+							]
 						},
 						"truncated": {
 							"type": "string"
 						}
 					},
-					"required": ["pageTitle", "emptyDescription", "groupBy", "truncated"]
+					"required": [
+						"pageTitle",
+						"emptyDescription",
+						"groupBy",
+						"truncated"
+					]
 				},
 				"archived": {
 					"type": "object",
@@ -17415,7 +18663,12 @@
 							"type": "string"
 						}
 					},
-					"required": ["title", "description", "otherWorkspaces", "manage"]
+					"required": [
+						"title",
+						"description",
+						"otherWorkspaces",
+						"manage"
+					]
 				}
 			},
 			"required": [
@@ -17449,7 +18702,12 @@
 							"type": "string"
 						}
 					},
-					"required": ["owner", "admin", "member", "viewer"]
+					"required": [
+						"owner",
+						"admin",
+						"member",
+						"viewer"
+					]
 				},
 				"members": {
 					"type": "object",
@@ -17465,7 +18723,11 @@
 							"type": "string"
 						}
 					},
-					"required": ["pageTitle", "inviteMember", "you"]
+					"required": [
+						"pageTitle",
+						"inviteMember",
+						"you"
+					]
 				},
 				"invitations": {
 					"type": "object",
@@ -17573,7 +18835,13 @@
 									"type": "string"
 								}
 							},
-							"required": ["name", "role", "joined", "actions", "projects"]
+							"required": [
+								"name",
+								"role",
+								"joined",
+								"actions",
+								"projects"
+							]
 						},
 						"memberRolePending": {
 							"type": "string"
@@ -17774,7 +19042,10 @@
 							"type": "string"
 						}
 					},
-					"required": ["title", "description"]
+					"required": [
+						"title",
+						"description"
+					]
 				},
 				"taskCard": {
 					"type": "object",
@@ -17784,7 +19055,9 @@
 							"type": "string"
 						}
 					},
-					"required": ["viewDetailsAria"]
+					"required": [
+						"viewDetailsAria"
+					]
 				},
 				"taskDetail": {
 					"type": "object",
@@ -17845,7 +19118,10 @@
 							"type": "string"
 						}
 					},
-					"required": ["switchToLight", "switchToDark"]
+					"required": [
+						"switchToLight",
+						"switchToDark"
+					]
 				},
 				"copyUrl": {
 					"type": "object",
@@ -17864,7 +19140,12 @@
 							"type": "string"
 						}
 					},
-					"required": ["successToast", "errorToast", "copied", "share"]
+					"required": [
+						"successToast",
+						"errorToast",
+						"copied",
+						"share"
+					]
 				},
 				"branding": {
 					"type": "object",
@@ -17874,7 +19155,9 @@
 							"type": "string"
 						}
 					},
-					"required": ["poweredBy"]
+					"required": [
+						"poweredBy"
+					]
 				}
 			},
 			"required": [
@@ -18069,7 +19352,9 @@
 							"type": "string"
 						}
 					},
-					"required": ["ciSponsor"]
+					"required": [
+						"ciSponsor"
+					]
 				},
 				"founder": {
 					"type": "object",
@@ -18088,7 +19373,12 @@
 							"type": "string"
 						}
 					},
-					"required": ["title", "intro", "problem", "principle"]
+					"required": [
+						"title",
+						"intro",
+						"problem",
+						"principle"
+					]
 				},
 				"hero": {
 					"type": "object",
@@ -18104,6 +19394,9 @@
 							"type": "string"
 						},
 						"github": {
+							"type": "string"
+						},
+						"appStore": {
 							"type": "string"
 						},
 						"productHunt": {
@@ -18124,6 +19417,7 @@
 						"pricingCta",
 						"trialNote",
 						"github",
+						"appStore",
 						"productHunt",
 						"title",
 						"titleAccent",
@@ -18248,7 +19542,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["label", "title", "description"]
+							"required": [
+								"label",
+								"title",
+								"description"
+							]
 						},
 						"github": {
 							"type": "object",
@@ -18267,7 +19565,12 @@
 									"type": "string"
 								}
 							},
-							"required": ["label", "title", "description", "link"]
+							"required": [
+								"label",
+								"title",
+								"description",
+								"link"
+							]
 						},
 						"hosting": {
 							"type": "object",
@@ -18283,7 +19586,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "description", "link"]
+							"required": [
+								"title",
+								"description",
+								"link"
+							]
 						},
 						"source": {
 							"type": "object",
@@ -18299,7 +19606,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "description", "link"]
+							"required": [
+								"title",
+								"description",
+								"link"
+							]
 						},
 						"preview": {
 							"type": "object",
@@ -18423,7 +19734,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["label", "title", "description"]
+							"required": [
+								"label",
+								"title",
+								"description"
+							]
 						}
 					},
 					"required": [
@@ -18446,7 +19761,10 @@
 							"type": "string"
 						}
 					},
-					"required": ["title", "description"]
+					"required": [
+						"title",
+						"description"
+					]
 				},
 				"resources": {
 					"type": "object",
@@ -18472,7 +19790,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "description"]
+							"required": [
+								"title",
+								"description"
+							]
 						},
 						"sso": {
 							"type": "object",
@@ -18485,7 +19806,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "description"]
+							"required": [
+								"title",
+								"description"
+							]
 						},
 						"mcp": {
 							"type": "object",
@@ -18498,7 +19822,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "description"]
+							"required": [
+								"title",
+								"description"
+							]
 						},
 						"linear": {
 							"type": "object",
@@ -18511,7 +19838,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "description"]
+							"required": [
+								"title",
+								"description"
+							]
 						}
 					},
 					"required": [
@@ -18551,7 +19881,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["question", "answer", "link"]
+							"required": [
+								"question",
+								"answer",
+								"link"
+							]
 						},
 						"planning": {
 							"type": "object",
@@ -18567,7 +19901,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["question", "answer", "link"]
+							"required": [
+								"question",
+								"answer",
+								"link"
+							]
 						},
 						"sso": {
 							"type": "object",
@@ -18583,7 +19921,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["question", "answer", "link"]
+							"required": [
+								"question",
+								"answer",
+								"link"
+							]
 						},
 						"agents": {
 							"type": "object",
@@ -18599,7 +19941,31 @@
 									"type": "string"
 								}
 							},
-							"required": ["question", "answer", "link"]
+							"required": [
+								"question",
+								"answer",
+								"link"
+							]
+						},
+						"mobile": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"question": {
+									"type": "string"
+								},
+								"answer": {
+									"type": "string"
+								},
+								"link": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"question",
+								"answer",
+								"link"
+							]
 						}
 					},
 					"required": [
@@ -18609,7 +19975,8 @@
 						"hosting",
 						"planning",
 						"sso",
-						"agents"
+						"agents",
+						"mobile"
 					]
 				},
 				"comparison": {
@@ -18626,7 +19993,11 @@
 							"type": "string"
 						}
 					},
-					"required": ["feature", "yes", "no"]
+					"required": [
+						"feature",
+						"yes",
+						"no"
+					]
 				},
 				"selfHostingGuide": {
 					"type": "object",
@@ -18983,7 +20354,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["message", "label"]
+							"required": [
+								"message",
+								"label"
+							]
 						},
 						"signUp": {
 							"type": "object",
@@ -18996,7 +20370,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["name", "passwordHint"]
+							"required": [
+								"name",
+								"passwordHint"
+							]
 						},
 						"unlock": {
 							"type": "object",
@@ -19140,7 +20517,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["planned", "archived"]
+							"required": [
+								"planned",
+								"archived"
+							]
 						},
 						"section": {
 							"type": "object",
@@ -19150,7 +20530,9 @@
 									"type": "string"
 								}
 							},
-							"required": ["addTo"]
+							"required": [
+								"addTo"
+							]
 						},
 						"fields": {
 							"type": "object",
@@ -19166,7 +20548,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "empty", "none"]
+							"required": [
+								"title",
+								"empty",
+								"none"
+							]
 						},
 						"subtasks": {
 							"type": "object",
@@ -19185,7 +20571,12 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "add", "parent", "empty"]
+							"required": [
+								"title",
+								"add",
+								"parent",
+								"empty"
+							]
 						},
 						"relations": {
 							"type": "object",
@@ -19270,6 +20661,9 @@
 								},
 								"optional": {
 									"type": "string"
+								},
+								"openFailed": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -19280,7 +20674,8 @@
 								"empty",
 								"url",
 								"titleLabel",
-								"optional"
+								"optional",
+								"openFailed"
 							]
 						},
 						"time": {
@@ -19501,10 +20896,10 @@
 								"editTitle": {
 									"type": "string"
 								},
-								"editDescription": {
+								"addDescription": {
 									"type": "string"
 								},
-								"addDescription": {
+								"editDescription": {
 									"type": "string"
 								}
 							},
@@ -19513,7 +20908,6 @@
 								"linkCopied",
 								"more",
 								"editTitle",
-								"editDescription",
 								"addDescription"
 							]
 						}
@@ -19726,19 +21120,7 @@
 					"type": "object",
 					"additionalProperties": false,
 					"properties": {
-						"description": {
-							"type": "string"
-						},
 						"placeholder": {
-							"type": "string"
-						},
-						"write": {
-							"type": "string"
-						},
-						"preview": {
-							"type": "string"
-						},
-						"nothingToPreview": {
 							"type": "string"
 						},
 						"bold": {
@@ -19759,6 +21141,45 @@
 						"link": {
 							"type": "string"
 						},
+						"insertImage": {
+							"type": "string"
+						},
+						"attachment": {
+							"type": "string"
+						},
+						"checklist": {
+							"type": "string"
+						},
+						"numberedList": {
+							"type": "string"
+						},
+						"quote": {
+							"type": "string"
+						},
+						"linkUrl": {
+							"type": "string"
+						},
+						"applyLink": {
+							"type": "string"
+						},
+						"removeLink": {
+							"type": "string"
+						},
+						"hideKeyboard": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"write": {
+							"type": "string"
+						},
+						"preview": {
+							"type": "string"
+						},
+						"nothingToPreview": {
+							"type": "string"
+						},
 						"boldPlaceholder": {
 							"type": "string"
 						},
@@ -19770,32 +21191,25 @@
 						},
 						"linkPlaceholder": {
 							"type": "string"
-						},
-						"insertImage": {
-							"type": "string"
-						},
-						"attachment": {
-							"type": "string"
 						}
 					},
 					"required": [
-						"description",
 						"placeholder",
-						"write",
-						"preview",
-						"nothingToPreview",
 						"bold",
 						"italic",
 						"heading",
 						"list",
 						"code",
 						"link",
-						"boldPlaceholder",
-						"italicPlaceholder",
-						"codePlaceholder",
-						"linkPlaceholder",
 						"insertImage",
-						"attachment"
+						"attachment",
+						"checklist",
+						"numberedList",
+						"quote",
+						"linkUrl",
+						"applyLink",
+						"removeLink",
+						"hideKeyboard"
 					]
 				},
 				"composer": {
@@ -20465,7 +21879,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "message"]
+							"required": [
+								"title",
+								"message"
+							]
 						},
 						"hideArchived": {
 							"type": "string"
@@ -20519,7 +21936,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "message"]
+							"required": [
+								"title",
+								"message"
+							]
 						},
 						"today": {
 							"type": "string"
@@ -20547,7 +21967,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "message", "confirm"]
+							"required": [
+								"title",
+								"message",
+								"confirm"
+							]
 						}
 					},
 					"required": [
@@ -20583,7 +22007,13 @@
 							"type": "string"
 						}
 					},
-					"required": ["title", "subtitle", "empty", "someone", "commentedOn"]
+					"required": [
+						"title",
+						"subtitle",
+						"empty",
+						"someone",
+						"commentedOn"
+					]
 				},
 				"myTasks": {
 					"type": "object",
@@ -20606,7 +22036,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["due", "project", "status"]
+							"required": [
+								"due",
+								"project",
+								"status"
+							]
 						},
 						"due": {
 							"type": "object",
@@ -20628,7 +22062,13 @@
 									"type": "string"
 								}
 							},
-							"required": ["overdue", "today", "thisWeek", "later", "none"]
+							"required": [
+								"overdue",
+								"today",
+								"thisWeek",
+								"later",
+								"none"
+							]
 						},
 						"empty": {
 							"type": "object",
@@ -20641,7 +22081,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "message"]
+							"required": [
+								"title",
+								"message"
+							]
 						},
 						"showing": {
 							"type": "string"
@@ -20665,7 +22108,13 @@
 							"type": "string"
 						}
 					},
-					"required": ["title", "by", "due", "empty", "showing"]
+					"required": [
+						"title",
+						"by",
+						"due",
+						"empty",
+						"showing"
+					]
 				},
 				"nav": {
 					"type": "object",
@@ -20705,7 +22154,12 @@
 							"type": "string"
 						}
 					},
-					"required": ["home", "tasks", "inbox", "activity"]
+					"required": [
+						"home",
+						"tasks",
+						"inbox",
+						"activity"
+					]
 				},
 				"workspaceSwitcher": {
 					"type": "object",
@@ -20769,7 +22223,13 @@
 									"type": "string"
 								}
 							},
-							"required": ["all", "tasks", "projects", "comments", "activity"]
+							"required": [
+								"all",
+								"tasks",
+								"projects",
+								"comments",
+								"activity"
+							]
 						},
 						"empty": {
 							"type": "object",
@@ -20782,7 +22242,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "message"]
+							"required": [
+								"title",
+								"message"
+							]
 						},
 						"failed": {
 							"type": "string"
@@ -20962,7 +22425,10 @@
 							"type": "string"
 						}
 					},
-					"required": ["channelName", "channelDescription"]
+					"required": [
+						"channelName",
+						"channelDescription"
+					]
 				},
 				"ui": {
 					"type": "object",
@@ -20981,7 +22447,12 @@
 							"type": "string"
 						}
 					},
-					"required": ["back", "loadFailed", "search", "nothingMatches"]
+					"required": [
+						"back",
+						"loadFailed",
+						"search",
+						"nothingMatches"
+					]
 				},
 				"picker": {
 					"type": "object",
@@ -21000,7 +22471,12 @@
 							"type": "string"
 						}
 					},
-					"required": ["clear", "nextWeek", "previousMonth", "nextMonth"]
+					"required": [
+						"clear",
+						"nextWeek",
+						"previousMonth",
+						"nextMonth"
+					]
 				},
 				"time": {
 					"type": "object",
@@ -21196,7 +22672,13 @@
 									"type": "string"
 								}
 							},
-							"required": ["noPriority", "low", "medium", "high", "urgent"]
+							"required": [
+								"noPriority",
+								"low",
+								"medium",
+								"high",
+								"urgent"
+							]
 						},
 						"labelColor": {
 							"type": "object",
@@ -21275,7 +22757,12 @@
 									"type": "string"
 								}
 							},
-							"required": ["owner", "admin", "member", "viewer"]
+							"required": [
+								"owner",
+								"admin",
+								"member",
+								"viewer"
+							]
 						},
 						"roleHint": {
 							"type": "object",
@@ -21294,10 +22781,20 @@
 									"type": "string"
 								}
 							},
-							"required": ["owner", "admin", "member", "viewer"]
+							"required": [
+								"owner",
+								"admin",
+								"member",
+								"viewer"
+							]
 						}
 					},
-					"required": ["priority", "labelColor", "role", "roleHint"]
+					"required": [
+						"priority",
+						"labelColor",
+						"role",
+						"roleHint"
+					]
 				},
 				"account": {
 					"type": "object",
@@ -21423,7 +22920,71 @@
 									"type": "string"
 								}
 							},
-							"required": ["button", "title", "message"]
+							"required": [
+								"button",
+								"title",
+								"message"
+							]
+						},
+						"deleteAccount": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"sectionTitle": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"modalTitle": {
+									"type": "string"
+								},
+								"modalDescription": {
+									"type": "string"
+								},
+								"confirmLabel": {
+									"type": "string"
+								},
+								"password": {
+									"type": "string"
+								},
+								"passwordHint": {
+									"type": "string"
+								},
+								"confirm": {
+									"type": "string"
+								},
+								"success": {
+									"type": "string"
+								},
+								"sessionTooOld": {
+									"type": "string"
+								},
+								"wrongPassword": {
+									"type": "string"
+								},
+								"noPassword": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"sectionTitle",
+								"title",
+								"description",
+								"modalTitle",
+								"modalDescription",
+								"confirmLabel",
+								"password",
+								"passwordHint",
+								"confirm",
+								"success",
+								"sessionTooOld",
+								"wrongPassword",
+								"noPassword"
+							]
 						},
 						"photoMenu": {
 							"type": "object",
@@ -21436,7 +22997,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["choose", "remove"]
+							"required": [
+								"choose",
+								"remove"
+							]
 						},
 						"toast": {
 							"type": "object",
@@ -21506,6 +23070,7 @@
 						"notifications",
 						"connection",
 						"signOut",
+						"deleteAccount",
 						"photoMenu",
 						"toast",
 						"password"
@@ -21762,7 +23327,13 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "name", "description", "slug", "save"]
+							"required": [
+								"title",
+								"name",
+								"description",
+								"slug",
+								"save"
+							]
 						},
 						"manage": {
 							"type": "object",
@@ -21778,7 +23349,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "members", "labels"]
+							"required": [
+								"title",
+								"members",
+								"labels"
+							]
 						},
 						"danger": {
 							"type": "object",
@@ -21850,7 +23425,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["updated", "deleted", "left"]
+							"required": [
+								"updated",
+								"deleted",
+								"left"
+							]
 						}
 					},
 					"required": [
@@ -21909,7 +23488,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "expires", "manage"]
+							"required": [
+								"title",
+								"expires",
+								"manage"
+							]
 						},
 						"people": {
 							"type": "object",
@@ -21925,7 +23508,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "unknown", "you"]
+							"required": [
+								"title",
+								"unknown",
+								"you"
+							]
 						},
 						"memberMenu": {
 							"type": "object",
@@ -21941,7 +23528,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["fallbackTitle", "changeRole", "remove"]
+							"required": [
+								"fallbackTitle",
+								"changeRole",
+								"remove"
+							]
 						},
 						"rolePicker": {
 							"type": "object",
@@ -21951,7 +23542,9 @@
 									"type": "string"
 								}
 							},
-							"required": ["title"]
+							"required": [
+								"title"
+							]
 						},
 						"remove": {
 							"type": "object",
@@ -21970,7 +23563,12 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "message", "they", "confirm"]
+							"required": [
+								"title",
+								"message",
+								"they",
+								"confirm"
+							]
 						},
 						"inviteMenu": {
 							"type": "object",
@@ -21986,7 +23584,11 @@
 									"type": "string"
 								}
 							},
-							"required": ["fallbackTitle", "resend", "cancel"]
+							"required": [
+								"fallbackTitle",
+								"resend",
+								"cancel"
+							]
 						},
 						"inviteForm": {
 							"type": "object",
@@ -22008,7 +23610,13 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "intro", "email", "role", "send"]
+							"required": [
+								"title",
+								"intro",
+								"email",
+								"role",
+								"send"
+							]
 						},
 						"toast": {
 							"type": "object",
@@ -22086,7 +23694,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["title", "message"]
+							"required": [
+								"title",
+								"message"
+							]
 						},
 						"actions": {
 							"type": "string"
@@ -22108,7 +23719,10 @@
 									"type": "string"
 								}
 							},
-							"required": ["name", "color"]
+							"required": [
+								"name",
+								"color"
+							]
 						},
 						"toast": {
 							"type": "object",
@@ -22118,7 +23732,9 @@
 									"type": "string"
 								}
 							},
-							"required": ["deleted"]
+							"required": [
+								"deleted"
+							]
 						}
 					},
 					"required": [
@@ -22144,7 +23760,9 @@
 							"type": "string"
 						}
 					},
-					"required": ["photos"]
+					"required": [
+						"photos"
+					]
 				}
 			},
 			"required": [

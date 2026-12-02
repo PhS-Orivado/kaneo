@@ -156,6 +156,13 @@
 				"statusLoadError": "Project statuses couldn’t be loaded."
 			}
 		},
+		"plugins": {
+			"commandFailed": "El comando del complemento ha fallado",
+			"failedToLoad": "No se ha podido cargar este complemento",
+			"openTaskFailed": "No se ha podido abrir la tarea",
+			"unavailable": "Esta vista del complemento no está disponible",
+			"layoutPageTitle": "{{name}} / {{view}}"
+		},
 		"editor": {
 			"link": {
 				"label": "URL del enlace",
@@ -640,7 +647,6 @@
 			"selectViewMode": "Elige una vista por defecto",
 			"board": "Tablero",
 			"list": "Lista",
-			"gantt": "Gantt",
 			"priorityIcons": "Iconos de prioridad",
 			"priorityIconsDescription": "Cómo se ve la prioridad de las tareas en tarjetas, filas y menús.",
 			"priorityIconsMarks": "Marcas",
@@ -656,7 +662,8 @@
 			"priority": "Prioridad",
 			"projectBackgrounds": "Project backgrounds",
 			"projectBackgroundsDescription": "Muestra la imagen que un proyecto pone detrás de su tablero.",
-			"advancedTitle": "Avanzado"
+			"advancedTitle": "Avanzado",
+			"gantt": "Gantt"
 		},
 		"managedProfile": {
 			"note": "Gestionado por tu organización.",
@@ -849,7 +856,8 @@
 			"connect": "Conectar",
 			"configure": "Configurar",
 			"done": "Listo",
-			"turnedOffByAdmin": "Turned off by an administrator"
+			"turnedOffByAdmin": "Turned off by an administrator",
+			"tangledSectionSubtitle": "Link Tangled branches to tasks and automate task status."
 		},
 		"projectVisibility": {
 			"pageTitle": "Visibilidad del Proyecto",
@@ -1072,7 +1080,8 @@
 				"pr_opened": "Pull request abierta",
 				"pr_merged": "Pull request fusionada",
 				"issue_opened": "Issue abierto",
-				"issue_closed": "Issue cerrado"
+				"issue_closed": "Issue cerrado",
+				"issue_reopened": "Issue reabierto"
 			},
 			"connectMore": "Conecta {{providers}} en <link>Integraciones</link> para automatizarlos también.",
 			"dontMove": "No mover",
@@ -1414,7 +1423,9 @@
 			"validation": {
 				"nameRequired": "El nombre del rol es obligatorio",
 				"nameExists": "Ya existe un rol con este nombre",
-				"permissionRequired": "Debe seleccionarse al menos un permiso"
+				"permissionRequired": "Debe seleccionarse al menos un permiso",
+				"nameTooLong": "Role name must be 64 characters or fewer",
+				"noCommas": "Role name may not contain commas"
 			},
 			"toast": {
 				"created": "Rol creado",
@@ -1504,7 +1515,9 @@
 			"validation": {
 				"botTokenInvalid": "Introduce un token de bot de Telegram válido",
 				"chatIdRequired": "El ID del chat es obligatorio",
-				"threadIdInvalid": "Introduce un ID de tema válido"
+				"threadIdInvalid": "Introduce un ID de tema válido",
+				"botTokenRequiredForServer": "Enter the bot token again to use a different server",
+				"serverUrlInvalid": "Enter a valid server URL, for example https://tg.example.com"
 			},
 			"toast": {
 				"saved": "Integración con Telegram guardada correctamente",
@@ -1519,6 +1532,9 @@
 			"botTokenPlaceholder": "123456789:AAExampleBotToken",
 			"botTokenHint": "Crea un bot con BotFather y pega aquí su token.",
 			"botTokenHintConfigured": "Token actual: {{token}}",
+			"serverUrlHint": "Optional. Set this if you run your own Bot API server. Leave empty to use api.telegram.org.",
+			"serverUrlLabel": "Bot API server URL",
+			"serverUrlPlaceholder": "https://api.telegram.org",
 			"chatIdLabel": "ID del chat",
 			"chatIdPlaceholder": "-1001234567890 o @team_updates",
 			"threadIdLabel": "ID del tema",
@@ -2001,6 +2017,43 @@
 				"title": "Gracias por suscribirte",
 				"description": "Pago recibido. El plan de abajo se actualizará cuando se confirme."
 			}
+		},
+		"workspacePlugins": {
+			"empty": {
+				"description": "El administrador de la instancia añade los complementos en kaneo.config.ts. Cuando se instala un complemento, aparece aquí para que los admins del espacio de trabajo lo activen.",
+				"link": "Más información sobre complementos",
+				"title": "No hay complementos instalados"
+			},
+			"enable": "Activar {{name}}",
+			"form": {
+				"none": "Ninguno",
+				"save": "Guardar ajustes",
+				"secretCancel": "Cancelar",
+				"secretClear": "Borrar",
+				"secretConfigured": "Configurado",
+				"secretPlaceholder": "Introduce un valor nuevo",
+				"secretReplace": "Reemplazar",
+				"secretUndo": "Deshacer",
+				"secretWillClear": "Se borrará al guardar",
+				"selectPlaceholder": "Selecciona una opción"
+			},
+			"loadError": "No se han podido cargar los complementos. Recarga la página para intentarlo de nuevo.",
+			"pageTitle": "Ajustes de complementos",
+			"status": {
+				"failed": "Error al cargar",
+				"loaded": "Activo",
+				"loading": "Cargando"
+			},
+			"subtitle": "Elige qué complementos instalados usa este espacio de trabajo y configúralos.",
+			"title": "Complementos",
+			"toast": {
+				"disabled": "{{name}} desactivado",
+				"enabled": "{{name}} activado",
+				"invalid": "Algunos ajustes requieren atención",
+				"saved": "Ajustes del complemento guardados",
+				"updateError": "No se ha podido actualizar el complemento"
+			},
+			"builtIn": "Integrado"
 		},
 		"syncRules": {
 			"addLabel": "Add label",
@@ -2600,6 +2653,7 @@
 				"roleDeleted": "Role deleted",
 				"roleUpdated": "Role updated",
 				"instanceSettingsUpdated": "Updated instance settings",
+				"pluginDataPurged": "Datos del complemento eliminados",
 				"webhookCreated": "Created webhook",
 				"webhookDeleted": "Deleted webhook",
 				"webhookSecretRotated": "Rotated webhook secret",
@@ -2924,6 +2978,43 @@
 			"url": "URL",
 			"save": "Save"
 		},
+		"tangledIntegration": {
+			"active": "Enable this connection",
+			"baseUrl": "Tangled read API origin",
+			"branchPattern": "Branch naming pattern",
+			"connect": "Connect Tangled",
+			"disconnectDescription": "This removes the connection and its managed links. Manual links and tasks remain.",
+			"disconnectTitle": "Disconnect Tangled?",
+			"instructions": "Choose a spindle in Tangled, then create a signed webhook using the URL below. The Kaneo API must be publicly reachable without redirects. Pull request events are not linked automatically.",
+			"loadError": "Could not load the Tangled connection.",
+			"outcomeEmpty": "No Tangled deliveries have been processed yet.",
+			"outcomeError": "Could not load the latest delivery result.",
+			"outcomeLoading": "Loading the latest delivery result…",
+			"outcomes": {
+				"branchConflict": "The branch is linked to a different task. Review the existing link.",
+				"branchLinked": "A branch was linked to a task.",
+				"branchUnchanged": "The branch link is up to date.",
+				"branchUnmatched": "The branch name does not match this project's pattern.",
+				"prUnsupported": "Pull request events cannot be linked automatically yet.",
+				"repositoryChanged": "The repository identity changed. Verify and update the connection.",
+				"tagIgnored": "Tag updates are not linked to tasks.",
+				"taskNotFound": "No task matches the branch name.",
+				"upstreamFailed": "Could not read the current branch from Tangled. Check the read API and retry.",
+				"branchMissing": "The branch no longer exists. Scheduled reconciliation removes its link."
+			},
+			"removed": "Tangled connection removed",
+			"removeError": "Could not disconnect Tangled. Try again.",
+			"repositoryDid": "Repository DID",
+			"repositoryId": "Webhook repository identity (owner DID/name)",
+			"repositoryUrl": "Repository URL",
+			"retry": "Retry",
+			"saved": "Tangled connection saved",
+			"saveError": "Could not save the Tangled connection. Check the repository identity and read API, then retry.",
+			"secret": "Webhook secret",
+			"secretHint": "Leave the secret blank to keep the current secret. Use the same secret in Tangled.",
+			"webhookUrl": "Webhook URL",
+			"repositoryDidHint": "Disconnect and reconnect Tangled to change the repository DID."
+		},
 		"adminBranding": {
 			"form": {
 				"accentColor": "Accent color",
@@ -2976,7 +3067,8 @@
 				"navigate": "Navegar",
 				"open": "Abrir",
 				"close": "Cerrar"
-			}
+			},
+			"plugins": "Complementos"
 		},
 		"sidebar": {
 			"projects": "Proyectos",
@@ -3386,6 +3478,20 @@
 		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
 	},
 	"tasks": {
+		"dateFilter": {
+			"startDate": "Fecha de inicio",
+			"noDate": "Sin fecha",
+			"condition": "Condición de fecha",
+			"exact": "Fecha exacta",
+			"range": "Intervalo de fechas",
+			"before": "Antes de",
+			"after": "Después de",
+			"apply": "Aplicar filtro de fecha",
+			"exactValue": "El {{date}}",
+			"beforeValue": "Antes del {{date}}",
+			"afterValue": "Después del {{date}}",
+			"rangeValue": "{{date}} – {{end}}"
+		},
 		"title": "Tareas",
 		"status": {
 			"label": "Estado",
@@ -3893,6 +3999,8 @@
 			}
 		},
 		"calendar": {
+			"wrapTaskTitles": "Wrap task titles",
+			"showAllTasks": "Show all tasks per day",
 			"dayTasksAriaLabel": "Mostrar todas las tareas del {{date}}",
 			"moreTasks": "+{{count}} más",
 			"nextMonth": "Mes siguiente",
@@ -3955,7 +4063,9 @@
 			"showOnRows": "Mostrar en filas",
 			"checklistProgress": "Progreso de la lista",
 			"projectBackground": "Fondo del proyecto",
-			"layout": "Diseño"
+			"layout": "Diseño",
+			"includeSubtasks": "Incluir subtareas",
+			"useProjectDefault": "Usar el valor predeterminado del proyecto"
 		},
 		"filterBar": {
 			"label": "Filtros activos",
@@ -4002,6 +4112,21 @@
 			"startsOn": "Empieza: {{date}}",
 			"beforeStart": "{{date}} es anterior a la fecha de inicio",
 			"afterDue": "{{date}} es posterior a la fecha límite"
+		},
+		"timeTracking": {
+			"empty": "Aún no se ha registrado tiempo.",
+			"loadError": "No se pudieron cargar los registros de tiempo.",
+			"retry": "Reintentar",
+			"running": "En marcha",
+			"start": "Iniciar temporizador",
+			"startError": "No se pudo iniciar el temporizador.",
+			"stop": "Detener temporizador",
+			"stopError": "No se pudo detener el temporizador.",
+			"title": "Seguimiento del tiempo",
+			"unknownUser": "Desconocido",
+			"durationSeconds": "{{seconds, number}} s",
+			"durationMinutes": "{{minutes, number}} min",
+			"durationHoursMinutes": "{{hours, number}} h {{minutes, number}} min"
 		},
 		"sprints": {
 			"activeBadge": "Activo",
@@ -4712,7 +4837,8 @@
 				"empty": "Sin enlaces",
 				"url": "URL",
 				"titleLabel": "Título",
-				"optional": "Opcional"
+				"optional": "Opcional",
+				"openFailed": "Couldn’t open this link."
 			},
 			"time": {
 				"title": "Tiempo",

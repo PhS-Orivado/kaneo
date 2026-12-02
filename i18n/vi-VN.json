@@ -156,6 +156,13 @@
 				"statusLoadError": "Project statuses couldn’t be loaded."
 			}
 		},
+		"plugins": {
+			"commandFailed": "Lệnh của plugin không thành công",
+			"failedToLoad": "Không thể tải plugin này",
+			"openTaskFailed": "Không thể mở công việc",
+			"unavailable": "Chế độ xem của plugin này không khả dụng",
+			"layoutPageTitle": "{{name}} / {{view}}"
+		},
 		"editor": {
 			"link": {
 				"label": "URL liên kết",
@@ -749,7 +756,6 @@
 			"selectViewMode": "Chọn chế độ xem",
 			"board": "Bảng",
 			"list": "Danh sách",
-			"gantt": "Gantt",
 			"priorityIcons": "Biểu tượng ưu tiên",
 			"priorityIconsDescription": "Cách hiển thị mức ưu tiên của công việc trên thẻ, hàng và menu.",
 			"priorityIconsMarks": "Dấu",
@@ -765,7 +771,8 @@
 			"priority": "Mức ưu tiên",
 			"projectBackgrounds": "Project backgrounds",
 			"projectBackgroundsDescription": "Hiển thị hình ảnh mà dự án đặt làm nền bảng.",
-			"advancedTitle": "Nâng cao"
+			"advancedTitle": "Nâng cao",
+			"gantt": "Gantt"
 		},
 		"managedProfile": {
 			"note": "Được quản lý bởi tổ chức của bạn.",
@@ -1060,7 +1067,9 @@
 			"validation": {
 				"nameRequired": "Cần có tên vai trò",
 				"nameExists": "Đã tồn tại vai trò với tên này",
-				"permissionRequired": "Phải chọn ít nhất một quyền"
+				"permissionRequired": "Phải chọn ít nhất một quyền",
+				"nameTooLong": "Role name must be 64 characters or fewer",
+				"noCommas": "Role name may not contain commas"
 			},
 			"toast": {
 				"created": "Đã tạo vai trò",
@@ -1202,7 +1211,8 @@
 			"connect": "Kết nối",
 			"configure": "Cấu hình",
 			"done": "Xong",
-			"turnedOffByAdmin": "Turned off by an administrator"
+			"turnedOffByAdmin": "Turned off by an administrator",
+			"tangledSectionSubtitle": "Link Tangled branches to tasks and automate task status."
 		},
 		"projectVisibility": {
 			"pageTitle": "Chế độ hiển thị dự án",
@@ -1413,7 +1423,9 @@
 			"validation": {
 				"botTokenInvalid": "Nhập một token bot Telegram hợp lệ",
 				"chatIdRequired": "Cần có Chat ID",
-				"threadIdInvalid": "Nhập ID chủ đề hợp lệ"
+				"threadIdInvalid": "Nhập ID chủ đề hợp lệ",
+				"botTokenRequiredForServer": "Enter the bot token again to use a different server",
+				"serverUrlInvalid": "Enter a valid server URL, for example https://tg.example.com"
 			},
 			"toast": {
 				"saved": "Đã lưu tích hợp Telegram thành công",
@@ -1428,6 +1440,9 @@
 			"botTokenPlaceholder": "123456789:AAExampleBotToken",
 			"botTokenHint": "Tạo một bot với BotFather và dán token của nó vào đây.",
 			"botTokenHintConfigured": "Token hiện tại: {{token}}",
+			"serverUrlHint": "Optional. Set this if you run your own Bot API server. Leave empty to use api.telegram.org.",
+			"serverUrlLabel": "Bot API server URL",
+			"serverUrlPlaceholder": "https://api.telegram.org",
 			"chatIdLabel": "Chat ID",
 			"chatIdPlaceholder": "-1001234567890 hoặc @team_updates",
 			"threadIdLabel": "ID chủ đề",
@@ -1487,7 +1502,8 @@
 				"pr_opened": "Đã mở pull request",
 				"pr_merged": "Đã gộp pull request",
 				"issue_opened": "Đã mở issue",
-				"issue_closed": "Đã đóng issue"
+				"issue_closed": "Đã đóng issue",
+				"issue_reopened": "Đã mở lại issue"
 			},
 			"connectMore": "Kết nối {{providers}} trong <link>Tích hợp</link> để tự động hóa cả chúng.",
 			"dontMove": "Không di chuyển",
@@ -1975,6 +1991,43 @@
 				"title": "Cảm ơn bạn đã đăng ký",
 				"description": "Đã nhận thanh toán. Gói bên dưới sẽ được cập nhật ngay khi thanh toán được xác nhận."
 			}
+		},
+		"workspacePlugins": {
+			"empty": {
+				"description": "Plugin do quản trị viên hệ thống thêm vào kaneo.config.ts. Sau khi được cài đặt, plugin sẽ xuất hiện tại đây để quản trị viên không gian làm việc bật.",
+				"link": "Tìm hiểu về plugin",
+				"title": "Chưa cài đặt plugin nào"
+			},
+			"enable": "Bật {{name}}",
+			"form": {
+				"none": "Không có",
+				"save": "Lưu cài đặt",
+				"secretCancel": "Hủy",
+				"secretClear": "Xóa",
+				"secretConfigured": "Đã cấu hình",
+				"secretPlaceholder": "Nhập giá trị mới",
+				"secretReplace": "Thay thế",
+				"secretUndo": "Hoàn tác",
+				"secretWillClear": "Sẽ bị xóa khi bạn lưu",
+				"selectPlaceholder": "Chọn một tùy chọn"
+			},
+			"loadError": "Không thể tải plugin. Hãy tải lại trang để thử lại.",
+			"pageTitle": "Cài đặt plugin",
+			"status": {
+				"failed": "Không tải được",
+				"loaded": "Đang hoạt động",
+				"loading": "Đang tải"
+			},
+			"subtitle": "Chọn các plugin đã cài đặt mà không gian làm việc này sử dụng và cấu hình chúng.",
+			"title": "Plugin",
+			"toast": {
+				"disabled": "Đã tắt {{name}}",
+				"enabled": "Đã bật {{name}}",
+				"invalid": "Một số cài đặt cần được kiểm tra",
+				"saved": "Đã lưu cài đặt plugin",
+				"updateError": "Không thể cập nhật plugin"
+			},
+			"builtIn": "Tích hợp sẵn"
 		},
 		"syncRules": {
 			"addLabel": "Add label",
@@ -2512,6 +2565,7 @@
 				"roleDeleted": "Role deleted",
 				"roleUpdated": "Role updated",
 				"instanceSettingsUpdated": "Updated instance settings",
+				"pluginDataPurged": "Đã xóa dữ liệu plugin",
 				"webhookCreated": "Created webhook",
 				"webhookDeleted": "Deleted webhook",
 				"webhookSecretRotated": "Rotated webhook secret",
@@ -2822,6 +2876,43 @@
 			"url": "URL",
 			"save": "Save"
 		},
+		"tangledIntegration": {
+			"active": "Enable this connection",
+			"baseUrl": "Tangled read API origin",
+			"branchPattern": "Branch naming pattern",
+			"connect": "Connect Tangled",
+			"disconnectDescription": "This removes the connection and its managed links. Manual links and tasks remain.",
+			"disconnectTitle": "Disconnect Tangled?",
+			"instructions": "Choose a spindle in Tangled, then create a signed webhook using the URL below. The Kaneo API must be publicly reachable without redirects. Pull request events are not linked automatically.",
+			"loadError": "Could not load the Tangled connection.",
+			"outcomeEmpty": "No Tangled deliveries have been processed yet.",
+			"outcomeError": "Could not load the latest delivery result.",
+			"outcomeLoading": "Loading the latest delivery result…",
+			"outcomes": {
+				"branchConflict": "The branch is linked to a different task. Review the existing link.",
+				"branchLinked": "A branch was linked to a task.",
+				"branchUnchanged": "The branch link is up to date.",
+				"branchUnmatched": "The branch name does not match this project's pattern.",
+				"prUnsupported": "Pull request events cannot be linked automatically yet.",
+				"repositoryChanged": "The repository identity changed. Verify and update the connection.",
+				"tagIgnored": "Tag updates are not linked to tasks.",
+				"taskNotFound": "No task matches the branch name.",
+				"upstreamFailed": "Could not read the current branch from Tangled. Check the read API and retry.",
+				"branchMissing": "The branch no longer exists. Scheduled reconciliation removes its link."
+			},
+			"removed": "Tangled connection removed",
+			"removeError": "Could not disconnect Tangled. Try again.",
+			"repositoryDid": "Repository DID",
+			"repositoryId": "Webhook repository identity (owner DID/name)",
+			"repositoryUrl": "Repository URL",
+			"retry": "Retry",
+			"saved": "Tangled connection saved",
+			"saveError": "Could not save the Tangled connection. Check the repository identity and read API, then retry.",
+			"secret": "Webhook secret",
+			"secretHint": "Leave the secret blank to keep the current secret. Use the same secret in Tangled.",
+			"webhookUrl": "Webhook URL",
+			"repositoryDidHint": "Disconnect and reconnect Tangled to change the repository DID."
+		},
 		"adminBranding": {
 			"form": {
 				"accentColor": "Accent color",
@@ -2874,7 +2965,8 @@
 				"navigate": "Điều hướng",
 				"open": "Mở",
 				"close": "Đóng"
-			}
+			},
+			"plugins": "Plugin"
 		},
 		"sidebar": {
 			"projects": "Dự án",
@@ -3274,6 +3366,20 @@
 		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
 	},
 	"tasks": {
+		"dateFilter": {
+			"startDate": "Ngày bắt đầu",
+			"noDate": "Không có ngày",
+			"condition": "Điều kiện ngày",
+			"exact": "Ngày cụ thể",
+			"range": "Khoảng ngày",
+			"before": "Trước",
+			"after": "Sau",
+			"apply": "Áp dụng bộ lọc ngày",
+			"exactValue": "Vào {{date}}",
+			"beforeValue": "Trước {{date}}",
+			"afterValue": "Sau {{date}}",
+			"rangeValue": "{{date}} – {{end}}"
+		},
 		"title": "Nhiệm vụ",
 		"status": {
 			"label": "Trạng thái",
@@ -3752,6 +3858,8 @@
 			}
 		},
 		"calendar": {
+			"wrapTaskTitles": "Wrap task titles",
+			"showAllTasks": "Show all tasks per day",
 			"dayTasksAriaLabel": "Hiện tất cả công việc cho ngày {{date}}",
 			"moreTasks": "+{{count}} công việc khác",
 			"nextMonth": "Tháng sau",
@@ -3813,7 +3921,9 @@
 			"showOnRows": "Hiện trên hàng",
 			"checklistProgress": "Tiến độ danh sách kiểm tra",
 			"projectBackground": "Hình nền dự án",
-			"layout": "Bố cục"
+			"layout": "Bố cục",
+			"includeSubtasks": "Bao gồm nhiệm vụ phụ",
+			"useProjectDefault": "Dùng thiết lập mặc định của dự án"
 		},
 		"filterBar": {
 			"label": "Bộ lọc đang áp dụng",
@@ -3854,6 +3964,21 @@
 			"startsOn": "Bắt đầu {{date}}",
 			"beforeStart": "{{date}} trước ngày bắt đầu",
 			"afterDue": "{{date}} sau hạn chót"
+		},
+		"timeTracking": {
+			"empty": "Chưa có thời gian nào được ghi lại.",
+			"loadError": "Không thể tải các mục thời gian.",
+			"retry": "Thử lại",
+			"running": "Đang chạy",
+			"start": "Bắt đầu hẹn giờ",
+			"startError": "Không thể bắt đầu bộ hẹn giờ.",
+			"stop": "Dừng bộ hẹn giờ",
+			"stopError": "Không thể dừng bộ hẹn giờ.",
+			"title": "Theo dõi thời gian",
+			"unknownUser": "Không xác định",
+			"durationSeconds": "{{seconds, number}} giây",
+			"durationMinutes": "{{minutes, number}} phút",
+			"durationHoursMinutes": "{{hours, number}} giờ {{minutes, number}} phút"
 		},
 		"sprints": {
 			"activeBadge": "Đang chạy",
@@ -4552,7 +4677,8 @@
 				"empty": "Không có đường dẫn",
 				"url": "URL",
 				"titleLabel": "Tiêu đề",
-				"optional": "Không bắt buộc"
+				"optional": "Không bắt buộc",
+				"openFailed": "Couldn’t open this link."
 			},
 			"time": {
 				"title": "Thời gian",

@@ -156,6 +156,13 @@
 				"statusLoadError": "Project statuses couldn’t be loaded."
 			}
 		},
+		"plugins": {
+			"commandFailed": "Η εντολή του πρόσθετου απέτυχε",
+			"failedToLoad": "Δεν ήταν δυνατή η φόρτωση αυτού του πρόσθετου",
+			"openTaskFailed": "Δεν ήταν δυνατό το άνοιγμα της εργασίας",
+			"unavailable": "Αυτή η προβολή του πρόσθετου δεν είναι διαθέσιμη",
+			"layoutPageTitle": "{{name}} / {{view}}"
+		},
 		"editor": {
 			"link": {
 				"label": "URL συνδέσμου",
@@ -757,7 +764,6 @@
 			"selectViewMode": "Επιλέξτε τρόπο προβολής",
 			"board": "Πίνακας",
 			"list": "Λίστα",
-			"gantt": "Gantt",
 			"priorityIcons": "Εικονίδια προτεραιότητας",
 			"priorityIconsDescription": "Πώς εμφανίζεται η προτεραιότητα εργασιών σε κάρτες, γραμμές και μενού.",
 			"priorityIconsMarks": "Σήματα",
@@ -773,7 +779,8 @@
 			"priority": "Προτεραιότητα",
 			"projectBackgrounds": "Project backgrounds",
 			"projectBackgroundsDescription": "Εμφάνιση της εικόνας που ορίζει ένα έργο πίσω από τον πίνακά του.",
-			"advancedTitle": "Σύνθετα"
+			"advancedTitle": "Σύνθετα",
+			"gantt": "Gantt"
 		},
 		"managedProfile": {
 			"note": "Διαχειρίζεται από τον οργανισμό σας.",
@@ -966,7 +973,8 @@
 			"connect": "Σύνδεση",
 			"configure": "Ρύθμιση",
 			"done": "Τέλος",
-			"turnedOffByAdmin": "Turned off by an administrator"
+			"turnedOffByAdmin": "Turned off by an administrator",
+			"tangledSectionSubtitle": "Link Tangled branches to tasks and automate task status."
 		},
 		"projectVisibility": {
 			"pageTitle": "Ορατότητα έργου",
@@ -1177,7 +1185,9 @@
 			"validation": {
 				"botTokenInvalid": "Εισαγάγετε έγκυρο token bot Telegram",
 				"chatIdRequired": "Το αναγνωριστικό συνομιλίας είναι υποχρεωτικό",
-				"threadIdInvalid": "Εισαγάγετε έγκυρο αναγνωριστικό θέματος"
+				"threadIdInvalid": "Εισαγάγετε έγκυρο αναγνωριστικό θέματος",
+				"botTokenRequiredForServer": "Enter the bot token again to use a different server",
+				"serverUrlInvalid": "Enter a valid server URL, for example https://tg.example.com"
 			},
 			"toast": {
 				"saved": "Η ενσωμάτωση Telegram αποθηκεύτηκε με επιτυχία",
@@ -1192,6 +1202,9 @@
 			"botTokenPlaceholder": "123456789:AAExampleBotToken",
 			"botTokenHint": "Δημιουργήστε bot με το BotFather και επικολλήστε εδώ το token του.",
 			"botTokenHintConfigured": "Τρέχον token: {{token}}",
+			"serverUrlHint": "Optional. Set this if you run your own Bot API server. Leave empty to use api.telegram.org.",
+			"serverUrlLabel": "Bot API server URL",
+			"serverUrlPlaceholder": "https://api.telegram.org",
 			"chatIdLabel": "Αναγνωριστικό συνομιλίας",
 			"chatIdPlaceholder": "-1001234567890 ή @team_updates",
 			"threadIdLabel": "Αναγνωριστικό θέματος",
@@ -1251,7 +1264,8 @@
 				"pr_opened": "Άνοιγμα pull request",
 				"pr_merged": "Συγχώνευση pull request",
 				"issue_opened": "Άνοιγμα issue",
-				"issue_closed": "Κλείσιμο issue"
+				"issue_closed": "Κλείσιμο issue",
+				"issue_reopened": "Εκ νέου άνοιγμα issue"
 			},
 			"connectMore": "Συνδέστε {{providers}} στις <link>Ενσωματώσεις</link> για να τα αυτοματοποιήσετε κι αυτά.",
 			"dontMove": "Χωρίς μετακίνηση",
@@ -1468,7 +1482,9 @@
 			"validation": {
 				"nameRequired": "Το όνομα ρόλου είναι υποχρεωτικό",
 				"nameExists": "Υπάρχει ήδη ρόλος με αυτό το όνομα",
-				"permissionRequired": "Πρέπει να επιλεγεί τουλάχιστον ένα δικαίωμα"
+				"permissionRequired": "Πρέπει να επιλεγεί τουλάχιστον ένα δικαίωμα",
+				"nameTooLong": "Role name must be 64 characters or fewer",
+				"noCommas": "Role name may not contain commas"
 			},
 			"toast": {
 				"created": "Ο ρόλος δημιουργήθηκε",
@@ -1988,6 +2004,43 @@
 				"title": "Ευχαριστούμε για τη συνδρομή σας",
 				"description": "Η πληρωμή ελήφθη. Το πρόγραμμα παρακάτω θα ενημερωθεί μόλις επιβεβαιωθεί."
 			}
+		},
+		"workspacePlugins": {
+			"empty": {
+				"description": "Τα πρόσθετα προστίθενται από τον διαχειριστή της εγκατάστασης στο kaneo.config.ts. Μόλις εγκατασταθεί ένα πρόσθετο, εμφανίζεται εδώ για να το ενεργοποιήσουν οι διαχειριστές του χώρου εργασίας.",
+				"link": "Μάθετε για τα πρόσθετα",
+				"title": "Δεν υπάρχουν εγκατεστημένα πρόσθετα"
+			},
+			"enable": "Ενεργοποίηση {{name}}",
+			"form": {
+				"none": "Κανένα",
+				"save": "Αποθήκευση ρυθμίσεων",
+				"secretCancel": "Ακύρωση",
+				"secretClear": "Εκκαθάριση",
+				"secretConfigured": "Ρυθμισμένο",
+				"secretPlaceholder": "Εισαγάγετε νέα τιμή",
+				"secretReplace": "Αντικατάσταση",
+				"secretUndo": "Αναίρεση",
+				"secretWillClear": "Θα διαγραφεί κατά την αποθήκευση",
+				"selectPlaceholder": "Επιλέξτε τιμή"
+			},
+			"loadError": "Δεν ήταν δυνατή η φόρτωση των πρόσθετων. Ανανεώστε τη σελίδα για να δοκιμάσετε ξανά.",
+			"pageTitle": "Ρυθμίσεις πρόσθετων",
+			"status": {
+				"failed": "Αποτυχία φόρτωσης",
+				"loaded": "Ενεργό",
+				"loading": "Φόρτωση"
+			},
+			"subtitle": "Επιλέξτε ποια εγκατεστημένα πρόσθετα χρησιμοποιεί αυτός ο χώρος εργασίας και ρυθμίστε τα.",
+			"title": "Πρόσθετα",
+			"toast": {
+				"disabled": "Το {{name}} απενεργοποιήθηκε",
+				"enabled": "Το {{name}} ενεργοποιήθηκε",
+				"invalid": "Ορισμένες ρυθμίσεις χρειάζονται προσοχή",
+				"saved": "Οι ρυθμίσεις του πρόσθετου αποθηκεύτηκαν",
+				"updateError": "Δεν ήταν δυνατή η ενημέρωση του πρόσθετου"
+			},
+			"builtIn": "Ενσωματωμένο"
 		},
 		"syncRules": {
 			"addLabel": "Add label",
@@ -2555,6 +2608,7 @@
 				"roleDeleted": "Role deleted",
 				"roleUpdated": "Role updated",
 				"instanceSettingsUpdated": "Updated instance settings",
+				"pluginDataPurged": "Διαγράφηκαν τα δεδομένα πρόσθετου",
 				"webhookCreated": "Created webhook",
 				"webhookDeleted": "Deleted webhook",
 				"webhookSecretRotated": "Rotated webhook secret",
@@ -2872,6 +2926,43 @@
 			"url": "URL",
 			"save": "Save"
 		},
+		"tangledIntegration": {
+			"active": "Enable this connection",
+			"baseUrl": "Tangled read API origin",
+			"branchPattern": "Branch naming pattern",
+			"connect": "Connect Tangled",
+			"disconnectDescription": "This removes the connection and its managed links. Manual links and tasks remain.",
+			"disconnectTitle": "Disconnect Tangled?",
+			"instructions": "Choose a spindle in Tangled, then create a signed webhook using the URL below. The Kaneo API must be publicly reachable without redirects. Pull request events are not linked automatically.",
+			"loadError": "Could not load the Tangled connection.",
+			"outcomeEmpty": "No Tangled deliveries have been processed yet.",
+			"outcomeError": "Could not load the latest delivery result.",
+			"outcomeLoading": "Loading the latest delivery result…",
+			"outcomes": {
+				"branchConflict": "The branch is linked to a different task. Review the existing link.",
+				"branchLinked": "A branch was linked to a task.",
+				"branchUnchanged": "The branch link is up to date.",
+				"branchUnmatched": "The branch name does not match this project's pattern.",
+				"prUnsupported": "Pull request events cannot be linked automatically yet.",
+				"repositoryChanged": "The repository identity changed. Verify and update the connection.",
+				"tagIgnored": "Tag updates are not linked to tasks.",
+				"taskNotFound": "No task matches the branch name.",
+				"upstreamFailed": "Could not read the current branch from Tangled. Check the read API and retry.",
+				"branchMissing": "The branch no longer exists. Scheduled reconciliation removes its link."
+			},
+			"removed": "Tangled connection removed",
+			"removeError": "Could not disconnect Tangled. Try again.",
+			"repositoryDid": "Repository DID",
+			"repositoryId": "Webhook repository identity (owner DID/name)",
+			"repositoryUrl": "Repository URL",
+			"retry": "Retry",
+			"saved": "Tangled connection saved",
+			"saveError": "Could not save the Tangled connection. Check the repository identity and read API, then retry.",
+			"secret": "Webhook secret",
+			"secretHint": "Leave the secret blank to keep the current secret. Use the same secret in Tangled.",
+			"webhookUrl": "Webhook URL",
+			"repositoryDidHint": "Disconnect and reconnect Tangled to change the repository DID."
+		},
 		"adminBranding": {
 			"form": {
 				"accentColor": "Accent color",
@@ -2924,7 +3015,8 @@
 				"navigate": "Πλοήγηση",
 				"open": "Άνοιγμα",
 				"close": "Κλείσιμο"
-			}
+			},
+			"plugins": "Πρόσθετα"
 		},
 		"sidebar": {
 			"projects": "Έργα",
@@ -3329,6 +3421,20 @@
 		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
 	},
 	"tasks": {
+		"dateFilter": {
+			"startDate": "Ημερομηνία έναρξης",
+			"noDate": "Χωρίς ημερομηνία",
+			"condition": "Συνθήκη ημερομηνίας",
+			"exact": "Συγκεκριμένη ημερομηνία",
+			"range": "Εύρος ημερομηνιών",
+			"before": "Πριν από",
+			"after": "Μετά από",
+			"apply": "Εφαρμογή φίλτρου ημερομηνίας",
+			"exactValue": "Στις {{date}}",
+			"beforeValue": "Πριν από τις {{date}}",
+			"afterValue": "Μετά τις {{date}}",
+			"rangeValue": "{{date}} – {{end}}"
+		},
 		"title": "Εργασίες",
 		"status": {
 			"label": "Κατάσταση",
@@ -3814,6 +3920,8 @@
 			}
 		},
 		"calendar": {
+			"wrapTaskTitles": "Wrap task titles",
+			"showAllTasks": "Show all tasks per day",
 			"dayTasksAriaLabel": "Εμφάνιση όλων των εργασιών για {{date}}",
 			"moreTasks": "+{{count}} ακόμη",
 			"nextMonth": "Επόμενος μήνας",
@@ -3883,7 +3991,9 @@
 			"showOnRows": "Εμφάνιση στις γραμμές",
 			"checklistProgress": "Πρόοδος λίστας ελέγχου",
 			"projectBackground": "Φόντο έργου",
-			"layout": "Διάταξη"
+			"layout": "Διάταξη",
+			"includeSubtasks": "Συμπερίληψη υποεργασιών",
+			"useProjectDefault": "Χρήση προεπιλογής έργου"
 		},
 		"filterBar": {
 			"label": "Ενεργά φίλτρα",
@@ -3927,6 +4037,21 @@
 			"startsOn": "Ξεκινά {{date}}",
 			"beforeStart": "Η {{date}} είναι πριν από την ημερομηνία έναρξης",
 			"afterDue": "Η {{date}} είναι μετά την προθεσμία"
+		},
+		"timeTracking": {
+			"empty": "Δεν έχει καταγραφεί χρόνος ακόμη.",
+			"loadError": "Αποτυχία φόρτωσης των καταχωρίσεων χρόνου.",
+			"retry": "Δοκιμή ξανά",
+			"running": "Σε εξέλιξη",
+			"start": "Έναρξη χρονομέτρου",
+			"startError": "Αποτυχία εκκίνησης του χρονομέτρου.",
+			"stop": "Διακοπή χρονομέτρου",
+			"stopError": "Αποτυχία διακοπής του χρονομέτρου.",
+			"title": "Παρακολούθηση χρόνου",
+			"unknownUser": "Άγνωστος",
+			"durationSeconds": "{{seconds, number}} δ",
+			"durationMinutes": "{{minutes, number}} λ",
+			"durationHoursMinutes": "{{hours, number}} ώ {{minutes, number}} λ"
 		},
 		"sprints": {
 			"activeBadge": "Ενεργό",
@@ -4631,7 +4756,8 @@
 				"empty": "Δεν υπάρχουν σύνδεσμοι",
 				"url": "URL",
 				"titleLabel": "Τίτλος",
-				"optional": "Προαιρετικό"
+				"optional": "Προαιρετικό",
+				"openFailed": "Couldn’t open this link."
 			},
 			"time": {
 				"title": "Χρόνος",

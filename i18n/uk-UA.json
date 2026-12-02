@@ -156,6 +156,13 @@
 				"statusLoadError": "Project statuses couldn’t be loaded."
 			}
 		},
+		"plugins": {
+			"commandFailed": "Не вдалося виконати команду плагіна",
+			"failedToLoad": "Не вдалося завантажити цей плагін",
+			"openTaskFailed": "Не вдалося відкрити завдання",
+			"unavailable": "Це подання плагіна недоступне",
+			"layoutPageTitle": "{{name}} / {{view}}"
+		},
 		"editor": {
 			"link": {
 				"label": "URL посилання",
@@ -773,7 +780,6 @@
 			"selectViewMode": "Обрати режим перегляду",
 			"board": "Дошка",
 			"list": "Список",
-			"gantt": "Ґант",
 			"priorityIcons": "Значки пріоритету",
 			"priorityIconsDescription": "Як пріоритет завдання виглядає на картках, у рядках і меню.",
 			"priorityIconsMarks": "Позначки",
@@ -789,7 +795,8 @@
 			"priority": "Пріоритет",
 			"projectBackgrounds": "Project backgrounds",
 			"projectBackgroundsDescription": "Показувати зображення, яке проєкт задає за своєю дошкою.",
-			"advancedTitle": "Додатково"
+			"advancedTitle": "Додатково",
+			"gantt": "Ґант"
 		},
 		"managedProfile": {
 			"note": "Керується вашою організацією.",
@@ -982,7 +989,8 @@
 			"connect": "Підключити",
 			"configure": "Налаштувати",
 			"done": "Готово",
-			"turnedOffByAdmin": "Turned off by an administrator"
+			"turnedOffByAdmin": "Turned off by an administrator",
+			"tangledSectionSubtitle": "Link Tangled branches to tasks and automate task status."
 		},
 		"projectVisibility": {
 			"pageTitle": "Видимість проєкту",
@@ -1193,7 +1201,9 @@
 			"validation": {
 				"botTokenInvalid": "Введіть дійсний токен бота Telegram",
 				"chatIdRequired": "ID чату є обов'язковим",
-				"threadIdInvalid": "Введіть дійсний ID теми"
+				"threadIdInvalid": "Введіть дійсний ID теми",
+				"botTokenRequiredForServer": "Enter the bot token again to use a different server",
+				"serverUrlInvalid": "Enter a valid server URL, for example https://tg.example.com"
 			},
 			"toast": {
 				"saved": "Інтеґрацію з Telegram успішно збережено",
@@ -1208,6 +1218,9 @@
 			"botTokenPlaceholder": "123456789:AAExampleBotToken",
 			"botTokenHint": "Створіть бота через BotFather та вставте його токен сюди.",
 			"botTokenHintConfigured": "Поточний токен: {{token}}",
+			"serverUrlHint": "Optional. Set this if you run your own Bot API server. Leave empty to use api.telegram.org.",
+			"serverUrlLabel": "Bot API server URL",
+			"serverUrlPlaceholder": "https://api.telegram.org",
 			"chatIdLabel": "ID чату",
 			"chatIdPlaceholder": "-1001234567890 або @team_updates",
 			"threadIdLabel": "ID теми",
@@ -1267,7 +1280,8 @@
 				"pr_opened": "Pull request відкрито",
 				"pr_merged": "Pull request злито",
 				"issue_opened": "Issue відкрито",
-				"issue_closed": "Issue закрито"
+				"issue_closed": "Issue закрито",
+				"issue_reopened": "Issue відкрито повторно"
 			},
 			"connectMore": "Підключіть {{providers}} у розділі <link>Інтеґрації</link>, щоб автоматизувати й їх.",
 			"dontMove": "Не переміщувати",
@@ -1486,7 +1500,9 @@
 			"validation": {
 				"nameRequired": "Назва ролі є обов'язковою",
 				"nameExists": "Роль із такою назвою вже існує",
-				"permissionRequired": "Потрібно обрати щонайменше один дозвіл"
+				"permissionRequired": "Потрібно обрати щонайменше один дозвіл",
+				"nameTooLong": "Role name must be 64 characters or fewer",
+				"noCommas": "Role name may not contain commas"
 			},
 			"toast": {
 				"created": "Роль створено",
@@ -2014,6 +2030,43 @@
 				"title": "Дякуємо за підписку",
 				"description": "Платіж отримано. План нижче оновиться, щойно його буде підтверджено."
 			}
+		},
+		"workspacePlugins": {
+			"empty": {
+				"description": "Плагіни додає адміністратор інстансу в kaneo.config.ts. Після встановлення плагін з'явиться тут, і адміністратори робочого простору зможуть його увімкнути.",
+				"link": "Докладніше про плагіни",
+				"title": "Немає встановлених плагінів"
+			},
+			"enable": "Увімкнути {{name}}",
+			"form": {
+				"none": "Немає",
+				"save": "Зберегти налаштування",
+				"secretCancel": "Скасувати",
+				"secretClear": "Очистити",
+				"secretConfigured": "Налаштовано",
+				"secretPlaceholder": "Введіть нове значення",
+				"secretReplace": "Замінити",
+				"secretUndo": "Повернути",
+				"secretWillClear": "Буде очищено після збереження",
+				"selectPlaceholder": "Оберіть варіант"
+			},
+			"loadError": "Не вдалося завантажити плагіни. Оновіть сторінку, щоб спробувати ще раз.",
+			"pageTitle": "Налаштування плагінів",
+			"status": {
+				"failed": "Помилка завантаження",
+				"loaded": "Активний",
+				"loading": "Завантаження"
+			},
+			"subtitle": "Оберіть, які встановлені плагіни використовує цей робочий простір, і налаштуйте їх.",
+			"title": "Плагіни",
+			"toast": {
+				"disabled": "Плагін {{name}} вимкнено",
+				"enabled": "Плагін {{name}} увімкнено",
+				"invalid": "Деякі налаштування потребують уваги",
+				"saved": "Налаштування плагіна збережено",
+				"updateError": "Не вдалося оновити плагін"
+			},
+			"builtIn": "Вбудований"
 		},
 		"syncRules": {
 			"addLabel": "Add label",
@@ -2645,6 +2698,7 @@
 				"roleDeleted": "Role deleted",
 				"roleUpdated": "Role updated",
 				"instanceSettingsUpdated": "Updated instance settings",
+				"pluginDataPurged": "Дані плагіна видалено",
 				"webhookCreated": "Created webhook",
 				"webhookDeleted": "Deleted webhook",
 				"webhookSecretRotated": "Rotated webhook secret",
@@ -2976,6 +3030,43 @@
 			"url": "URL",
 			"save": "Save"
 		},
+		"tangledIntegration": {
+			"active": "Enable this connection",
+			"baseUrl": "Tangled read API origin",
+			"branchPattern": "Branch naming pattern",
+			"connect": "Connect Tangled",
+			"disconnectDescription": "This removes the connection and its managed links. Manual links and tasks remain.",
+			"disconnectTitle": "Disconnect Tangled?",
+			"instructions": "Choose a spindle in Tangled, then create a signed webhook using the URL below. The Kaneo API must be publicly reachable without redirects. Pull request events are not linked automatically.",
+			"loadError": "Could not load the Tangled connection.",
+			"outcomeEmpty": "No Tangled deliveries have been processed yet.",
+			"outcomeError": "Could not load the latest delivery result.",
+			"outcomeLoading": "Loading the latest delivery result…",
+			"outcomes": {
+				"branchConflict": "The branch is linked to a different task. Review the existing link.",
+				"branchLinked": "A branch was linked to a task.",
+				"branchUnchanged": "The branch link is up to date.",
+				"branchUnmatched": "The branch name does not match this project's pattern.",
+				"prUnsupported": "Pull request events cannot be linked automatically yet.",
+				"repositoryChanged": "The repository identity changed. Verify and update the connection.",
+				"tagIgnored": "Tag updates are not linked to tasks.",
+				"taskNotFound": "No task matches the branch name.",
+				"upstreamFailed": "Could not read the current branch from Tangled. Check the read API and retry.",
+				"branchMissing": "The branch no longer exists. Scheduled reconciliation removes its link."
+			},
+			"removed": "Tangled connection removed",
+			"removeError": "Could not disconnect Tangled. Try again.",
+			"repositoryDid": "Repository DID",
+			"repositoryId": "Webhook repository identity (owner DID/name)",
+			"repositoryUrl": "Repository URL",
+			"retry": "Retry",
+			"saved": "Tangled connection saved",
+			"saveError": "Could not save the Tangled connection. Check the repository identity and read API, then retry.",
+			"secret": "Webhook secret",
+			"secretHint": "Leave the secret blank to keep the current secret. Use the same secret in Tangled.",
+			"webhookUrl": "Webhook URL",
+			"repositoryDidHint": "Disconnect and reconnect Tangled to change the repository DID."
+		},
 		"adminBranding": {
 			"form": {
 				"accentColor": "Accent color",
@@ -3028,7 +3119,8 @@
 				"navigate": "Навігація",
 				"open": "Відкрити",
 				"close": "Закрити"
-			}
+			},
+			"plugins": "Плагіни"
 		},
 		"sidebar": {
 			"projects": "Проєкти",
@@ -3443,6 +3535,20 @@
 		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
 	},
 	"tasks": {
+		"dateFilter": {
+			"startDate": "Дата початку",
+			"noDate": "Без дати",
+			"condition": "Умова за датою",
+			"exact": "Точна дата",
+			"range": "Діапазон дат",
+			"before": "До",
+			"after": "Після",
+			"apply": "Застосувати фільтр за датою",
+			"exactValue": "На {{date}}",
+			"beforeValue": "До {{date}}",
+			"afterValue": "Після {{date}}",
+			"rangeValue": "{{date}} – {{end}}"
+		},
 		"title": "Завдання",
 		"status": {
 			"label": "Статус",
@@ -3942,6 +4048,8 @@
 			}
 		},
 		"calendar": {
+			"wrapTaskTitles": "Wrap task titles",
+			"showAllTasks": "Show all tasks per day",
 			"dayTasksAriaLabel": "Показати всі завдання на {{date}}",
 			"moreTasks": "Ще {{count}}",
 			"nextMonth": "Наступний місяць",
@@ -4027,7 +4135,9 @@
 			"showOnRows": "Показувати в рядках",
 			"checklistProgress": "Прогрес чек-листа",
 			"projectBackground": "Фон проєкту",
-			"layout": "Макет"
+			"layout": "Макет",
+			"includeSubtasks": "Включати підзавдання",
+			"useProjectDefault": "Використовувати типове налаштування проєкту"
 		},
 		"filterBar": {
 			"label": "Активні фільтри",
@@ -4077,6 +4187,21 @@
 			"startsOn": "Початок: {{date}}",
 			"beforeStart": "{{date}} раніше за дату початку",
 			"afterDue": "{{date}} пізніше за термін"
+		},
+		"timeTracking": {
+			"empty": "Час ще не записано.",
+			"loadError": "Не вдалося завантажити записи часу.",
+			"retry": "Спробувати ще раз",
+			"running": "Триває відлік",
+			"start": "Запустити таймер",
+			"startError": "Не вдалося запустити таймер.",
+			"stop": "Зупинити таймер",
+			"stopError": "Не вдалося зупинити таймер.",
+			"title": "Облік часу",
+			"unknownUser": "Невідомо",
+			"durationSeconds": "{{seconds, number}} с",
+			"durationMinutes": "{{minutes, number}} хв",
+			"durationHoursMinutes": "{{hours, number}} год {{minutes, number}} хв"
 		},
 		"sprints": {
 			"activeBadge": "Активний",
@@ -4793,7 +4918,8 @@
 				"empty": "Немає посилань",
 				"url": "URL",
 				"titleLabel": "Назва",
-				"optional": "Необов’язково"
+				"optional": "Необов’язково",
+				"openFailed": "Couldn’t open this link."
 			},
 			"time": {
 				"title": "Час",

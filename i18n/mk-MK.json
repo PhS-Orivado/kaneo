@@ -156,6 +156,13 @@
 				"statusLoadError": "Project statuses couldn’t be loaded."
 			}
 		},
+		"plugins": {
+			"commandFailed": "Командата на приклучокот не успеа",
+			"failedToLoad": "Овој приклучок не можеше да се вчита",
+			"openTaskFailed": "Задачата не можеше да се отвори",
+			"unavailable": "Овој приказ на приклучокот не е достапен",
+			"layoutPageTitle": "{{name}} / {{view}}"
+		},
 		"editor": {
 			"link": {
 				"label": "URL на врската",
@@ -757,7 +764,6 @@
 			"selectViewMode": "Избери режим на приказ",
 			"board": "Табла",
 			"list": "Листа",
-			"gantt": "Gantt",
 			"priorityIcons": "Икони за приоритет",
 			"priorityIconsDescription": "Како изгледа приоритетот на задачите на картички, редови и во менија.",
 			"priorityIconsMarks": "Ознаки",
@@ -773,7 +779,8 @@
 			"priority": "Приоритет",
 			"projectBackgrounds": "Project backgrounds",
 			"projectBackgroundsDescription": "Прикажи ја сликата што проектот ја поставува зад својата табла.",
-			"advancedTitle": "Напредно"
+			"advancedTitle": "Напредно",
+			"gantt": "Gantt"
 		},
 		"managedProfile": {
 			"note": "Се управува од твојата организација.",
@@ -966,7 +973,8 @@
 			"connect": "Поврзи",
 			"configure": "Конфигурирај",
 			"done": "Готово",
-			"turnedOffByAdmin": "Turned off by an administrator"
+			"turnedOffByAdmin": "Turned off by an administrator",
+			"tangledSectionSubtitle": "Link Tangled branches to tasks and automate task status."
 		},
 		"projectVisibility": {
 			"pageTitle": "Видливост на проект",
@@ -1177,7 +1185,9 @@
 			"validation": {
 				"botTokenInvalid": "Внеси валиден Telegram bot token",
 				"chatIdRequired": "Chat ID е задолжително",
-				"threadIdInvalid": "Внеси валиден ID на тема"
+				"threadIdInvalid": "Внеси валиден ID на тема",
+				"botTokenRequiredForServer": "Enter the bot token again to use a different server",
+				"serverUrlInvalid": "Enter a valid server URL, for example https://tg.example.com"
 			},
 			"toast": {
 				"saved": "Telegram интеграцијата е успешно зачувана",
@@ -1192,6 +1202,9 @@
 			"botTokenPlaceholder": "123456789:AAExampleBotToken",
 			"botTokenHint": "Креирај бот со BotFather и залепи го неговиот token тука.",
 			"botTokenHintConfigured": "Тековен токен: {{token}}",
+			"serverUrlHint": "Optional. Set this if you run your own Bot API server. Leave empty to use api.telegram.org.",
+			"serverUrlLabel": "Bot API server URL",
+			"serverUrlPlaceholder": "https://api.telegram.org",
 			"chatIdLabel": "Chat ID",
 			"chatIdPlaceholder": "-1001234567890 или @team_updates",
 			"threadIdLabel": "ID на тема",
@@ -1251,7 +1264,8 @@
 				"pr_opened": "Отворен pull request",
 				"pr_merged": "Споен pull request",
 				"issue_opened": "Отворен issue",
-				"issue_closed": "Затворен issue"
+				"issue_closed": "Затворен issue",
+				"issue_reopened": "Повторно отворен issue"
 			},
 			"connectMore": "Поврзи {{providers}} во <link>Интеграции</link> за да ги автоматизираш и нив.",
 			"dontMove": "Не преместувај",
@@ -1468,7 +1482,9 @@
 			"validation": {
 				"nameRequired": "Името на улогата е задолжително",
 				"nameExists": "Улога со ова име веќе постои",
-				"permissionRequired": "Мора да биде избрана најмалку една дозвола"
+				"permissionRequired": "Мора да биде избрана најмалку една дозвола",
+				"nameTooLong": "Role name must be 64 characters or fewer",
+				"noCommas": "Role name may not contain commas"
 			},
 			"toast": {
 				"created": "Улогата е креирана",
@@ -1988,6 +2004,43 @@
 				"title": "Ви благодариме за претплатата",
 				"description": "Плаќањето е примено. Планот подолу ќе се ажурира штом биде потврдено."
 			}
+		},
+		"workspacePlugins": {
+			"empty": {
+				"description": "Приклучоците ги додава администраторот на инстанцата во kaneo.config.ts. Откако ќе се инсталира, приклучокот се појавува тука и администраторите на работниот простор можат да го вклучат.",
+				"link": "Дознај повеќе за приклучоците",
+				"title": "Нема инсталирани приклучоци"
+			},
+			"enable": "Вклучи {{name}}",
+			"form": {
+				"none": "Ниедно",
+				"save": "Зачувај поставки",
+				"secretCancel": "Откажи",
+				"secretClear": "Исчисти",
+				"secretConfigured": "Конфигурирано",
+				"secretPlaceholder": "Внеси нова вредност",
+				"secretReplace": "Замени",
+				"secretUndo": "Врати",
+				"secretWillClear": "Ќе се исчисти кога ќе зачуваш",
+				"selectPlaceholder": "Избери опција"
+			},
+			"loadError": "Приклучоците не можеа да се вчитаат. Освежи ја страницата за да пробаш повторно.",
+			"pageTitle": "Поставки за приклучоци",
+			"status": {
+				"failed": "Неуспешно вчитување",
+				"loaded": "Активен",
+				"loading": "Се вчитува"
+			},
+			"subtitle": "Избери кои инсталирани приклучоци ги користи овој работен простор и конфигурирај ги.",
+			"title": "Приклучоци",
+			"toast": {
+				"disabled": "{{name}} е исклучен",
+				"enabled": "{{name}} е вклучен",
+				"invalid": "Некои поставки бараат внимание",
+				"saved": "Поставките за приклучокот се зачувани",
+				"updateError": "Приклучокот не можеше да се ажурира"
+			},
+			"builtIn": "Вграден"
 		},
 		"syncRules": {
 			"addLabel": "Add label",
@@ -2555,6 +2608,7 @@
 				"roleDeleted": "Role deleted",
 				"roleUpdated": "Role updated",
 				"instanceSettingsUpdated": "Updated instance settings",
+				"pluginDataPurged": "Избришани податоци од приклучок",
 				"webhookCreated": "Created webhook",
 				"webhookDeleted": "Deleted webhook",
 				"webhookSecretRotated": "Rotated webhook secret",
@@ -2872,6 +2926,43 @@
 			"url": "URL",
 			"save": "Save"
 		},
+		"tangledIntegration": {
+			"active": "Enable this connection",
+			"baseUrl": "Tangled read API origin",
+			"branchPattern": "Branch naming pattern",
+			"connect": "Connect Tangled",
+			"disconnectDescription": "This removes the connection and its managed links. Manual links and tasks remain.",
+			"disconnectTitle": "Disconnect Tangled?",
+			"instructions": "Choose a spindle in Tangled, then create a signed webhook using the URL below. The Kaneo API must be publicly reachable without redirects. Pull request events are not linked automatically.",
+			"loadError": "Could not load the Tangled connection.",
+			"outcomeEmpty": "No Tangled deliveries have been processed yet.",
+			"outcomeError": "Could not load the latest delivery result.",
+			"outcomeLoading": "Loading the latest delivery result…",
+			"outcomes": {
+				"branchConflict": "The branch is linked to a different task. Review the existing link.",
+				"branchLinked": "A branch was linked to a task.",
+				"branchUnchanged": "The branch link is up to date.",
+				"branchUnmatched": "The branch name does not match this project's pattern.",
+				"prUnsupported": "Pull request events cannot be linked automatically yet.",
+				"repositoryChanged": "The repository identity changed. Verify and update the connection.",
+				"tagIgnored": "Tag updates are not linked to tasks.",
+				"taskNotFound": "No task matches the branch name.",
+				"upstreamFailed": "Could not read the current branch from Tangled. Check the read API and retry.",
+				"branchMissing": "The branch no longer exists. Scheduled reconciliation removes its link."
+			},
+			"removed": "Tangled connection removed",
+			"removeError": "Could not disconnect Tangled. Try again.",
+			"repositoryDid": "Repository DID",
+			"repositoryId": "Webhook repository identity (owner DID/name)",
+			"repositoryUrl": "Repository URL",
+			"retry": "Retry",
+			"saved": "Tangled connection saved",
+			"saveError": "Could not save the Tangled connection. Check the repository identity and read API, then retry.",
+			"secret": "Webhook secret",
+			"secretHint": "Leave the secret blank to keep the current secret. Use the same secret in Tangled.",
+			"webhookUrl": "Webhook URL",
+			"repositoryDidHint": "Disconnect and reconnect Tangled to change the repository DID."
+		},
 		"adminBranding": {
 			"form": {
 				"accentColor": "Accent color",
@@ -2924,7 +3015,8 @@
 				"navigate": "Навигирај",
 				"open": "Отвори",
 				"close": "Затвори"
-			}
+			},
+			"plugins": "Приклучоци"
 		},
 		"sidebar": {
 			"projects": "Проекти",
@@ -3329,6 +3421,20 @@
 		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
 	},
 	"tasks": {
+		"dateFilter": {
+			"startDate": "Почетен датум",
+			"noDate": "Без датум",
+			"condition": "Услов за датум",
+			"exact": "Точен датум",
+			"range": "Опсег на датуми",
+			"before": "Пред",
+			"after": "По",
+			"apply": "Примени филтер за датум",
+			"exactValue": "На {{date}}",
+			"beforeValue": "Пред {{date}}",
+			"afterValue": "По {{date}}",
+			"rangeValue": "{{date}} – {{end}}"
+		},
 		"title": "Задачи",
 		"status": {
 			"label": "Статус",
@@ -3814,6 +3920,8 @@
 			}
 		},
 		"calendar": {
+			"wrapTaskTitles": "Wrap task titles",
+			"showAllTasks": "Show all tasks per day",
 			"dayTasksAriaLabel": "Прикажи ги сите задачи за {{date}}",
 			"moreTasks": "+{{count}} повеќе",
 			"nextMonth": "Следен месец",
@@ -3883,7 +3991,9 @@
 			"showOnRows": "Прикажи во редовите",
 			"checklistProgress": "Напредок на списокот",
 			"projectBackground": "Позадина на проектот",
-			"layout": "Распоред"
+			"layout": "Распоред",
+			"includeSubtasks": "Вклучи подзадачи",
+			"useProjectDefault": "Користи ја стандардната поставка на проектот"
 		},
 		"filterBar": {
 			"label": "Активни филтри",
@@ -3927,6 +4037,21 @@
 			"startsOn": "Почнува: {{date}}",
 			"beforeStart": "{{date}} е пред датумот на почеток",
 			"afterDue": "{{date}} е по рокот"
+		},
+		"timeTracking": {
+			"empty": "Сè уште нема забележано време.",
+			"loadError": "Неуспешно вчитување на временските записи.",
+			"retry": "Обиди се повторно",
+			"running": "Во тек",
+			"start": "Вклучи тајмер",
+			"startError": "Неуспешно стартување на тајмерот.",
+			"stop": "Запри го тајмерот",
+			"stopError": "Неуспешно запирање на тајмерот.",
+			"title": "Следење на време",
+			"unknownUser": "Непознат",
+			"durationSeconds": "{{seconds, number}} с",
+			"durationMinutes": "{{minutes, number}} мин",
+			"durationHoursMinutes": "{{hours, number}} ч {{minutes, number}} мин"
 		},
 		"sprints": {
 			"activeBadge": "Активен",
@@ -4631,7 +4756,8 @@
 				"empty": "Нема врски",
 				"url": "URL",
 				"titleLabel": "Наслов",
-				"optional": "Опционално"
+				"optional": "Опционално",
+				"openFailed": "Couldn’t open this link."
 			},
 			"time": {
 				"title": "Време",
