@@ -1473,7 +1473,9 @@
 			"missingOne": "Falta algum?",
 			"searching": "Buscando…",
 			"updated": "Atualizado {{time}}",
-			"useRepository": "Usar repositório"
+			"useRepository": "Usar repositório",
+			"useSelected": "Usar selecionados",
+			"selectedCount": "{{count}} selecionados"
 		},
 		"tasksImportExport": {
 			"exportTasks": "Exportar tarefas",
@@ -2523,7 +2525,9 @@
 			"chooseProjectTitle": "Escolha um projeto",
 			"chooseRepositoryTitle": "Escolha um repositório",
 			"connectProject": "Conectar projeto",
+			"connectProjects": "Conectar {{count}} projetos",
 			"connectRepository": "Conectar repositório",
+			"connectRepositories": "Conectar {{count}} repositórios",
 			"copied": "Copiado",
 			"copyFailed": "Não foi possível copiar para a área de transferência.",
 			"copySecret": "Copiar segredo",
@@ -2548,6 +2552,7 @@
 			"repositorySection": "Repositório",
 			"retry": "Tentar novamente",
 			"saveToken": "Salvar token",
+			"selectedRepositories": "Repositórios selecionados",
 			"showSecret": "Mostrar segredo",
 			"signInDescription": "Use um token que possa ler o projeto e as issues dele.",
 			"signInTitle": "Entre na sua instância",
