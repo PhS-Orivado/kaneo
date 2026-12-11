@@ -11,6 +11,7 @@ import {
   taskTable,
   userTable,
 } from "../../database/schema";
+import createActivities from "../../activity/controllers/create-activities";
 import {
   findNewHiddenPicks,
   isChoiceType,
@@ -280,6 +281,21 @@ async function createTask({
           fieldId,
           value: value.trim(),
         })),
+      );
+    }
+
+    if (task && currentUserId) {
+      await createActivities(
+        [
+          {
+            taskId: task.id,
+            type: "created",
+            userId: currentUserId,
+            content: null,
+            eventData: {},
+          },
+        ],
+        tx,
       );
     }
 
