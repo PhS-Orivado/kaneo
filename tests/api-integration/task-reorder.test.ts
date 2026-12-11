@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import db, { getDatabase, schema } from "../../apps/api/src/database";
 import reorderTasks from "../../apps/api/src/task/controllers/reorder-tasks";
+import { reorderTasksBody } from "../../apps/api/src/task/schema";
 import { resetTestDatabase } from "./helpers/database";
 import {
   createProjectFixture,
@@ -182,19 +183,15 @@ it("rejects a legacy full update superseded by an atomic reorder", async () => {
     });
   try {
     await expect(
-      updateTask(
-        task.id,
-        task.title,
-        task.status,
-        undefined,
-        undefined,
-        project.id,
-        undefined,
-        task.priority,
-        1,
-        undefined,
-        user.id,
-      ),
+      updateTask({
+        id: task.id,
+        title: task.title,
+        status: task.status,
+        projectId: project.id,
+        priority: task.priority,
+        position: 1,
+        currentUserId: user.id,
+      }),
     ).rejects.toMatchObject({ status: 409 });
     expect(
       (
@@ -207,3 +204,41 @@ it("rejects a legacy full update superseded by an atomic reorder", async () => {
     intercepted.mockRestore();
   }
 });
+
+it.each([-1, 2_147_483_647])(
+  "accepts a stored position of %i as a reorder precondition only",
+  async (position) => {
+    const { user, workspace } = await createWorkspaceMember();
+    const { project } = await createProjectFixture({
+      workspaceId: workspace.id,
+    });
+    const [task] = await db
+      .insert(schema.taskTable)
+      .values({
+        projectId: project.id,
+        title: "Legacy",
+        status: "planned",
+        position,
+      })
+      .returning();
+    const request = reorderTasksBody.parse({
+      projectId: project.id,
+      expectedTasks: [{ id: task.id, position, status: "planned" }],
+      tasks: [{ id: task.id, position: 0 }],
+    });
+    expect(
+      reorderTasksBody.safeParse({
+        ...request,
+        tasks: [{ id: task.id, position }],
+      }).success,
+    ).toBe(false);
+    await expect(
+      reorderTasks(
+        request.projectId,
+        request.tasks,
+        user.id,
+        request.expectedTasks,
+      ),
+    ).resolves.toEqual([{ id: task.id, position: 0, status: "planned" }]);
+  },
+);

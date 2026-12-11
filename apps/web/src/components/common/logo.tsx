@@ -1,13 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import useGetConfig from "@/hooks/queries/config/use-get-config";
-import useProjectStore from "@/store/project";
 
 type LogoProps = {
   className?: string;
 };
 
 export function Logo({ className = "" }: LogoProps) {
-  const { setProject } = useProjectStore();
   const { data: config } = useGetConfig();
   const branding = config?.branding;
   const lightThemeLogo = branding?.logoLightUrl ?? "/logo-dark.svg";
@@ -15,13 +13,7 @@ export function Logo({ className = "" }: LogoProps) {
   const appName = branding?.appName ?? "Kaneo";
 
   return (
-    <Link
-      onClick={() => {
-        setProject(undefined);
-      }}
-      to="/dashboard"
-      className={`w-auto ${className}`}
-    >
+    <Link to="/dashboard" className={`w-auto ${className}`}>
       <img
         src={lightThemeLogo}
         alt={appName}

@@ -156,6 +156,13 @@
 				"statusLoadError": "Project statuses couldn’t be loaded."
 			}
 		},
+		"plugins": {
+			"commandFailed": "Het commando van de plug-in is mislukt",
+			"failedToLoad": "Deze plug-in kon niet worden geladen",
+			"openTaskFailed": "Kan de taak niet openen",
+			"unavailable": "Deze weergave van de plug-in is niet beschikbaar",
+			"layoutPageTitle": "{{name}} / {{view}}"
+		},
 		"editor": {
 			"link": {
 				"label": "Link-URL",
@@ -635,7 +642,6 @@
 			"selectViewMode": "Selecteer een weergavemodus",
 			"board": "Bord",
 			"list": "Lijst",
-			"gantt": "Gantt",
 			"priorityIcons": "Prioriteitspictogrammen",
 			"priorityIconsDescription": "Hoe taakprioriteit eruitziet op kaarten, rijen en in menu's.",
 			"priorityIconsMarks": "Streepjes",
@@ -651,7 +657,8 @@
 			"priority": "Prioriteit",
 			"projectBackgrounds": "Project backgrounds",
 			"projectBackgroundsDescription": "Toon de afbeelding die een project achter het bord instelt.",
-			"advancedTitle": "Geavanceerd"
+			"advancedTitle": "Geavanceerd",
+			"gantt": "Gantt"
 		},
 		"managedProfile": {
 			"note": "Beheerd door je organisatie.",
@@ -844,7 +851,8 @@
 			"connect": "Verbinden",
 			"configure": "Configureren",
 			"done": "Klaar",
-			"turnedOffByAdmin": "Turned off by an administrator"
+			"turnedOffByAdmin": "Turned off by an administrator",
+			"tangledSectionSubtitle": "Link Tangled branches to tasks and automate task status."
 		},
 		"projectVisibility": {
 			"pageTitle": "Projectzichtbaarheid",
@@ -1067,7 +1075,8 @@
 				"pr_opened": "Pull request geopend",
 				"pr_merged": "Pull request gemerged",
 				"issue_opened": "Issue geopend",
-				"issue_closed": "Issue gesloten"
+				"issue_closed": "Issue gesloten",
+				"issue_reopened": "Issue heropend"
 			},
 			"connectMore": "Koppel {{providers}} in <link>Integraties</link> om die ook te automatiseren.",
 			"dontMove": "Niet verplaatsen",
@@ -1406,7 +1415,9 @@
 			"validation": {
 				"nameRequired": "Rolnaam is verplicht",
 				"nameExists": "Er bestaat al een rol met deze naam",
-				"permissionRequired": "Er moet minimaal één permissie geselecteerd zijn"
+				"permissionRequired": "Er moet minimaal één permissie geselecteerd zijn",
+				"nameTooLong": "Role name must be 64 characters or fewer",
+				"noCommas": "Role name may not contain commas"
 			},
 			"toast": {
 				"created": "Rol aangemaakt",
@@ -1495,7 +1506,9 @@
 			"validation": {
 				"botTokenInvalid": "Voer een geldig Telegram-bottoken in",
 				"chatIdRequired": "Chat-ID is verplicht",
-				"threadIdInvalid": "Voer een geldig topic-ID in"
+				"threadIdInvalid": "Voer een geldig topic-ID in",
+				"botTokenRequiredForServer": "Enter the bot token again to use a different server",
+				"serverUrlInvalid": "Enter a valid server URL, for example https://tg.example.com"
 			},
 			"toast": {
 				"saved": "Telegram-integratie succesvol opgeslagen",
@@ -1510,6 +1523,9 @@
 			"botTokenPlaceholder": "123456789:AAExampleBotToken",
 			"botTokenHint": "Maak een bot aan met BotFather en plak het token hier.",
 			"botTokenHintConfigured": "Huidig token: {{token}}",
+			"serverUrlHint": "Optional. Set this if you run your own Bot API server. Leave empty to use api.telegram.org.",
+			"serverUrlLabel": "Bot API server URL",
+			"serverUrlPlaceholder": "https://api.telegram.org",
 			"chatIdLabel": "Chat-ID",
 			"chatIdPlaceholder": "-1001234567890 of @team_updates",
 			"threadIdLabel": "Topic-ID",
@@ -1988,6 +2004,43 @@
 				"title": "Bedankt voor je abonnement",
 				"description": "Betaling ontvangen. Het abonnement hieronder wordt bijgewerkt zodra die is bevestigd."
 			}
+		},
+		"workspacePlugins": {
+			"empty": {
+				"description": "Plug-ins worden door de instantiebeheerder toegevoegd in kaneo.config.ts. Zodra een plug-in is geïnstalleerd, verschijnt deze hier zodat werkruimtebeheerders hem kunnen inschakelen.",
+				"link": "Meer over plug-ins",
+				"title": "Geen plug-ins geïnstalleerd"
+			},
+			"enable": "{{name}} inschakelen",
+			"form": {
+				"none": "Geen",
+				"save": "Instellingen opslaan",
+				"secretCancel": "Annuleren",
+				"secretClear": "Wissen",
+				"secretConfigured": "Geconfigureerd",
+				"secretPlaceholder": "Voer een nieuwe waarde in",
+				"secretReplace": "Vervangen",
+				"secretUndo": "Ongedaan maken",
+				"secretWillClear": "Wordt gewist bij opslaan",
+				"selectPlaceholder": "Selecteer een optie"
+			},
+			"loadError": "Kan plug-ins niet laden. Vernieuw de pagina om het opnieuw te proberen.",
+			"pageTitle": "Instellingen voor plug-ins",
+			"status": {
+				"failed": "Laden mislukt",
+				"loaded": "Actief",
+				"loading": "Laden"
+			},
+			"subtitle": "Kies welke geïnstalleerde plug-ins deze werkruimte gebruikt en configureer ze.",
+			"title": "Plug-ins",
+			"toast": {
+				"disabled": "{{name}} uitgeschakeld",
+				"enabled": "{{name}} ingeschakeld",
+				"invalid": "Sommige instellingen vereisen aandacht",
+				"saved": "Instellingen van plug-in opgeslagen",
+				"updateError": "Kan de plug-in niet bijwerken"
+			},
+			"builtIn": "Ingebouwd"
 		},
 		"syncRules": {
 			"addLabel": "Add label",
@@ -2555,6 +2608,7 @@
 				"roleDeleted": "Role deleted",
 				"roleUpdated": "Role updated",
 				"instanceSettingsUpdated": "Updated instance settings",
+				"pluginDataPurged": "Plug-ingegevens verwijderd",
 				"webhookCreated": "Created webhook",
 				"webhookDeleted": "Deleted webhook",
 				"webhookSecretRotated": "Rotated webhook secret",
@@ -2872,6 +2926,43 @@
 			"url": "URL",
 			"save": "Save"
 		},
+		"tangledIntegration": {
+			"active": "Enable this connection",
+			"baseUrl": "Tangled read API origin",
+			"branchPattern": "Branch naming pattern",
+			"connect": "Connect Tangled",
+			"disconnectDescription": "This removes the connection and its managed links. Manual links and tasks remain.",
+			"disconnectTitle": "Disconnect Tangled?",
+			"instructions": "Choose a spindle in Tangled, then create a signed webhook using the URL below. The Kaneo API must be publicly reachable without redirects. Pull request events are not linked automatically.",
+			"loadError": "Could not load the Tangled connection.",
+			"outcomeEmpty": "No Tangled deliveries have been processed yet.",
+			"outcomeError": "Could not load the latest delivery result.",
+			"outcomeLoading": "Loading the latest delivery result…",
+			"outcomes": {
+				"branchConflict": "The branch is linked to a different task. Review the existing link.",
+				"branchLinked": "A branch was linked to a task.",
+				"branchUnchanged": "The branch link is up to date.",
+				"branchUnmatched": "The branch name does not match this project's pattern.",
+				"prUnsupported": "Pull request events cannot be linked automatically yet.",
+				"repositoryChanged": "The repository identity changed. Verify and update the connection.",
+				"tagIgnored": "Tag updates are not linked to tasks.",
+				"taskNotFound": "No task matches the branch name.",
+				"upstreamFailed": "Could not read the current branch from Tangled. Check the read API and retry.",
+				"branchMissing": "The branch no longer exists. Scheduled reconciliation removes its link."
+			},
+			"removed": "Tangled connection removed",
+			"removeError": "Could not disconnect Tangled. Try again.",
+			"repositoryDid": "Repository DID",
+			"repositoryId": "Webhook repository identity (owner DID/name)",
+			"repositoryUrl": "Repository URL",
+			"retry": "Retry",
+			"saved": "Tangled connection saved",
+			"saveError": "Could not save the Tangled connection. Check the repository identity and read API, then retry.",
+			"secret": "Webhook secret",
+			"secretHint": "Leave the secret blank to keep the current secret. Use the same secret in Tangled.",
+			"webhookUrl": "Webhook URL",
+			"repositoryDidHint": "Disconnect and reconnect Tangled to change the repository DID."
+		},
 		"adminBranding": {
 			"form": {
 				"accentColor": "Accent color",
@@ -2924,7 +3015,8 @@
 				"navigate": "Navigeren",
 				"open": "Openen",
 				"close": "Sluiten"
-			}
+			},
+			"plugins": "Plug-ins"
 		},
 		"sidebar": {
 			"projects": "Projecten",
@@ -3329,6 +3421,20 @@
 		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
 	},
 	"tasks": {
+		"dateFilter": {
+			"startDate": "Startdatum",
+			"noDate": "Geen datum",
+			"condition": "Datumvoorwaarde",
+			"exact": "Exacte datum",
+			"range": "Datumbereik",
+			"before": "Vóór",
+			"after": "Na",
+			"apply": "Datumfilter toepassen",
+			"exactValue": "Op {{date}}",
+			"beforeValue": "Vóór {{date}}",
+			"afterValue": "Na {{date}}",
+			"rangeValue": "{{date}} – {{end}}"
+		},
 		"title": "Taken",
 		"status": {
 			"label": "Status",
@@ -3814,6 +3920,8 @@
 			}
 		},
 		"calendar": {
+			"wrapTaskTitles": "Wrap task titles",
+			"showAllTasks": "Show all tasks per day",
 			"dayTasksAriaLabel": "Alle taken voor {{date}} weergeven",
 			"moreTasks": "+{{count}} meer",
 			"nextMonth": "Volgende maand",
@@ -3883,7 +3991,9 @@
 			"showOnRows": "Tonen in rijen",
 			"checklistProgress": "Voortgang checklist",
 			"projectBackground": "Projectachtergrond",
-			"layout": "Indeling"
+			"layout": "Indeling",
+			"includeSubtasks": "Subtaken opnemen",
+			"useProjectDefault": "Projectstandaard gebruiken"
 		},
 		"filterBar": {
 			"label": "Actieve filters",
@@ -3927,6 +4037,21 @@
 			"startsOn": "Begint {{date}}",
 			"beforeStart": "{{date}} ligt vóór de startdatum",
 			"afterDue": "{{date}} ligt na de vervaldatum"
+		},
+		"timeTracking": {
+			"empty": "Nog geen tijd geregistreerd.",
+			"loadError": "Kan de tijdregistraties niet laden.",
+			"retry": "Opnieuw proberen",
+			"running": "Actief",
+			"start": "Timer starten",
+			"startError": "Kan de timer niet starten.",
+			"stop": "Timer stoppen",
+			"stopError": "Kan de timer niet stoppen.",
+			"title": "Tijdregistratie",
+			"unknownUser": "Onbekend",
+			"durationSeconds": "{{seconds, number}} s",
+			"durationMinutes": "{{minutes, number}} min",
+			"durationHoursMinutes": "{{hours, number}} u {{minutes, number}} min"
 		},
 		"sprints": {
 			"activeBadge": "Actief",
@@ -5137,7 +5262,8 @@
 				"synced": "Gesynchroniseerd",
 				"title": "Links",
 				"titleLabel": "Titel",
-				"url": "URL"
+				"url": "URL",
+				"openFailed": "Couldn’t open this link."
 			},
 			"menu": {
 				"delete": "Taak verwijderen",

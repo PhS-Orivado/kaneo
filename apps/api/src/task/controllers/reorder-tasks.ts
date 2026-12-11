@@ -1,9 +1,10 @@
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
-import { columnTable, projectTable, taskTable } from "../../database/schema";
+import { projectTable, taskTable } from "../../database/schema";
+import createActivities from "../../activity/controllers/create-activities";
 import { publishEvent } from "../../events";
-import { assertValidTaskStatus } from "../validate-task-fields";
+import { resolveTaskStatusColumn } from "./resolve-task-status-column";
 import { assertTaskPosition } from "./next-task-position";
 import { publishTaskMutation } from "./task-mutation-effects";
 
@@ -22,26 +23,19 @@ export default async function reorderTasks(
       tasks.flatMap((task) => (task.status === undefined ? [] : [task.status])),
     ),
   ];
-  const columns = new Map<string, string | null>();
-  for (const status of statuses) {
-    await assertValidTaskStatus(status, projectId);
-    const column = await db.query.columnTable.findFirst({
-      where: and(
-        eq(columnTable.projectId, projectId),
-        eq(columnTable.slug, status),
-      ),
-    });
-    columns.set(status, column?.id ?? null);
-  }
-  const { before, after } = await db.transaction(async (tx) => {
+  const { before, after, workspaceId } = await db.transaction(async (tx) => {
     // Task creation, duplication and moves lock this same row while allocating positions.
     const [project] = await tx
-      .select({ id: projectTable.id })
+      .select({ workspaceId: projectTable.workspaceId })
       .from(projectTable)
       .where(eq(projectTable.id, projectId))
       .for("update");
     if (!project)
       throw new HTTPException(404, { message: "Project not found" });
+    const columns = new Map<string, string | null>();
+    for (const status of statuses) {
+      columns.set(status, await resolveTaskStatusColumn(tx, projectId, status));
+    }
     // Lock all affected cards together; a concurrent move cannot escape the
     // scope check between reading their current state and writing positions.
     const before = await tx
@@ -128,7 +122,28 @@ export default async function reorderTasks(
       throw new HTTPException(409, {
         message: "Task changed projects; retry the move",
       });
-    return { before, after };
+    const beforeMap = new Map(before.map((task) => [task.id, task]));
+    const statusActivities = after.flatMap((updated) => {
+      const prior = beforeMap.get(updated.id)!;
+      return prior.status !== updated.status
+        ? [
+            {
+              taskId: updated.id,
+              type: "status_changed",
+              userId,
+              content: null,
+              eventData: {
+                oldStatus: prior.status,
+                newStatus: updated.status,
+              },
+            },
+          ]
+        : [];
+    });
+    if (statusActivities.length > 0) {
+      await createActivities(statusActivities, tx);
+    }
+    return { before, after, workspaceId: project.workspaceId };
   });
   const beforeById = new Map(before.map((task) => [task.id, task]));
   let statusChanged = false;
@@ -136,6 +151,7 @@ export default async function reorderTasks(
     const prior = beforeById.get(updated.id)!;
     if (prior.status !== updated.status) statusChanged = true;
     await publishTaskMutation(prior, updated, userId, {
+      workspaceId,
       fields: ["status"],
       skipRelationRefresh: true,
     });

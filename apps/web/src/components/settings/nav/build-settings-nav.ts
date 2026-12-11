@@ -8,6 +8,7 @@ import {
   KeyRound,
   LayoutDashboard,
   Palette,
+  Puzzle,
   ScrollText,
   Server,
   Settings,
@@ -206,6 +207,12 @@ export function buildSettingsNav({
           label: t("settings:workspaceLabels.title"),
           to: "/dashboard/settings/workspace/labels",
           icon: Tag,
+        },
+        {
+          id: "workspace-plugins",
+          label: t("settings:workspacePlugins.title"),
+          to: "/dashboard/settings/workspace/plugins",
+          icon: Puzzle,
         },
         ...(canImport
           ? [

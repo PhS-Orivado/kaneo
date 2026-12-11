@@ -1,10 +1,15 @@
 import {
   apiRouter,
+  type BaseVariables,
   createRoute,
   errorResponse,
   jsonResponse,
 } from "../openapi";
-import { requireWorkspacePermission } from "../utils/require-workspace-permission";
+import { HTTPException } from "hono/http-exception";
+import {
+  hasWorkspacePermission,
+  requireWorkspacePermission,
+} from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import assignLabelToTask from "./controllers/assign-label-to-task";
 import createLabel from "./controllers/create-label";
@@ -72,7 +77,8 @@ const createLabelRoute = createRoute({
   path: "/",
   tags: ["Labels"],
   summary: "Create label",
-  description: "Create a new label in a workspace",
+  description:
+    "Create a new label in a workspace. Adding it to a task also requires task:update permission.",
   middleware: [
     workspaceAccess.fromBody(),
     requireWorkspacePermission({ label: ["create"] }),
@@ -86,9 +92,9 @@ const createLabelRoute = createRoute({
   responses: {
     200: jsonResponse("Label created successfully", labelSchema),
     400: errorResponse("Invalid body, or workspace ID could not be determined"),
-    403: errorResponse("Missing label:create permission"),
+    403: errorResponse("Missing label:create or task:update permission"),
     404: errorResponse("Workspace or task not found"),
-    409: errorResponse("The workspace label is being deleted"),
+    409: errorResponse("The label or its task assignment is being deleted"),
   },
 });
 
@@ -117,10 +123,12 @@ const attachLabelToTaskRoute = createRoute({
   path: "/{id}/task",
   tags: ["Labels"],
   summary: "Attach label to task",
-  description: "Attach an existing label to a task",
+  description:
+    "Attach an existing label to a task. Requires task:update permission.",
   middleware: [
     workspaceAccess.fromLabel(),
     requireWorkspacePermission({ label: ["update"] }),
+    requireWorkspacePermission({ task: ["update"] }),
   ] as const,
   request: {
     params: labelParam,
@@ -133,10 +141,10 @@ const attachLabelToTaskRoute = createRoute({
     200: jsonResponse("Label attached to task successfully", labelSchema),
     400: errorResponse("Label and task belong to different workspaces"),
     403: errorResponse(
-      "No access to the project, or missing label:update permission",
+      "No access to the project, or missing label:update or task:update permission",
     ),
     404: errorResponse("Label or task not found"),
-    409: errorResponse("The workspace label is being deleted"),
+    409: errorResponse("The label or its task assignment is being deleted"),
   },
 });
 
@@ -146,17 +154,19 @@ const detachLabelFromTaskRoute = createRoute({
   path: "/{id}/task",
   tags: ["Labels"],
   summary: "Detach label from task",
-  description: "Detach a label from its current task",
+  description:
+    "Detach a label from its current task. Requires task:update permission.",
   middleware: [
     workspaceAccess.fromLabel(),
     requireWorkspacePermission({ label: ["update"] }),
+    requireWorkspacePermission({ task: ["update"] }),
   ] as const,
   request: { params: labelParam },
   responses: {
     200: jsonResponse("Label detached from task successfully", labelSchema),
     400: errorResponse("Label is not assigned to a task"),
     403: errorResponse(
-      "No access to the project, or missing label:update permission",
+      "No access to the project, or missing label:update or task:update permission",
     ),
     404: errorResponse("Label or task not found"),
   },
@@ -168,10 +178,12 @@ const updateLabelRoute = createRoute({
   path: "/{id}",
   tags: ["Labels"],
   summary: "Update label",
-  description: "Update an existing label",
+  description:
+    "Update an existing label. Requires task:update permission. Editing a workspace-wide label also requires access to all projects.",
   middleware: [
-    workspaceAccess.fromLabel(),
+    workspaceAccess.fromLabelForUpdate(),
     requireWorkspacePermission({ label: ["update"] }),
+    requireWorkspacePermission({ task: ["update"] }),
   ] as const,
   request: {
     params: labelParam,
@@ -182,10 +194,12 @@ const updateLabelRoute = createRoute({
   },
   responses: {
     200: jsonResponse("Label updated successfully", labelSchema),
-    409: errorResponse("The workspace label is being deleted"),
+    409: errorResponse(
+      "The label is being deleted or changed concurrently; retry the update",
+    ),
     400: errorResponse("Invalid body"),
     403: errorResponse(
-      "No access to the project, or missing label:update permission",
+      "No access to the project, or missing label:update or task:update permission",
     ),
     404: errorResponse("Label not found"),
   },
@@ -198,10 +212,11 @@ const deleteLabelRoute = createRoute({
   tags: ["Labels"],
   summary: "Delete label",
   description:
-    "Delete a label by ID. Large workspace cascades remove at most 25 task copies per request. Repeat DELETE with the same ID after HTTP 202 until HTTP 200 completes the operation. The persisted start boundary allows safe resumption after a disconnect. HTTP 429 asks the caller to retry later.",
+    "Delete a label by ID. Requires task:update permission. Deleting a workspace-wide label also requires access to all projects. Large workspace cascades remove at most 25 task copies per request. Repeat DELETE with the same ID after HTTP 202 until HTTP 200 completes the operation. The persisted start boundary allows safe resumption after a disconnect. HTTP 429 asks the caller to retry later.",
   middleware: [
-    workspaceAccess.fromLabel(),
+    workspaceAccess.fromLabelDeletion(),
     requireWorkspacePermission({ label: ["delete"] }),
+    requireWorkspacePermission({ task: ["update"] }),
   ] as const,
   request: { params: labelParam },
   responses: {
@@ -210,15 +225,15 @@ const deleteLabelRoute = createRoute({
       "Deletion has more batches; repeat the same request",
       pendingLabelDeletionSchema,
     ),
-    429: errorResponse("Deletion capacity is busy; retry after Retry-After"),
+    429: errorResponse("Deletion is busy; retry after Retry-After"),
     403: errorResponse(
-      "No access to the project, or missing label:delete permission",
+      "No access to the project, or missing label:delete or task:update permission",
     ),
     404: errorResponse("Label not found, or the label's task no longer exists"),
   },
 });
 
-const label = apiRouter()
+const label = apiRouter<BaseVariables & { workspaceId: string }>()
   .openapi(getTaskLabelsRoute, async (c) => {
     const { taskId } = c.req.valid("param");
     return c.json(await getLabelsByTaskId(taskId), 200);
@@ -232,6 +247,11 @@ const label = apiRouter()
   })
   .openapi(createLabelRoute, async (c) => {
     const { name, color, workspaceId, taskId } = c.req.valid("json");
+    if (taskId && !(await hasWorkspacePermission(c, { task: ["update"] }))) {
+      throw new HTTPException(403, {
+        message: "Missing task:update permission",
+      });
+    }
     const userId = c.get("userId");
     return c.json(
       await createLabel(name, color, taskId, workspaceId, userId),
@@ -261,7 +281,7 @@ const label = apiRouter()
   .openapi(deleteLabelRoute, async (c) => {
     const { id } = c.req.valid("param");
     const userId = c.get("userId");
-    const result = await deleteLabel(id, userId);
+    const result = await deleteLabel(id, userId, c.get("workspaceId"));
     if (result.pendingDeletion)
       return c.json({ ...result, pendingDeletion: true as const }, 202);
     return c.json(result, 200);

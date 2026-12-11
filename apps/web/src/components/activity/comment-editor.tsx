@@ -34,6 +34,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { KaneoMention } from "@kaneo/editor";
 import type { MentionMember } from "@/components/task/extensions/mention-list";
+import { useSlashMenuFlip } from "@/components/editor/use-slash-menu-flip";
 import { MentionSuggestion } from "@/components/task/extensions/mention-suggestion";
 import { SHIKI_CODEBLOCK_REFRESH_META } from "@/components/task/extensions/shiki-code-block";
 import { Button } from "@/components/ui/button";
@@ -51,15 +52,10 @@ import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-get-active-workspace-users";
 import useGetProjectMembers from "@/hooks/queries/workspace-users/use-get-project-members";
 import { cn } from "@/lib/cn";
-import {
-  extractIssueKeyFromUrl,
-  extractTaskIdFromUrl,
-  isYouTubeUrl,
-  normalizeUrl,
-} from "@/lib/editor-url-utils";
+import { isYouTubeUrl, normalizeUrl } from "@/lib/editor-url-utils";
 import { isInCodeBlockLanguagePicker } from "@/lib/is-in-codeblock-language-picker";
 import { normalizeCommentMarkdown } from "@/lib/normalize-comment-markdown";
-import { pasteMarkdown } from "@/lib/paste-markdown";
+import { pasteEditorContent } from "@/components/editor/paste-editor-content";
 import { toast } from "@/lib/toast";
 import { uploadTaskImage } from "@/lib/upload-task-image";
 
@@ -94,6 +90,8 @@ type SlashMenuState = {
   query: string;
   top: number;
   left: number;
+  caretTop: number;
+  caretBottom: number;
   selectedIndex: number;
 };
 
@@ -268,13 +266,16 @@ export default function CommentEditor({
       const coords = editorView.coordsAtPos(pos);
       const shellRect = editorShellRef.current?.getBoundingClientRect();
 
+      const caret = { caretTop: coords.top, caretBottom: coords.bottom };
+
       if (slashMenuPosition === "fixed" || !shellRect) {
-        return { top: coords.bottom + 8, left: coords.left };
+        return { top: coords.bottom + 8, left: coords.left, ...caret };
       }
 
       return {
         top: coords.bottom - shellRect.top + 8,
         left: coords.left - shellRect.left,
+        ...caret,
       };
     },
     [slashMenuPosition],
@@ -533,6 +534,13 @@ export default function CommentEditor({
     );
   }, [slashCommands, slashMenu?.query]);
 
+  const slashMenuElRef = useRef<HTMLDivElement | null>(null);
+  const slashMenuPlacement = useSlashMenuFlip(
+    slashMenuElRef,
+    slashMenu && { top: slashMenu.caretTop, bottom: slashMenu.caretBottom },
+    filteredSlashCommands.length,
+  );
+
   const slashMenuRef = useRef(slashMenu);
   slashMenuRef.current = slashMenu;
   const filteredSlashCommandsRef = useRef(filteredSlashCommands);
@@ -567,65 +575,25 @@ export default function CommentEditor({
         },
         handlePaste: (view, event) => {
           if (readOnly || disabled) return false;
-
-          const pastedFiles = Array.from(event.clipboardData?.files || []);
-          const pastedFile = pastedFiles[0];
-
-          if (pastedFile) {
-            event.preventDefault();
-            void handleAssetFileUpload(pastedFile, editor);
-            return true;
-          }
-
-          const plainText = event.clipboardData?.getData("text/plain") || "";
-          if (pasteMarkdown(view, event)) return true;
-
-          const pastedText = plainText.trim();
-          if (!pastedText || /\s/.test(pastedText)) return false;
-
-          const url = normalizeUrl(pastedText);
-          if (!url) return false;
-
-          const issueKey = extractIssueKeyFromUrl(url);
-          const taskIdFromUrl = extractTaskIdFromUrl(url);
-          if (issueKey || taskIdFromUrl) {
-            event.preventDefault();
-            view.dispatch(
-              view.state.tr.replaceSelectionWith(
-                view.state.schema.nodes.kaneoIssueLink.create({
-                  url,
-                  issueKey: issueKey || "",
-                  taskId: taskIdFromUrl || "",
-                }),
-              ),
-            );
-            return true;
-          }
-
-          if (!isYouTubeUrl(url)) return false;
-
-          event.preventDefault();
-          const { from } = view.state.selection;
-          const linkMark = view.state.schema.marks.link?.create({ href: url });
-          const linkText = view.state.schema.text(
-            url,
-            linkMark ? [linkMark] : [],
+          return pasteEditorContent(
+            view,
+            event,
+            (file) => void handleAssetFileUpload(file, editor),
+            (url, from) => {
+              const coords = getOverlayPosition(
+                view,
+                view.state.selection.from,
+              );
+              setEmbedComposer({
+                mode: "choice",
+                url,
+                top: coords.top,
+                left: coords.left,
+                linkRange: { from, to: from + url.length },
+              });
+              setEmbedComposerError(null);
+            },
           );
-          view.dispatch(
-            view.state.tr
-              .replaceSelectionWith(linkText, false)
-              .scrollIntoView(),
-          );
-          const coords = getOverlayPosition(view, view.state.selection.from);
-          setEmbedComposer({
-            mode: "choice",
-            url,
-            top: coords.top,
-            left: coords.left,
-            linkRange: { from, to: from + url.length },
-          });
-          setEmbedComposerError(null);
-          return true;
         },
         handleClick: (_view, _pos, event) => {
           if (!readOnlyRef.current) return false;
@@ -924,7 +892,10 @@ export default function CommentEditor({
         $from.parentOffset - matchText.length + (startsWithSpace ? 1 : 0);
       const from = $from.start() + slashOffset;
       const to = from + matchText.trimStart().length;
-      const { top, left } = getOverlayPosition(view, $from.pos);
+      const { top, left, caretTop, caretBottom } = getOverlayPosition(
+        view,
+        $from.pos,
+      );
 
       setSlashMenu((current) => ({
         from,
@@ -932,6 +903,8 @@ export default function CommentEditor({
         query,
         top,
         left,
+        caretTop,
+        caretBottom,
         selectedIndex: current?.query === query ? current.selectedIndex : 0,
       }));
     },
@@ -1628,9 +1601,10 @@ export default function CommentEditor({
       )}
       {slashMenu && !readOnly && !disabled && (
         <div
+          ref={slashMenuElRef}
           className="kaneo-tiptap-slash-menu"
           style={{
-            top: slashMenu.top,
+            ...slashMenuPlacement(slashMenu.top),
             left: slashMenu.left,
             position: slashMenuPosition,
           }}

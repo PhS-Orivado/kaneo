@@ -117,6 +117,20 @@ export const updateTaskBody = z.object({
   userId: z.string().optional(),
 });
 
+export const patchTaskBody = updateTaskBody
+  .pick({ title: true, status: true, priority: true })
+  .extend({
+    description: z.string().nullable(),
+    startDate: z.string().nullable(),
+    dueDate: z.string().nullable(),
+    userId: z.string().nullable(),
+  })
+  .partial()
+  .refine(
+    (changes) => Object.keys(changes).length > 0,
+    "Provide at least one task field",
+  );
+
 export const moveTaskBody = z.object({
   destinationProjectId: z.string(),
   destinationStatus: z.string().optional().openapi({
@@ -200,16 +214,25 @@ export const finalizeStagedImageUploadBody = finalizeImageUploadBody.extend({
   surface: z.literal("description"),
 });
 
+const MAX_REORDER_TASKS = 10_000;
+
 export const reorderTasksBody = z.object({
   projectId: z.string(),
   expectedTasks: z
     .array(
       z.object({
         id: z.string(),
-        position: z.number().int().min(0).max(MAX_TASK_POSITION).nullable(),
+        // A snapshot can include positions saved before the write limit existed.
+        position: z
+          .number()
+          .int()
+          .min(-2_147_483_648)
+          .max(2_147_483_647)
+          .nullable(),
         status: z.string(),
       }),
     )
+    .max(MAX_REORDER_TASKS)
     .optional()
     .describe(
       "Previous complete contents of the affected columns; stale snapshots return 409",
@@ -222,5 +245,6 @@ export const reorderTasksBody = z.object({
         status: z.string().optional(),
       }),
     )
-    .min(1),
+    .min(1)
+    .max(MAX_REORDER_TASKS),
 });

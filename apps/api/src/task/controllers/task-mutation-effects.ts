@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import createActivities from "../../activity/controllers/create-activities";
 import db from "../../database";
 import {
   activityTable,
@@ -14,6 +15,7 @@ import { parseMentionIds } from "../../utils/parse-mentions";
 
 type Task = typeof taskTable.$inferSelect;
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+type DbOrTx = Transaction | typeof db;
 type Changes = Partial<
   Pick<
     Task,
@@ -26,13 +28,16 @@ export type TaskBefore = Pick<
 > & { description?: string | null; columnId?: string | null };
 
 export async function recordTaskMutation(
-  tx: Transaction,
+  tx: DbOrTx,
   before: TaskBefore,
   changes: Changes,
   userId?: string,
+  options?: { assigneeName?: string | null },
 ) {
+  const activities: Array<typeof activityTable.$inferInsert> = [];
+
   if (changes.title !== undefined && before.title !== changes.title) {
-    await tx.insert(activityTable).values({
+    activities.push({
       taskId: before.id,
       type: "title_changed",
       userId: userId ?? null,
@@ -40,27 +45,106 @@ export async function recordTaskMutation(
       eventData: { oldTitle: before.title, newTitle: changes.title },
     });
   }
+
+  if (changes.status !== undefined && before.status !== changes.status) {
+    activities.push({
+      taskId: before.id,
+      type: "status_changed",
+      userId: userId ?? null,
+      content: null,
+      eventData: { oldStatus: before.status, newStatus: changes.status },
+    });
+  }
+
+  if (changes.priority !== undefined && before.priority !== changes.priority) {
+    activities.push({
+      taskId: before.id,
+      type: "priority_changed",
+      userId: userId ?? null,
+      content: null,
+      eventData: {
+        oldPriority: before.priority,
+        newPriority: changes.priority,
+      },
+    });
+  }
+
+  if (changes.userId !== undefined && before.userId !== changes.userId) {
+    if (changes.userId) {
+      const assigneeName =
+        options?.assigneeName !== undefined
+          ? (options.assigneeName ?? undefined)
+          : (
+              await tx
+                .select({ name: userTable.name })
+                .from(userTable)
+                .where(eq(userTable.id, changes.userId))
+                .limit(1)
+            )[0]?.name;
+      activities.push({
+        taskId: before.id,
+        type: "assignee_changed",
+        userId: userId ?? null,
+        content: null,
+        eventData: {
+          newAssigneeId: changes.userId,
+          newAssignee: assigneeName,
+          isSelfAssigned: userId === changes.userId,
+        },
+      });
+    } else {
+      activities.push({
+        taskId: before.id,
+        type: "unassigned",
+        userId: userId ?? null,
+        content: null,
+        eventData: {},
+      });
+    }
+  }
+
   if (
     changes.dueDate !== undefined &&
     before.dueDate?.getTime() !== changes.dueDate?.getTime()
   ) {
+    activities.push({
+      taskId: before.id,
+      type: "due_date_changed",
+      userId: userId ?? null,
+      content: null,
+      eventData: {
+        oldDueDate:
+          before.dueDate instanceof Date
+            ? before.dueDate.toISOString()
+            : (before.dueDate ?? null),
+        newDueDate:
+          changes.dueDate instanceof Date
+            ? changes.dueDate.toISOString()
+            : (changes.dueDate ?? null),
+      },
+    });
     await tx
       .delete(taskReminderSentTable)
       .where(eq(taskReminderSentTable.taskId, before.id));
+  }
+
+  if (activities.length > 0) {
+    await createActivities(activities, tx);
   }
 }
 
 export async function publishTaskMutation(
   before: Partial<TaskBefore>,
   after: Pick<TaskBefore, "id" | "projectId" | "title"> & Partial<TaskBefore>,
-  userId?: string,
+  userId: string | undefined,
   options: {
+    workspaceId: string;
     skipSubtaskParentRefresh?: boolean;
     skipRelationRefresh?: boolean;
     fields?: Array<keyof Changes>;
     assigneeName?: string | null;
     sourceIntegrationId?: string;
-  } = {},
+  },
 ) {
   const changed = (field: keyof Changes) =>
     (!options.fields || options.fields.includes(field)) &&
@@ -68,6 +152,7 @@ export async function publishTaskMutation(
   const common = {
     taskId: after.id,
     projectId: after.projectId,
+    workspaceId: options.workspaceId,
     userId,
     title: after.title,
     ...(options.sourceIntegrationId

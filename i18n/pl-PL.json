@@ -156,6 +156,13 @@
 				"statusLoadError": "Project statuses couldn’t be loaded."
 			}
 		},
+		"plugins": {
+			"commandFailed": "Polecenie wtyczki nie powiodło się",
+			"failedToLoad": "Nie udało się załadować tej wtyczki",
+			"openTaskFailed": "Nie udało się otworzyć zadania",
+			"unavailable": "Ten widok wtyczki jest niedostępny",
+			"layoutPageTitle": "{{name}} / {{view}}"
+		},
 		"editor": {
 			"link": {
 				"label": "Adres URL linku",
@@ -599,7 +606,8 @@
 				"navigate": "Nawiguj",
 				"open": "Otwórz",
 				"close": "Zamknij"
-			}
+			},
+			"plugins": "Wtyczki"
 		},
 		"sidebar": {
 			"projects": "Projekty",
@@ -1711,7 +1719,6 @@
 			"dueDates": "Terminy",
 			"firstDayOfWeek": "Pierwszy dzień tygodnia",
 			"firstDayOfWeekDescription": "Używany w kalendarzach i selektorach dat.",
-			"gantt": "Wykres Gantta",
 			"priorityIcons": "Ikony priorytetu",
 			"priorityIconsDescription": "Jak priorytet zadania wygląda na kartach, w wierszach i menu.",
 			"priorityIconsMarks": "Znaczniki",
@@ -1738,7 +1745,8 @@
 			"weekStartsOnSunday": "Niedziela",
 			"projectBackgrounds": "Project backgrounds",
 			"projectBackgroundsDescription": "Pokazuj obraz ustawiony przez projekt za jego tablicą.",
-			"advancedTitle": "Zaawansowane"
+			"advancedTitle": "Zaawansowane",
+			"gantt": "Wykres Gantta"
 		},
 		"managedProfile": {
 			"note": "Zarządzane przez Twoją organizację.",
@@ -1834,7 +1842,8 @@
 			"connect": "Połącz",
 			"configure": "Konfiguruj",
 			"done": "Gotowe",
-			"turnedOffByAdmin": "Turned off by an administrator"
+			"turnedOffByAdmin": "Turned off by an administrator",
+			"tangledSectionSubtitle": "Link Tangled branches to tasks and automate task status."
 		},
 		"projectSwitcher": {
 			"noProjects": "Brak projektów",
@@ -1933,6 +1942,9 @@
 		"telegramIntegration": {
 			"botTokenHint": "Utwórz bota za pomocą BotFather i wklej tutaj jego token.",
 			"botTokenHintConfigured": "Bieżący token: {{token}}",
+			"serverUrlHint": "Optional. Set this if you run your own Bot API server. Leave empty to use api.telegram.org.",
+			"serverUrlLabel": "Bot API server URL",
+			"serverUrlPlaceholder": "https://api.telegram.org",
 			"botTokenLabel": "Token bota",
 			"botTokenPlaceholder": "123456789:AAExampleBotToken",
 			"chatIdLabel": "ID czatu",
@@ -1954,7 +1966,9 @@
 			"validation": {
 				"botTokenInvalid": "Wpisz prawidłowy token bota Telegram",
 				"chatIdRequired": "ID czatu jest wymagane",
-				"threadIdInvalid": "Wpisz prawidłowe ID tematu"
+				"threadIdInvalid": "Wpisz prawidłowe ID tematu",
+				"botTokenRequiredForServer": "Enter the bot token again to use a different server",
+				"serverUrlInvalid": "Enter a valid server URL, for example https://tg.example.com"
 			},
 			"botTokenSavedPlaceholder": "Zapisano. Wklej nowy token, aby go zastąpić.",
 			"loadError": "Nie udało się wczytać ustawień Telegrama."
@@ -1965,7 +1979,8 @@
 				"issue_closed": "Zamknięto zgłoszenie",
 				"issue_opened": "Otwarto zgłoszenie",
 				"pr_merged": "Scalono pull request",
-				"pr_opened": "Otwarto pull request"
+				"pr_opened": "Otwarto pull request",
+				"issue_reopened": "Ponownie otwarto zgłoszenie"
 			},
 			"toastError": "Nie udało się zaktualizować reguły",
 			"connectMore": "Połącz {{providers}} w sekcji <link>Integracje</link>, aby je również zautomatyzować.",
@@ -2257,7 +2272,9 @@
 			"validation": {
 				"nameExists": "Rola o tej nazwie już istnieje",
 				"nameRequired": "Nazwa roli jest wymagana",
-				"permissionRequired": "Należy wybrać co najmniej jedno uprawnienie"
+				"permissionRequired": "Należy wybrać co najmniej jedno uprawnienie",
+				"nameTooLong": "Role name must be 64 characters or fewer",
+				"noCommas": "Role name may not contain commas"
 			}
 		},
 		"mattermostIntegration": {
@@ -2736,6 +2753,43 @@
 				"title": "Dziękujemy za subskrypcję",
 				"description": "Płatność otrzymana. Plan poniżej zaktualizuje się po jej potwierdzeniu."
 			}
+		},
+		"workspacePlugins": {
+			"empty": {
+				"description": "Wtyczki dodaje administrator instancji w kaneo.config.ts. Zainstalowana wtyczka pojawi się tutaj, a administratorzy obszaru roboczego będą mogli ją włączyć.",
+				"link": "Dowiedz się więcej o wtyczkach",
+				"title": "Brak zainstalowanych wtyczek"
+			},
+			"enable": "Włącz {{name}}",
+			"form": {
+				"none": "Brak",
+				"save": "Zapisz ustawienia",
+				"secretCancel": "Anuluj",
+				"secretClear": "Wyczyść",
+				"secretConfigured": "Skonfigurowano",
+				"secretPlaceholder": "Wpisz nową wartość",
+				"secretReplace": "Zastąp",
+				"secretUndo": "Cofnij",
+				"secretWillClear": "Zostanie wyczyszczone po zapisaniu",
+				"selectPlaceholder": "Wybierz opcję"
+			},
+			"loadError": "Nie udało się załadować wtyczek. Odśwież stronę, aby spróbować ponownie.",
+			"pageTitle": "Ustawienia wtyczek",
+			"status": {
+				"failed": "Błąd ładowania",
+				"loaded": "Aktywna",
+				"loading": "Ładowanie"
+			},
+			"subtitle": "Wybierz, których zainstalowanych wtyczek używa ten obszar roboczy, i skonfiguruj je.",
+			"title": "Wtyczki",
+			"toast": {
+				"disabled": "Wyłączono {{name}}",
+				"enabled": "Włączono {{name}}",
+				"invalid": "Niektóre ustawienia wymagają uwagi",
+				"saved": "Zapisano ustawienia wtyczki",
+				"updateError": "Nie udało się zaktualizować wtyczki"
+			},
+			"builtIn": "Wbudowana"
 		},
 		"syncRules": {
 			"addLabel": "Add label",
@@ -3367,6 +3421,7 @@
 				"roleDeleted": "Role deleted",
 				"roleUpdated": "Role updated",
 				"instanceSettingsUpdated": "Updated instance settings",
+				"pluginDataPurged": "Usunięto dane wtyczki",
 				"webhookCreated": "Created webhook",
 				"webhookDeleted": "Deleted webhook",
 				"webhookSecretRotated": "Rotated webhook secret",
@@ -3698,6 +3753,43 @@
 			"url": "URL",
 			"save": "Save"
 		},
+		"tangledIntegration": {
+			"active": "Enable this connection",
+			"baseUrl": "Tangled read API origin",
+			"branchPattern": "Branch naming pattern",
+			"connect": "Connect Tangled",
+			"disconnectDescription": "This removes the connection and its managed links. Manual links and tasks remain.",
+			"disconnectTitle": "Disconnect Tangled?",
+			"instructions": "Choose a spindle in Tangled, then create a signed webhook using the URL below. The Kaneo API must be publicly reachable without redirects. Pull request events are not linked automatically.",
+			"loadError": "Could not load the Tangled connection.",
+			"outcomeEmpty": "No Tangled deliveries have been processed yet.",
+			"outcomeError": "Could not load the latest delivery result.",
+			"outcomeLoading": "Loading the latest delivery result…",
+			"outcomes": {
+				"branchConflict": "The branch is linked to a different task. Review the existing link.",
+				"branchLinked": "A branch was linked to a task.",
+				"branchUnchanged": "The branch link is up to date.",
+				"branchUnmatched": "The branch name does not match this project's pattern.",
+				"prUnsupported": "Pull request events cannot be linked automatically yet.",
+				"repositoryChanged": "The repository identity changed. Verify and update the connection.",
+				"tagIgnored": "Tag updates are not linked to tasks.",
+				"taskNotFound": "No task matches the branch name.",
+				"upstreamFailed": "Could not read the current branch from Tangled. Check the read API and retry.",
+				"branchMissing": "The branch no longer exists. Scheduled reconciliation removes its link."
+			},
+			"removed": "Tangled connection removed",
+			"removeError": "Could not disconnect Tangled. Try again.",
+			"repositoryDid": "Repository DID",
+			"repositoryId": "Webhook repository identity (owner DID/name)",
+			"repositoryUrl": "Repository URL",
+			"retry": "Retry",
+			"saved": "Tangled connection saved",
+			"saveError": "Could not save the Tangled connection. Check the repository identity and read API, then retry.",
+			"secret": "Webhook secret",
+			"secretHint": "Leave the secret blank to keep the current secret. Use the same secret in Tangled.",
+			"webhookUrl": "Webhook URL",
+			"repositoryDidHint": "Disconnect and reconnect Tangled to change the repository DID."
+		},
 		"adminBranding": {
 			"form": {
 				"accentColor": "Accent color",
@@ -3731,6 +3823,20 @@
 		}
 	},
 	"tasks": {
+		"dateFilter": {
+			"startDate": "Data rozpoczęcia",
+			"noDate": "Brak daty",
+			"condition": "Warunek daty",
+			"exact": "Dokładna data",
+			"range": "Zakres dat",
+			"before": "Przed",
+			"after": "Po",
+			"apply": "Zastosuj filtr daty",
+			"exactValue": "W dniu {{date}}",
+			"beforeValue": "Przed {{date}}",
+			"afterValue": "Po {{date}}",
+			"rangeValue": "{{date}} – {{end}}"
+		},
 		"title": "Zadania",
 		"actions": {
 			"archive": "Archiwizuj",
@@ -3997,6 +4103,8 @@
 			"task": "Zadanie"
 		},
 		"calendar": {
+			"wrapTaskTitles": "Wrap task titles",
+			"showAllTasks": "Show all tasks per day",
 			"pageTitle": "{{name}} / kalendarz",
 			"title": "Kalendarz",
 			"previousMonth": "Poprzedni miesiąc",
@@ -4315,7 +4423,9 @@
 			"showOnRows": "Pokaż w wierszach",
 			"checklistProgress": "Postęp listy kontrolnej",
 			"projectBackground": "Tło projektu",
-			"layout": "Układ"
+			"layout": "Układ",
+			"includeSubtasks": "Uwzględnij podzadania",
+			"useProjectDefault": "Użyj domyślnego ustawienia projektu"
 		},
 		"filterBar": {
 			"label": "Aktywne filtry",
@@ -4365,6 +4475,21 @@
 			"startsOn": "Początek: {{date}}",
 			"beforeStart": "{{date}} jest przed datą rozpoczęcia",
 			"afterDue": "{{date}} jest po terminie"
+		},
+		"timeTracking": {
+			"empty": "Nie zarejestrowano jeszcze czasu.",
+			"loadError": "Nie udało się wczytać wpisów czasu.",
+			"retry": "Spróbuj ponownie",
+			"running": "W toku",
+			"start": "Uruchom licznik",
+			"startError": "Nie udało się uruchomić licznika.",
+			"stop": "Zatrzymaj licznik",
+			"stopError": "Nie udało się zatrzymać licznika.",
+			"title": "Śledzenie czasu",
+			"unknownUser": "Nieznany",
+			"durationSeconds": "{{seconds, number}} s",
+			"durationMinutes": "{{minutes, number}} min",
+			"durationHoursMinutes": "{{hours, number}} godz. {{minutes, number}} min"
 		},
 		"sprints": {
 			"activeBadge": "Aktywny",
@@ -4793,7 +4918,8 @@
 				"empty": "Brak linków",
 				"url": "URL",
 				"titleLabel": "Tytuł",
-				"optional": "Opcjonalnie"
+				"optional": "Opcjonalnie",
+				"openFailed": "Couldn’t open this link."
 			},
 			"time": {
 				"title": "Czas",

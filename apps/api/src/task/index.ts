@@ -25,6 +25,7 @@ import {
   validateTaskAssetUploadInput,
   verifyTaskAssetUpload,
 } from "../storage/s3";
+import { boundedRequestBody } from "../utils/bounded-request-body";
 import { normalizeApiServerUrl } from "../utils/openapi-spec";
 import {
   hasWorkspacePermission,
@@ -46,6 +47,7 @@ import getTask from "./controllers/get-task";
 import getTasks from "./controllers/get-tasks";
 import importTasks from "./controllers/import-tasks";
 import moveTask from "./controllers/move-task";
+import { patchTask } from "./controllers/patch-task";
 import reorderTasks from "./controllers/reorder-tasks";
 import {
   stageTaskAssetUpload,
@@ -99,6 +101,7 @@ import {
   importTasksBody,
   listTasksQuery,
   moveTaskBody,
+  patchTaskBody,
   projectIdParam,
   reorderTasksBody,
   taskParam,
@@ -184,7 +187,9 @@ const bulkUpdateTasksRoute = createRoute({
       "No access to the project, or missing the permission the operation needs",
     ),
     404: errorResponse("No tasks found"),
-    409: errorResponse("Tasks changed projects; retry the operation"),
+    409: errorResponse(
+      "Tasks changed projects or labels changed concurrently; retry the operation. If a label is being deleted, finish its deletion before assigning it again",
+    ),
   },
 });
 
@@ -253,8 +258,9 @@ const reorderTasksRoute = createRoute({
   tags: ["Tasks"],
   summary: "Reorder or move cards",
   description:
-    "Atomically update positions and optional column status for cards in one project. Other task fields are preserved.",
+    "Atomically update positions and optional column status for cards in one project. Other task fields are preserved. Each array is limited to 10,000 entries.",
   middleware: [
+    boundedRequestBody(2 * 1024 * 1024),
     workspaceAccess.fromProject("projectId"),
     requireWorkspacePermission({ task: ["update"] }),
     requireEntitlement,
@@ -277,6 +283,7 @@ const reorderTasksRoute = createRoute({
     404: errorResponse(
       "Project not found, or tasks do not belong to the project",
     ),
+    413: errorResponse("Request body exceeds 2 MiB"),
     409: errorResponse(
       "Board changed or task moved; refresh before reordering",
     ),
@@ -447,6 +454,37 @@ const updateTaskRoute = createRoute({
       "No access to the project, or missing task:update or task:assign permission",
     ),
     404: errorResponse("Task not found"),
+  },
+});
+
+const patchTaskRoute = createRoute({
+  method: "patch",
+  operationId: "patchTask",
+  path: "/{id}",
+  tags: ["Tasks"],
+  summary: "Update selected task fields",
+  description:
+    "Apply all supplied fields together. Omitted fields retain their values. Send null to clear an assignee, description, or date.",
+  middleware: [
+    workspaceAccess.fromTask(),
+    requireWorkspacePermission({ task: ["update"] }),
+    requireEntitlement,
+  ] as const,
+  request: {
+    params: taskParam,
+    body: {
+      required: true,
+      content: { "application/json": { schema: patchTaskBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("The updated task", taskSchema),
+    400: errorResponse("Invalid body or task fields"),
+    403: errorResponse(
+      "No project access or missing task:update or task:assign permission",
+    ),
+    404: errorResponse("Task not found"),
+    409: errorResponse("Task changed projects; retry the update"),
   },
 });
 
@@ -1053,20 +1091,40 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
 
     validateDateRange(parsedStartDate, parsedDueDate);
 
-    const task = await updateTask(
+    const task = await updateTask({
       id,
       title,
       status,
-      parsedStartDate,
-      parsedDueDate,
+      startDate: parsedStartDate,
+      dueDate: parsedDueDate,
       projectId,
       description,
       priority,
       position,
       userId,
       currentUserId,
-    );
+    });
 
+    return c.json(task, 200);
+  })
+  .openapi(patchTaskRoute, async (c) => {
+    const { id } = c.req.valid("param");
+    const changes = c.req.valid("json");
+    if (
+      changes.userId !== undefined &&
+      !(await hasWorkspacePermission(c, { task: ["assign"] }))
+    ) {
+      throw new HTTPException(403, {
+        message: "Missing task:assign permission",
+      });
+    }
+
+    const task = await patchTask(
+      id,
+      c.get("workspaceId"),
+      c.get("userId"),
+      changes,
+    );
     return c.json(task, 200);
   })
   .openapi(exportTasksRoute, async (c) => {

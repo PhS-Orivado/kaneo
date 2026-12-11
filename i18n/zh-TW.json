@@ -156,6 +156,13 @@
 				"statusLoadError": "無法載入專案狀態。"
 			}
 		},
+		"plugins": {
+			"commandFailed": "外掛程式指令執行失敗",
+			"failedToLoad": "此外掛程式載入失敗",
+			"openTaskFailed": "無法開啟任務",
+			"unavailable": "此外掛程式檢視無法使用",
+			"layoutPageTitle": "{{name}} / {{view}}"
+		},
 		"editor": {
 			"link": {
 				"label": "連結 URL",
@@ -748,7 +755,6 @@
 			"selectViewMode": "選擇檢視模式",
 			"board": "看板",
 			"list": "清單",
-			"gantt": "甘特圖",
 			"priorityIcons": "優先順序圖示",
 			"priorityIconsDescription": "任務優先順序在卡片、列和選單中的顯示方式。",
 			"priorityIconsMarks": "標記",
@@ -764,7 +770,8 @@
 			"priority": "優先順序",
 			"projectBackgrounds": "專案背景",
 			"projectBackgroundsDescription": "顯示專案為看板設定的背景圖片。",
-			"advancedTitle": "進階"
+			"advancedTitle": "進階",
+			"gantt": "甘特圖"
 		},
 		"managedProfile": {
 			"note": "由你的組織管理。",
@@ -1059,7 +1066,9 @@
 			"validation": {
 				"nameRequired": "請輸入角色名稱",
 				"nameExists": "已有同名的角色",
-				"permissionRequired": "至少需要選擇一項權限"
+				"permissionRequired": "至少需要選擇一項權限",
+				"nameTooLong": "Role name must be 64 characters or fewer",
+				"noCommas": "Role name may not contain commas"
 			},
 			"toast": {
 				"created": "角色已建立",
@@ -1201,7 +1210,8 @@
 			"connect": "連接",
 			"configure": "設定",
 			"done": "完成",
-			"turnedOffByAdmin": "Turned off by an administrator"
+			"turnedOffByAdmin": "Turned off by an administrator",
+			"tangledSectionSubtitle": "Link Tangled branches to tasks and automate task status."
 		},
 		"projectVisibility": {
 			"pageTitle": "專案可見度",
@@ -1430,7 +1440,9 @@
 			"validation": {
 				"botTokenInvalid": "請輸入有效的 Telegram 機器人 Token",
 				"chatIdRequired": "必須提供聊天 ID",
-				"threadIdInvalid": "請輸入有效的主題 ID"
+				"threadIdInvalid": "請輸入有效的主題 ID",
+				"serverUrlInvalid": "Enter a valid server URL, for example https://tg.example.com",
+				"botTokenRequiredForServer": "Enter the bot token again to use a different server"
 			},
 			"toast": {
 				"saved": "Telegram 整合已儲存",
@@ -1445,6 +1457,9 @@
 			"botTokenPlaceholder": "123456789:AAExampleBotToken",
 			"botTokenHint": "請透過 BotFather 建立機器人，並將其 Token 貼到這裡。",
 			"botTokenHintConfigured": "目前的 Token：{{token}}",
+			"serverUrlLabel": "Bot API server URL",
+			"serverUrlPlaceholder": "https://api.telegram.org",
+			"serverUrlHint": "Optional. Set this if you run your own Bot API server. Leave empty to use api.telegram.org.",
 			"chatIdLabel": "聊天 ID",
 			"chatIdPlaceholder": "-1001234567890 或 @team_updates",
 			"threadIdLabel": "主題 ID",
@@ -1504,7 +1519,8 @@
 				"pr_opened": "PR 已開啟",
 				"pr_merged": "PR 已合併",
 				"issue_opened": "Issue 已開啟",
-				"issue_closed": "Issue 已關閉"
+				"issue_closed": "Issue 已關閉",
+				"issue_reopened": "Issue 已重新開啟"
 			},
 			"connectMore": "在<link>整合</link>中連接 {{providers}}，也能為它們設定自動化。",
 			"dontMove": "不移動",
@@ -2146,6 +2162,43 @@
 			},
 			"archived": "Archived"
 		},
+		"workspacePlugins": {
+			"builtIn": "內建",
+			"empty": {
+				"description": "外掛程式由執行個體管理員在 kaneo.config.ts 中新增。外掛程式安裝後會顯示在這裡，供工作區管理員啟用。",
+				"link": "瞭解外掛程式",
+				"title": "未安裝任何外掛程式"
+			},
+			"enable": "啟用 {{name}}",
+			"form": {
+				"none": "無",
+				"save": "儲存設定",
+				"secretCancel": "取消",
+				"secretClear": "清除",
+				"secretConfigured": "已設定",
+				"secretPlaceholder": "輸入新值",
+				"secretReplace": "取代",
+				"secretUndo": "復原",
+				"secretWillClear": "儲存後將清除",
+				"selectPlaceholder": "選擇一個選項"
+			},
+			"loadError": "無法載入外掛程式，請重新整理頁面後再試一次。",
+			"pageTitle": "外掛程式設定",
+			"status": {
+				"failed": "載入失敗",
+				"loaded": "運作中",
+				"loading": "載入中"
+			},
+			"subtitle": "選擇此工作區要使用哪些已安裝的外掛程式，並進行設定。",
+			"title": "外掛程式",
+			"toast": {
+				"disabled": "已停用 {{name}}",
+				"enabled": "已啟用 {{name}}",
+				"invalid": "部分設定需要處理",
+				"saved": "外掛程式設定已儲存",
+				"updateError": "無法更新外掛程式"
+			}
+		},
 		"workspaceImport": {
 			"back": {
 				"allSources": "All sources",
@@ -2512,6 +2565,7 @@
 				"roleDeleted": "Role deleted",
 				"roleUpdated": "Role updated",
 				"instanceSettingsUpdated": "Updated instance settings",
+				"pluginDataPurged": "已清除外掛程式資料",
 				"webhookCreated": "Created webhook",
 				"webhookDeleted": "Deleted webhook",
 				"webhookSecretRotated": "Rotated webhook secret",
@@ -2822,6 +2876,43 @@
 			"url": "URL",
 			"save": "Save"
 		},
+		"tangledIntegration": {
+			"active": "Enable this connection",
+			"baseUrl": "Tangled read API origin",
+			"branchPattern": "Branch naming pattern",
+			"connect": "Connect Tangled",
+			"disconnectDescription": "This removes the connection and its managed links. Manual links and tasks remain.",
+			"disconnectTitle": "Disconnect Tangled?",
+			"instructions": "Choose a spindle in Tangled, then create a signed webhook using the URL below. The Kaneo API must be publicly reachable without redirects. Pull request events are not linked automatically.",
+			"loadError": "Could not load the Tangled connection.",
+			"outcomeEmpty": "No Tangled deliveries have been processed yet.",
+			"outcomeError": "Could not load the latest delivery result.",
+			"outcomeLoading": "Loading the latest delivery result…",
+			"outcomes": {
+				"branchConflict": "The branch is linked to a different task. Review the existing link.",
+				"branchLinked": "A branch was linked to a task.",
+				"branchUnchanged": "The branch link is up to date.",
+				"branchUnmatched": "The branch name does not match this project's pattern.",
+				"prUnsupported": "Pull request events cannot be linked automatically yet.",
+				"repositoryChanged": "The repository identity changed. Verify and update the connection.",
+				"tagIgnored": "Tag updates are not linked to tasks.",
+				"taskNotFound": "No task matches the branch name.",
+				"upstreamFailed": "Could not read the current branch from Tangled. Check the read API and retry.",
+				"branchMissing": "The branch no longer exists. Scheduled reconciliation removes its link."
+			},
+			"removed": "Tangled connection removed",
+			"removeError": "Could not disconnect Tangled. Try again.",
+			"repositoryDid": "Repository DID",
+			"repositoryId": "Webhook repository identity (owner DID/name)",
+			"repositoryUrl": "Repository URL",
+			"retry": "Retry",
+			"saved": "Tangled connection saved",
+			"saveError": "Could not save the Tangled connection. Check the repository identity and read API, then retry.",
+			"secret": "Webhook secret",
+			"secretHint": "Leave the secret blank to keep the current secret. Use the same secret in Tangled.",
+			"webhookUrl": "Webhook URL",
+			"repositoryDidHint": "Disconnect and reconnect Tangled to change the repository DID."
+		},
 		"adminBranding": {
 			"form": {
 				"accentColor": "Accent color",
@@ -2874,7 +2965,8 @@
 				"navigate": "移動",
 				"open": "開啟",
 				"close": "關閉"
-			}
+			},
+			"plugins": "外掛程式"
 		},
 		"sidebar": {
 			"projects": "專案",
@@ -3274,6 +3366,20 @@
 		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
 	},
 	"tasks": {
+		"dateFilter": {
+			"startDate": "開始日期",
+			"noDate": "無日期",
+			"condition": "日期條件",
+			"exact": "指定日期",
+			"range": "日期範圍",
+			"before": "早於",
+			"after": "晚於",
+			"apply": "套用日期篩選",
+			"exactValue": "在 {{date}}",
+			"beforeValue": "早於 {{date}}",
+			"afterValue": "晚於 {{date}}",
+			"rangeValue": "{{date}} – {{end}}"
+		},
 		"title": "任務",
 		"status": {
 			"label": "狀態",
@@ -3615,6 +3721,8 @@
 			"allSprints": "所有衝刺"
 		},
 		"calendar": {
+			"wrapTaskTitles": "Wrap task titles",
+			"showAllTasks": "Show all tasks per day",
 			"pageTitle": "{{name}} - 行事曆",
 			"title": "行事曆",
 			"previousMonth": "上個月",
@@ -3813,7 +3921,9 @@
 			"showOnRows": "在列中顯示",
 			"checklistProgress": "檢查清單進度",
 			"projectBackground": "專案背景",
-			"layout": "版面配置"
+			"layout": "版面配置",
+			"includeSubtasks": "包含子任務",
+			"useProjectDefault": "使用專案預設設定"
 		},
 		"filterBar": {
 			"label": "已套用的篩選",
@@ -3854,6 +3964,21 @@
 			"startsOn": "開始於 {{date}}",
 			"beforeStart": "{{date}} 早於開始日期",
 			"afterDue": "{{date}} 晚於截止日期"
+		},
+		"timeTracking": {
+			"empty": "尚未記錄時間。",
+			"loadError": "無法載入時間記錄。",
+			"retry": "重試",
+			"running": "計時中",
+			"start": "啟動計時器",
+			"startError": "無法開始計時。",
+			"stop": "停止計時",
+			"stopError": "無法停止計時。",
+			"title": "時間追蹤",
+			"unknownUser": "未知使用者",
+			"durationSeconds": "{{seconds, number}}秒",
+			"durationMinutes": "{{minutes, number}}分",
+			"durationHoursMinutes": "{{hours, number}}小時 {{minutes, number}}分"
 		},
 		"sprints": {
 			"activeBadge": "進行中",
@@ -5051,7 +5176,8 @@
 				"synced": "已同步",
 				"title": "連結",
 				"titleLabel": "標題",
-				"url": "URL"
+				"url": "URL",
+				"openFailed": "Couldn’t open this link."
 			},
 			"menu": {
 				"delete": "刪除任務",

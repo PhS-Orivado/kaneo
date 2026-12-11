@@ -1,10 +1,10 @@
+import { resolveTaskStatusColumn } from "./resolve-task-status-column";
 import { queueStorageCleanup } from "../../storage/cleanup-queue";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import {
   assetTable,
-  columnTable,
   labelTable,
   projectTable,
   sprintTable,
@@ -13,17 +13,20 @@ import {
   taskReminderSentTable,
   workspaceUserTable,
 } from "../../database/schema";
+import createActivities from "../../activity/controllers/create-activities";
+import {
+  validateAndParseDate,
+  validateDateRange,
+} from "../../utils/validate-dates";
 import { publishEvent } from "../../events";
+import { retryLabelTransaction } from "../../label/retry-label-transaction";
 import { removeLabelFromGitea } from "../../plugins/gitea/utils/sync-label-to-gitea";
 import { removeLabelFromGitHub } from "../../plugins/github/utils/sync-label-to-github";
 import { removeLabelFromGitlab } from "../../plugins/gitlab/utils/sync-label-to-gitlab";
 import { assertAssignableUser } from "../../utils/assert-assignable-user";
 import { publishTaskMutation } from "./task-mutation-effects";
 import { getSubtaskParentProjects } from "../get-subtask-parent-projects";
-import {
-  assertValidPriority,
-  assertValidTaskStatus,
-} from "../validate-task-fields";
+import { assertValidPriority } from "../validate-task-fields";
 
 type BulkOperation =
   | "updateStatus"
@@ -110,19 +113,14 @@ async function bulkUpdateTasks({
       }
       const projectIds = [...new Set(tasks.map((t) => t.projectId))];
 
-      // Validate every project's destination before the first write.
-      const destinations = new Map<string, string | null>();
-      for (const projectId of projectIds) {
-        await assertValidTaskStatus(value, projectId);
-        const column = await db.query.columnTable.findFirst({
-          where: and(
-            eq(columnTable.projectId, projectId),
-            eq(columnTable.slug, value),
-          ),
-        });
-        destinations.set(projectId, column?.id ?? null);
-      }
       const { updatedTasks, beforeById } = await db.transaction(async (tx) => {
+        const destinations = new Map<string, string | null>();
+        for (const projectId of projectIds) {
+          destinations.set(
+            projectId,
+            await resolveTaskStatusColumn(tx, projectId, value),
+          );
+        }
         const before = await tx
           .select({ id: taskTable.id, status: taskTable.status })
           .from(taskTable)
@@ -164,6 +162,26 @@ async function bulkUpdateTasks({
             throw new HTTPException(409, {
               message: "Tasks changed projects; retry the operation",
             });
+          const statusActivities = changed.flatMap((updatedTask) => {
+            const prior = beforeById.get(updatedTask.id)!;
+            return prior.status !== updatedTask.status
+              ? [
+                  {
+                    taskId: updatedTask.id,
+                    type: "status_changed",
+                    userId,
+                    content: null,
+                    eventData: {
+                      oldStatus: prior.status,
+                      newStatus: updatedTask.status,
+                    },
+                  },
+                ]
+              : [];
+          });
+          if (statusActivities.length > 0) {
+            await createActivities(statusActivities, tx);
+          }
           result.push(...changed);
         }
         return { updatedTasks: result, beforeById };
@@ -176,6 +194,7 @@ async function bulkUpdateTasks({
       for (const updatedTask of updatedTasks) {
         const before = beforeById.get(updatedTask.id)!;
         await publishTaskMutation(before, updatedTask, userId, {
+          workspaceId,
           fields: ["status"],
           skipRelationRefresh: true,
 
@@ -228,6 +247,25 @@ async function bulkUpdateTasks({
           .update(taskTable)
           .set({ priority: value })
           .where(inArray(taskTable.id, foundIds));
+        const priorityActivities = locked.flatMap((task) =>
+          task.priority !== value
+            ? [
+                {
+                  taskId: task.id,
+                  type: "priority_changed",
+                  userId,
+                  content: null,
+                  eventData: {
+                    oldPriority: task.priority,
+                    newPriority: value,
+                  },
+                },
+              ]
+            : [],
+        );
+        if (priorityActivities.length > 0) {
+          await createActivities(priorityActivities, tx);
+        }
         return locked;
       });
       updatedCount = before.length;
@@ -239,7 +277,7 @@ async function bulkUpdateTasks({
             priority: value,
           },
           userId,
-          { fields: ["priority"] },
+          { workspaceId, fields: ["priority"] },
         );
       break;
     }
@@ -289,6 +327,33 @@ async function bulkUpdateTasks({
           .update(taskTable)
           .set({ userId: assigneeId })
           .where(inArray(taskTable.id, foundIds));
+        const assigneeActivities = locked.flatMap((task) => {
+          if (task.userId === assigneeId) return [];
+          return [
+            assigneeId
+              ? {
+                  taskId: task.id,
+                  type: "assignee_changed",
+                  userId,
+                  content: null,
+                  eventData: {
+                    newAssigneeId: assigneeId,
+                    newAssignee: assignee?.name ?? undefined,
+                    isSelfAssigned: userId === assigneeId,
+                  },
+                }
+              : {
+                  taskId: task.id,
+                  type: "unassigned",
+                  userId,
+                  content: null,
+                  eventData: {},
+                },
+          ];
+        });
+        if (assigneeActivities.length > 0) {
+          await createActivities(assigneeActivities, tx);
+        }
         return locked;
       });
       updatedCount = before.length;
@@ -300,7 +365,11 @@ async function bulkUpdateTasks({
             userId: assigneeId,
           },
           userId,
-          { fields: ["userId"], assigneeName: assignee?.name ?? null },
+          {
+            workspaceId,
+            fields: ["userId"],
+            assigneeName: assignee?.name ?? null,
+          },
         );
       break;
     }
@@ -342,6 +411,7 @@ async function bulkUpdateTasks({
 
       for (const task of tasks) {
         await publishEvent("task.deleted", {
+          workspaceId,
           taskId: task.id,
           projectId: task.projectId,
           userId,
@@ -359,49 +429,56 @@ async function bulkUpdateTasks({
         throw new HTTPException(400, { message: "Label ID is required" });
       }
 
-      const label = await db.query.labelTable.findFirst({
-        where: eq(labelTable.id, value),
-      });
-
-      if (!label) {
-        throw new HTTPException(404, { message: "Label not found" });
-      }
-
-      if (label.workspaceId && label.workspaceId !== workspaceId) {
-        throw new HTTPException(400, {
-          message: "Label and tasks must belong to the same workspace",
-        });
-      }
-
-      for (const task of tasks) {
-        const existingAssignment = await db.query.labelTable.findFirst({
-          where: and(
-            eq(labelTable.name, label.name),
-            eq(labelTable.taskId, task.id),
-          ),
-        });
-
-        if (!existingAssignment) {
-          await db
-            .insert(labelTable)
-            .values({
-              name: label.name,
-              color: label.color,
-              workspaceId: workspaceId,
-              taskId: task.id,
-            })
-            .onConflictDoNothing({
-              target: [labelTable.taskId, labelTable.name],
+      const assigned = await retryLabelTransaction(
+        () =>
+          db.transaction(async (tx) => {
+            const label = await tx.query.labelTable.findFirst({
+              where: eq(labelTable.id, value),
             });
-          updatedCount++;
 
-          await publishEvent("task.label_assigned", {
-            projectId: task.projectId,
-            taskId: task.id,
-            userId,
-            type: "label_assigned",
-          });
-        }
+            if (!label) {
+              throw new HTTPException(404, { message: "Label not found" });
+            }
+
+            if (label.workspaceId && label.workspaceId !== workspaceId) {
+              throw new HTTPException(400, {
+                message: "Label and tasks must belong to the same workspace",
+              });
+            }
+
+            const insertedTasks: typeof tasks = [];
+            for (const task of [...tasks].sort((a, b) =>
+              a.id.localeCompare(b.id),
+            )) {
+              const [inserted] = await tx
+                .insert(labelTable)
+                .values({
+                  name: label.name,
+                  color: label.color,
+                  workspaceId: workspaceId,
+                  taskId: task.id,
+                })
+                .onConflictDoNothing({
+                  target: [labelTable.taskId, labelTable.name],
+                })
+                .returning({ id: labelTable.id });
+              if (inserted) insertedTasks.push(task);
+            }
+            return insertedTasks;
+          }),
+        () =>
+          new HTTPException(409, {
+            message: "Labels changed concurrently; retry the bulk assignment",
+          }),
+      );
+      updatedCount = assigned.length;
+      for (const task of assigned) {
+        await publishEvent("task.label_assigned", {
+          projectId: task.projectId,
+          taskId: task.id,
+          userId,
+          type: "label_assigned",
+        });
       }
       break;
     }
@@ -467,15 +544,7 @@ async function bulkUpdateTasks({
     }
 
     case "updateDueDate": {
-      let parsedDate: Date | null = null;
-      if (value) {
-        parsedDate = new Date(value);
-        if (Number.isNaN(parsedDate.getTime())) {
-          throw new HTTPException(400, {
-            message: `Invalid date value "${value}"`,
-          });
-        }
-      }
+      const parsedDate = value ? validateAndParseDate(value, "dueDate") : null;
 
       const { updatedTasks, beforeById } = await db.transaction(async (tx) => {
         const before = await tx
@@ -483,6 +552,7 @@ async function bulkUpdateTasks({
             id: taskTable.id,
             projectId: taskTable.projectId,
             dueDate: taskTable.dueDate,
+            startDate: taskTable.startDate,
           })
           .from(taskTable)
           .where(inArray(taskTable.id, foundIds))
@@ -500,6 +570,8 @@ async function bulkUpdateTasks({
           throw new HTTPException(409, {
             message: "Tasks changed projects; retry the operation",
           });
+        for (const task of before)
+          validateDateRange(task.startDate, parsedDate);
         const beforeById = new Map(before.map((task) => [task.id, task]));
         const changedIds = before
           .filter((task) => task.dueDate?.getTime() !== parsedDate?.getTime())
@@ -518,6 +590,33 @@ async function bulkUpdateTasks({
             title: taskTable.title,
             dueDate: taskTable.dueDate,
           });
+        const dueDateActivities = updatedTasks.flatMap((updatedTask) => {
+          const prior = beforeById.get(updatedTask.id)!;
+          if (prior.dueDate?.getTime() === updatedTask.dueDate?.getTime()) {
+            return [];
+          }
+          return [
+            {
+              taskId: updatedTask.id,
+              type: "due_date_changed",
+              userId,
+              content: null,
+              eventData: {
+                oldDueDate:
+                  prior.dueDate instanceof Date
+                    ? prior.dueDate.toISOString()
+                    : (prior.dueDate ?? null),
+                newDueDate:
+                  updatedTask.dueDate instanceof Date
+                    ? updatedTask.dueDate.toISOString()
+                    : (updatedTask.dueDate ?? null),
+              },
+            },
+          ];
+        });
+        if (dueDateActivities.length > 0) {
+          await createActivities(dueDateActivities, tx);
+        }
         return { updatedTasks, beforeById };
       });
       updatedCount = updatedTasks.length;
@@ -526,7 +625,7 @@ async function bulkUpdateTasks({
           beforeById.get(updatedTask.id)!,
           updatedTask,
           userId,
-          { fields: ["dueDate"] },
+          { workspaceId, fields: ["dueDate"] },
         );
       break;
     }
