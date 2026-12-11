@@ -140,3 +140,29 @@ The SQL file and `meta/` snapshot were renamed to match
 `0080_durable_label_deletion_effects` (`1795863592749`), so journal
 monotonicity is preserved and existing databases apply the migration on the
 next API startup.
+
+## Upstream Sync Renumbering (2026-12-11)
+
+Upstream `usekaneo/kaneo` added two migrations at journal indexes 79-80
+(`0079_unique_workspace_roles`, `0080_reconcile_tangled_maintenance`). This
+fork already owns indexes 77-81 (the renumbered upstream migrations from
+2026-11-29 and 2026-11-30), so the new upstream migrations were renumbered
+rather than taking the upstream numbering:
+
+| upstream tag | fork idx | fork tag | `when` (unchanged) |
+| --- | --- | --- | --- |
+| `0079_unique_workspace_roles` | 82 | `0082_unique_workspace_roles` | `1796904338036` |
+| `0080_reconcile_tangled_maintenance` | 83 | `0083_reconcile_tangled_maintenance` | `1796904340000` |
+
+The SQL files and `meta/` snapshots were renamed to match
+(`apps/api/drizzle/0082_unique_workspace_roles.sql`,
+`apps/api/drizzle/0083_reconcile_tangled_maintenance.sql`,
+`apps/api/drizzle/meta/0082_snapshot.json`,
+`apps/api/drizzle/meta/0083_snapshot.json`), and the snapshot `prevId` chain
+was verified to link unbroken: `0082`'s `prevId`
+(`7faaa9af-6deb-4d16-88cb-d439e3423332`) matches the fork's `0081` snapshot
+`id`, and `0083`'s `prevId` (`239cd84c-07a4-45d2-8792-3f5c32e0d81b`) matches
+the `0082` snapshot `id`. Both `when` values are higher than
+`0081_tangled_integration` (`1795887239165`), so journal monotonicity is
+preserved and existing databases apply the new migrations on the next API
+startup.
