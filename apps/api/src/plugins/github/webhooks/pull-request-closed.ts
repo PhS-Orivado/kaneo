@@ -12,6 +12,7 @@ import {
 } from "../services/task-service";
 import { parseLinkMetadata } from "../utils/parse-link-metadata";
 import { resolveTargetStatus } from "../utils/resolve-column";
+import { type GitHubWebhookSender, githubActor } from "../utils/webhook-actor";
 
 type PRClosedPayload = {
   action: string;
@@ -26,6 +27,7 @@ type PRClosedPayload = {
       ref: string;
     };
   };
+  sender?: GitHubWebhookSender;
   installation?: { id: number };
   repository: {
     id: number;
@@ -119,6 +121,7 @@ export async function handlePullRequestClosed(payload: PRClosedPayload) {
                 task.id,
                 targetStatus,
                 database,
+                githubActor(payload.sender),
               );
               if (
                 statusResult.applied &&
