@@ -660,7 +660,7 @@
 			"webhookSecretHintOptional": "设置密钥后，Kaneo 会对请求体进行签名。",
 			"connectWebhook": "连接 Webhook",
 			"eventPreferencesTitle": "通知我关于",
-			"eventPreferencesDescription": "你自己的评论、提及和状态变更不会通知你。",
+			"eventPreferencesDescription": "你自己指派任务、发表评论、提及他人或更改状态时，不会收到通知。",
 			"eventTaskAssignments": "指派",
 			"eventComments": "评论和提及",
 			"eventCommentsHint": "你的任务有新评论，或有人 @提及你时。",
@@ -695,7 +695,7 @@
 			"toastRuleRemovedGeneric": "工作区通知规则已移除",
 			"channelNotConnected": "未连接",
 			"channelOff": "已关闭",
-			"channelsDescription": "通知始终会显示在 Kaneo 中。连接渠道后，也可以在其他地方收到通知。",
+			"channelsDescription": "如需在 Kaneo 之外接收通知，请连接一个渠道，并在下方设置工作区。",
 			"channelsTitle": "渠道",
 			"configure": "配置",
 			"configureChannel": "配置 {{channel}}",
@@ -739,7 +739,7 @@
 			"stopSending": "停止发送",
 			"stopSendingDescription": "此工作区的通知将只显示在 Kaneo 中。",
 			"stopSendingTitle": "停止从 {{workspaceName}} 发送通知？",
-			"workspacesDescription": "选择哪些工作区和项目可以使用你的渠道。",
+			"workspacesDescription": "如需在 Kaneo 之外接收通知，请为每个工作区选择渠道并保存一条规则。",
 			"workspacesTitle": "工作区"
 		},
 		"preferencesPage": {
@@ -1901,7 +1901,8 @@
 			"revokeConfirm": "撤销订阅",
 			"revokeConfirmDescription": "使用此链接的日历应用将不再收到更新，此操作无法撤销。",
 			"revokeConfirmTitle": "撤销此订阅？",
-			"revoking": "正在撤销…"
+			"revoking": "正在撤销…",
+			"projectLabel": "{{name}}（仅此项目）"
 		},
 		"invitationEmailFailed": "邀请已保存，但邮件发送失败。请检查 SMTP 设置并重新发送邀请。",
 		"billing": {
@@ -2637,7 +2638,7 @@
 			"details": {
 				"change": "{{from}} → {{to}}",
 				"fields": "更改了 {{fields}}",
-				"memberChange": "{{member}}: {{from}} → {{to}}",
+				"memberChange": "{{member}}：{{from}} → {{to}}",
 				"memberWithRole": "{{member}}（角色：{{role}}）",
 				"noRole": "无角色",
 				"reason": "原因：{{reason}}",
@@ -3271,7 +3272,8 @@
 			},
 			"due_date_reminder": {
 				"title": "任务即将到期",
-				"content": "{{taskTitle}} 将在 {{leadTime}} 后到期"
+				"content": "{{taskTitle}} 将在 {{leadTime}} 后到期",
+				"contentSoon": "{{taskTitle}} 即将到期"
 			},
 			"task_overdue": {
 				"title": "任务已逾期",
@@ -3725,10 +3727,7 @@
 		"backlog": {
 			"pageTitle": "{{name}} 的待办",
 			"noTasksToMove": "没有可移动的已计划任务",
-			"moveAllConfirm": "将 {{count}} 个已计划任务全部移至待办？",
-			"moveAllSuccess": "已将 {{count}} 个任务移至待办",
 			"plan": "计划",
-			"moveAllTooltip": "将所有已计划任务移至待办",
 			"moveAll": "全部移动",
 			"addTask": "添加任务",
 			"sections": {
@@ -3740,7 +3739,12 @@
 				"dueThisWeek": "本周到期",
 				"dueNextWeek": "下周到期",
 				"noDueDate": "无截止日期"
-			}
+			},
+			"moveAllToColumnConfirm": "要将全部 {{count}} 个已计划任务移至“{{column}}”吗？",
+			"moveAllToColumnSuccess": "已将 {{count}} 个任务移至“{{column}}”",
+			"moveAllToBoardTooltip": "将所有已计划任务移至看板",
+			"noOpenColumn": "移动任务前，请在看板上添加一个状态与其他列不同的开放列。",
+			"moveAllChanged": "待办列表或目标列已更改。请检查待办列表后重试。"
 		},
 		"sort": {
 			"direction": "方向",
@@ -4787,7 +4791,8 @@
 			"tooManyRequests": "请求过多，请稍候。",
 			"unreachable": "无法连接服务器。请检查网络连接和服务器地址。",
 			"httpsRequired": "请使用 HTTPS 地址安全登录。",
-			"uploadFailed": "上传失败（{{status}}）"
+			"uploadFailed": "上传失败（{{status}}）",
+			"unsupportedImage": "不支持此图片格式。请选择其他图片。"
 		},
 		"home": {
 			"account": "账户",
