@@ -1084,7 +1084,7 @@
 			"webhookSecretHintOptional": "Kaneo signerer forespørgslens indhold, når der er angivet en secret.",
 			"connectWebhook": "Forbind webhook",
 			"eventPreferencesTitle": "Giv mig besked om",
-			"eventPreferencesDescription": "Du får aldrig besked om dine egne kommentarer, omtaler og statusændringer.",
+			"eventPreferencesDescription": "Du får ingen notifikationer om dine egne tildelinger, kommentarer, omtaler eller statusændringer.",
 			"eventTaskAssignments": "Tildelinger",
 			"eventComments": "Kommentarer og omtaler",
 			"eventCommentsHint": "Nye kommentarer på dine opgaver, og når nogen @nævner dig.",
@@ -1127,7 +1127,7 @@
 			"reminderLeadTimeUnitDaysBefore_one": "dag før",
 			"reminderLeadTimeUnitDaysBefore_other": "dage før",
 			"channelsTitle": "Kanaler",
-			"channelsDescription": "Notifikationer vises altid i Kaneo. Forbind en kanal for også at få dem et andet sted.",
+			"channelsDescription": "For at få notifikationer uden for Kaneo skal du forbinde en kanal og konfigurere dine arbejdsområder nedenfor.",
 			"statusOn": "Til",
 			"emailToggleLabel": "Send notifikationer via e-mail",
 			"connect": "Forbind",
@@ -1142,7 +1142,7 @@
 			"disconnectDescription": "Notifikationer sendes ikke længere til {{channel}}, og de gemte indstillinger fjernes.",
 			"disconnecting": "Afbryder forbindelse...",
 			"workspacesTitle": "Arbejdsområder",
-			"workspacesDescription": "Vælg, hvilke arbejdsområder og projekter der kan bruge dine kanaler.",
+			"workspacesDescription": "Vælg kanaler og gem en regel for hvert arbejdsområde for at få notifikationer uden for Kaneo.",
 			"statusSending": "Sender",
 			"onlyInKaneo": "Kun i Kaneo",
 			"projectCount_one": "{{count}} projekt",
@@ -2492,7 +2492,8 @@
 			"revokeConfirm": "Tilbagekald feed",
 			"revoking": "Tilbagekalder…",
 			"emptyTitle": "Ingen kalenderfeeds endnu",
-			"emptyDescription": "Opret et feed for at se planlagte opgaver i din kalenderapp."
+			"emptyDescription": "Opret et feed for at se planlagte opgaver i din kalenderapp.",
+			"projectLabel": "{{name}} (kun dette projekt)"
 		},
 		"invitationEmailFailed": "Invitationen er gemt, men e-mailen kunne ikke leveres. Tjek SMTP-indstillingerne, og send invitationen igen.",
 		"billing": {
@@ -3174,7 +3175,8 @@
 			},
 			"due_date_reminder": {
 				"title": "Opgave forfalder snart",
-				"content": "{{taskTitle}} forfalder om {{leadTime}}"
+				"content": "{{taskTitle}} forfalder om {{leadTime}}",
+				"contentSoon": "{{taskTitle}} forfalder snart"
 			},
 			"task_overdue": {
 				"title": "Opgave overskredet",
@@ -3614,10 +3616,7 @@
 		"backlog": {
 			"pageTitle": "Backlog for {{name}}",
 			"noTasksToMove": "Ingen planlagte opgaver at flytte",
-			"moveAllConfirm": "Flyt alle {{count}} planlagte opgaver til “Skal gøres”?",
-			"moveAllSuccess": "{{count}} opgaver flyttet til “Skal gøres”",
 			"plan": "Planlæg",
-			"moveAllTooltip": "Flyt alle planlagte opgaver til “Skal gøres”",
 			"moveAll": "Flyt alle",
 			"addTask": "Tilføj opgave",
 			"sections": {
@@ -3629,7 +3628,12 @@
 				"dueThisWeek": "Forfalder denne uge",
 				"dueNextWeek": "Forfalder næste uge",
 				"noDueDate": "Ingen forfaldsdato"
-			}
+			},
+			"moveAllToColumnConfirm": "Flyt alle {{count}} planlagte opgaver til {{column}}?",
+			"moveAllToColumnSuccess": "Flyttede {{count}} opgaver til {{column}}",
+			"moveAllToBoardTooltip": "Flyt alle planlagte opgaver til tavlen",
+			"noOpenColumn": "Tilføj en åben kolonne med en entydig status på tavlen, før du flytter opgaver.",
+			"moveAllChanged": "Backloggen eller destinationen har ændret sig. Gennemgå backloggen, og prøv igen."
 		},
 		"sort": {
 			"direction": "Retning",
@@ -4472,6 +4476,7 @@
 			"deviceFailed": "Login på enheden mislykkedes (HTTP {{status}}).",
 			"apiKeyRejected": "API-nøglen blev afvist.",
 			"signInRejected": "Serveren accepterede ikke login.",
+			"unsupportedImage": "Dette billedformat understøttes ikke. Vælg et andet billede.",
 			"uploadFailed": "Upload mislykkedes ({{status}})"
 		},
 		"signIn": {
