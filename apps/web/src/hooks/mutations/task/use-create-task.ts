@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { invalidateMyWork } from "@/lib/invalidate-my-work";
+import { invalidateProjectFieldValues } from "@/lib/invalidate-project-field-values";
 import createTask, {
   type CreateTaskRequest,
 } from "@/fetchers/task/create-task";
@@ -46,9 +47,7 @@ function useCreateTask() {
       void queryClient.invalidateQueries({
         queryKey: ["tasks", variables.projectId],
       });
-      void queryClient.invalidateQueries({
-        queryKey: ["custom-field-values", variables.projectId],
-      });
+      invalidateProjectFieldValues(queryClient, variables.projectId);
       // A new bug lands in the active sprint, so sprint counters move too.
       void queryClient.invalidateQueries({
         queryKey: ["sprints", variables.projectId],

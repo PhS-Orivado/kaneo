@@ -1,6 +1,8 @@
+import { parseDateCondition } from "@/lib/task-filters/date-condition";
+import { formatDateCondition } from "./format-date-condition";
 import { CalendarDays, CircleDot, Rocket, Tag, UserRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { SPRINT_FILTER_VALUES } from "@/hooks/use-task-filters";
+import { SPRINT_FILTER_VALUES } from "@/lib/task-filters/sprint-filter-values";
 import { getColumnIcon } from "@/lib/column";
 import { getPriorityLabel } from "@/lib/i18n/domain";
 import { getPriorityIcon } from "@/lib/priority";
@@ -76,6 +78,37 @@ export function useFilterSubjects({
       onToggle: (value) => toggleFilter(key, value),
       onClear: () => updateFilter(key, null),
     });
+
+  const dateSubject = (key: "startDate" | "dueDate") => {
+    const selected = filters[key] ?? [];
+    return subject(key, {
+      label:
+        key === "startDate"
+          ? t("tasks:dateFilter.startDate")
+          : t("tasks:boardFilters.subjects.dueDate"),
+      icon: <CalendarDays />,
+      selected,
+      options: [
+        ...(key === "dueDate"
+          ? DUE_DATE_OPTIONS.map((option) => ({
+              value: option.value,
+              label: t(option.labelKey),
+            }))
+          : [{ value: "noDate", label: t("tasks:dateFilter.noDate") }]),
+        ...selected
+          .filter((value) => parseDateCondition(value))
+          .map((value) => ({ value, label: formatDateCondition(value, t) })),
+      ],
+      onToggle: (value) => toggleFilter(key, value),
+      onDateApply: (value) => {
+        updateFilter(key, [
+          ...selected.filter((item) => !parseDateCondition(item)),
+          value,
+        ]);
+      },
+      onClear: () => updateFilter(key, null),
+    });
+  };
 
   const labelGroups = groupLabels(options.labels);
   const groupIdByLabel = new Map(
@@ -162,14 +195,8 @@ export function useFilterSubjects({
       },
       "include",
     ),
-    listSubject("dueDate", {
-      label: t("tasks:boardFilters.subjects.dueDate"),
-      icon: <CalendarDays />,
-      options: DUE_DATE_OPTIONS.map((option) => ({
-        value: option.value,
-        label: t(option.labelKey),
-      })),
-    }),
+    dateSubject("startDate"),
+    dateSubject("dueDate"),
     listSubject("sprint", {
       label: t("tasks:boardFilters.subjects.sprint"),
       icon: <Rocket />,
@@ -191,39 +218,46 @@ export function useFilterSubjects({
 
   const customFields = options.customFields.map((field) => {
     const Icon = customFieldIcon(field.type);
+    const multiple = field.type === "multiselect";
+    const selected = filters.customFields?.[field.id] ?? [];
     const values =
-      field.type === "dropdown"
-        ? (field.options ?? [])
+      field.type === "dropdown" || multiple
+        ? [...new Set([...(field.options ?? []), ...selected])]
         : field.type === "boolean"
           ? ["true", "false"]
           : (options.usedCustomFieldValues[field.id] ?? []);
-    return subject(customFieldSubjectId(field.id), {
-      kind: "customField",
-      label: field.name,
-      icon: <Icon />,
-      options: values.map((value) => ({
-        value,
-        label:
-          field.type === "boolean"
-            ? value === "true"
-              ? "True"
-              : "False"
-            : field.type === "date"
-              ? (formatCustomFieldValue("date", value, "medium")?.text ?? value)
-              : value,
-      })),
-      selected: filters.customFields?.[field.id] ?? [],
-      onToggle: (value) => controls.updateCustomFieldFilter(field.id, value),
-      onClear: () => {
-        const next = { ...filters.customFields };
-        delete next[field.id];
-        updateFilter(
-          "customFields",
-          Object.keys(next).length > 0 ? next : null,
-        );
-        setNegated(customFieldSubjectId(field.id), false);
+    return subject(
+      customFieldSubjectId(field.id),
+      {
+        kind: "customField",
+        label: field.name,
+        icon: <Icon />,
+        options: values.map((value) => ({
+          value,
+          label:
+            field.type === "boolean"
+              ? value === "true"
+                ? "True"
+                : "False"
+              : field.type === "date"
+                ? (formatCustomFieldValue("date", value, "medium")?.text ??
+                  value)
+                : value,
+        })),
+        selected,
+        onToggle: (value) => controls.updateCustomFieldFilter(field.id, value),
+        onClear: () => {
+          const next = { ...filters.customFields };
+          delete next[field.id];
+          updateFilter(
+            "customFields",
+            Object.keys(next).length > 0 ? next : null,
+          );
+          setNegated(customFieldSubjectId(field.id), false);
+        },
       },
-    });
+      multiple ? "include" : "is",
+    );
   });
 
   return [...core, ...customFields];

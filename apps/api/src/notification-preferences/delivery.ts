@@ -16,6 +16,10 @@ import {
   safeOutboundError,
   sendOutboundRequest,
 } from "../utils/outbound-request";
+import {
+  formatReminderLeadTime,
+  getLocalizedDeliveryContent,
+} from "./delivery-copy";
 import { resolveEmailTask } from "./resolve-email-task";
 import { decryptSecret } from "./secrets";
 
@@ -58,30 +62,29 @@ function getNumberValue(
   return typeof value === "number" ? value : null;
 }
 
-function formatLeadTime(minutes: number | null) {
-  if (!minutes) return "soon";
-  if (minutes % 1440 === 0) {
-    const days = minutes / 1440;
-    return `in ${days} ${days === 1 ? "day" : "days"}`;
-  }
-  if (minutes % 60 === 0) {
-    const hours = minutes / 60;
-    return `in ${hours} ${hours === 1 ? "hour" : "hours"}`;
-  }
-  return `in ${minutes} minutes`;
-}
-
-function buildDeliveryContent(notification: {
-  type: string;
-  content: string | null;
-  title: string | null;
-  eventData: Record<string, unknown> | null;
-}): DeliveryContent {
+function buildDeliveryContent(
+  notification: {
+    type: string;
+    content: string | null;
+    title: string | null;
+    eventData: Record<string, unknown> | null;
+  },
+  locale: string | null,
+): DeliveryContent {
   if (notification.title && notification.content) {
     return {
       title: notification.title,
       body: notification.content,
     };
+  }
+
+  if (notification.eventData) {
+    const localized = getLocalizedDeliveryContent(
+      notification.type,
+      notification.eventData,
+      locale,
+    );
+    if (localized) return localized;
   }
 
   switch (notification.type) {
@@ -138,9 +141,9 @@ function buildDeliveryContent(notification: {
     }
     case "due_date_reminder": {
       const taskTitle = getStringValue(notification.eventData, "taskTitle");
-      const label = formatLeadTime(
-        getNumberValue(notification.eventData, "leadTimeMinutes"),
-      );
+      const minutes = getNumberValue(notification.eventData, "leadTimeMinutes");
+      const duration = minutes ? formatReminderLeadTime(minutes) : "";
+      const label = duration ? `in ${duration}` : "soon";
       return {
         title: "Task due soon",
         body: taskTitle
@@ -435,15 +438,18 @@ export async function deliverNotification(
     return;
   }
 
-  const content = buildDeliveryContent({
-    type: notification.type,
-    title: notification.title ?? null,
-    content: notification.content ?? null,
-    eventData:
-      notification.eventData && typeof notification.eventData === "object"
-        ? (notification.eventData as Record<string, unknown>)
-        : null,
-  });
+  const content = buildDeliveryContent(
+    {
+      type: notification.type,
+      title: notification.title ?? null,
+      content: notification.content ?? null,
+      eventData:
+        notification.eventData && typeof notification.eventData === "object"
+          ? (notification.eventData as Record<string, unknown>)
+          : null,
+    },
+    user.locale ?? null,
+  );
 
   const webhookPayload = {
     notification: {

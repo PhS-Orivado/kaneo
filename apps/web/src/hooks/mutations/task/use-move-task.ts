@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { FolderInputIcon } from "lucide-react";
 import { invalidateMyWork } from "@/lib/invalidate-my-work";
+import { invalidateProjectFieldValues } from "@/lib/invalidate-project-field-values";
+import { invalidateTaskRelations } from "@/lib/invalidate-task-relations";
 import { useTranslation } from "react-i18next";
 import moveTask from "@/fetchers/task/move-task";
 import { toast } from "@/lib/toast";
@@ -13,6 +15,12 @@ export function useMoveTask() {
     mutationFn: moveTask,
     onSuccess: (result, variables) => {
       invalidateMyWork(queryClient);
+      invalidateProjectFieldValues(queryClient, result.sourceProjectId);
+      invalidateProjectFieldValues(queryClient, result.destinationProjectId);
+      void queryClient.invalidateQueries({
+        queryKey: ["custom-field-values", variables.taskId],
+      });
+      void invalidateTaskRelations(queryClient, variables.taskId);
       toast.success(t("tasks:move.success"), { icon: FolderInputIcon });
       queryClient.invalidateQueries({
         queryKey: ["external-links", variables.taskId],

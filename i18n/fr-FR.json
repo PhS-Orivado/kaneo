@@ -156,6 +156,13 @@
 				"statusLoadError": "Impossible de charger les statuts du projet."
 			}
 		},
+		"plugins": {
+			"commandFailed": "La commande de l'extension a échoué",
+			"failedToLoad": "Cette extension n'a pas pu être chargée",
+			"openTaskFailed": "Impossible d'ouvrir la tâche",
+			"unavailable": "Cette vue de l'extension n'est pas disponible",
+			"layoutPageTitle": "{{name}} / {{view}}"
+		},
 		"editor": {
 			"link": {
 				"label": "URL du lien",
@@ -682,7 +689,7 @@
 			"toastRuleSavedGeneric": "Règle de notification de l'espace de travail enregistrée",
 			"toastRuleRemovedGeneric": "Règle de notification de l'espace de travail supprimée",
 			"eventPreferencesTitle": "Me notifier pour",
-			"eventPreferencesDescription": "Vos propres commentaires, mentions et changements de statut ne vous notifient jamais.",
+			"eventPreferencesDescription": "Vous ne recevrez aucune notification pour vos propres assignations de tâches, commentaires, mentions ou changements de statut.",
 			"eventTaskAssignments": "Assignations",
 			"eventComments": "Commentaires et mentions",
 			"eventCommentsHint": "Les nouveaux commentaires sur vos tâches, et toute personne qui vous @mentionne.",
@@ -693,7 +700,7 @@
 			"saveEventPreferences": "Enregistrer les types de notification",
 			"channelNotConnected": "Non connecté",
 			"channelOff": "Désactivé",
-			"channelsDescription": "Les notifications s'affichent toujours dans Kaneo. Connectez un canal pour les recevoir aussi ailleurs.",
+			"channelsDescription": "Pour recevoir des notifications en dehors de Kaneo, connectez un canal et configurez vos espaces de travail ci-dessous.",
 			"channelsTitle": "Canaux",
 			"configure": "Configurer",
 			"configureChannel": "Configurer {{channel}}",
@@ -740,7 +747,7 @@
 			"stopSending": "Arrêter l'envoi",
 			"stopSendingDescription": "Les notifications de cet espace de travail s'afficheront uniquement dans Kaneo.",
 			"stopSendingTitle": "Arrêter l'envoi depuis {{workspaceName}} ?",
-			"workspacesDescription": "Choisissez quels espaces de travail et projets peuvent utiliser vos canaux.",
+			"workspacesDescription": "Pour recevoir des notifications en dehors de Kaneo, choisissez des canaux et enregistrez une règle pour chaque espace de travail.",
 			"workspacesTitle": "Espaces de travail"
 		},
 		"preferencesPage": {
@@ -765,7 +772,6 @@
 			"selectViewMode": "Sélectionnez un mode d'affichage",
 			"board": "Tableau",
 			"list": "Liste",
-			"gantt": "Gantt",
 			"priorityIcons": "Icônes de priorité",
 			"priorityIconsDescription": "L'apparence de la priorité des tâches sur les cartes, les lignes et dans les menus.",
 			"priorityIconsMarks": "Repères",
@@ -781,7 +787,8 @@
 			"priority": "Priorité",
 			"projectBackgrounds": "Arrière-plans des projets",
 			"projectBackgroundsDescription": "Afficher l'image définie par un projet derrière son tableau.",
-			"advancedTitle": "Avancé"
+			"advancedTitle": "Avancé",
+			"gantt": "Gantt"
 		},
 		"managedProfile": {
 			"note": "Géré par votre organisation.",
@@ -974,7 +981,8 @@
 			"connect": "Connecter",
 			"configure": "Configurer",
 			"done": "Terminé",
-			"turnedOffByAdmin": "Turned off by an administrator"
+			"turnedOffByAdmin": "Turned off by an administrator",
+			"tangledSectionSubtitle": "Link Tangled branches to tasks and automate task status."
 		},
 		"projectVisibility": {
 			"pageTitle": "Visibilité du projet",
@@ -1185,7 +1193,9 @@
 			"validation": {
 				"botTokenInvalid": "Entrez un jeton de bot Telegram valide",
 				"chatIdRequired": "L'identifiant du chat est requis",
-				"threadIdInvalid": "Entrez un identifiant de sujet valide"
+				"threadIdInvalid": "Entrez un identifiant de sujet valide",
+				"botTokenRequiredForServer": "Enter the bot token again to use a different server",
+				"serverUrlInvalid": "Enter a valid server URL, for example https://tg.example.com"
 			},
 			"toast": {
 				"saved": "Intégration Telegram enregistrée avec succès",
@@ -1200,6 +1210,9 @@
 			"botTokenPlaceholder": "123456789:AAExampleBotToken",
 			"botTokenHint": "Créez un bot avec BotFather et collez son jeton ici.",
 			"botTokenHintConfigured": "Jeton actuel : {{token}}",
+			"serverUrlHint": "Optional. Set this if you run your own Bot API server. Leave empty to use api.telegram.org.",
+			"serverUrlLabel": "Bot API server URL",
+			"serverUrlPlaceholder": "https://api.telegram.org",
 			"chatIdLabel": "Identifiant du chat",
 			"chatIdPlaceholder": "-1001234567890 ou @team_updates",
 			"threadIdLabel": "Identifiant du sujet",
@@ -1259,7 +1272,8 @@
 				"pr_opened": "Pull request ouverte",
 				"pr_merged": "Pull request fusionnée",
 				"issue_opened": "Issue ouverte",
-				"issue_closed": "Issue fermée"
+				"issue_closed": "Issue fermée",
+				"issue_reopened": "Issue rouverte"
 			},
 			"connectMore": "Connectez {{providers}} dans <link>Intégrations</link> pour les automatiser aussi.",
 			"dontMove": "Ne pas déplacer",
@@ -1476,7 +1490,9 @@
 			"validation": {
 				"nameRequired": "Le nom du rôle est requis",
 				"nameExists": "Un rôle avec ce nom existe déjà",
-				"permissionRequired": "Au moins une permission doit être sélectionnée"
+				"permissionRequired": "Au moins une permission doit être sélectionnée",
+				"nameTooLong": "Role name must be 64 characters or fewer",
+				"noCommas": "Role name may not contain commas"
 			},
 			"toast": {
 				"created": "Rôle créé",
@@ -1895,7 +1911,8 @@
 			"revokeConfirm": "Révoquer le flux",
 			"revokeConfirmDescription": "Les applications de calendrier qui utilisent ce lien ne recevront plus de mises à jour. Cette action ne peut pas être annulée.",
 			"revokeConfirmTitle": "Révoquer ce flux ?",
-			"revoking": "Révocation…"
+			"revoking": "Révocation…",
+			"projectLabel": "{{name}} (ce projet uniquement)"
 		},
 		"invitationEmailFailed": "Invitation enregistrée, mais l'envoi de l'e-mail a échoué. Vérifiez les paramètres SMTP et renvoyez l'invitation.",
 		"billing": {
@@ -2001,6 +2018,43 @@
 				"title": "Merci pour votre abonnement",
 				"description": "Paiement reçu. L'offre ci-dessous sera mise à jour dès qu'il sera confirmé."
 			}
+		},
+		"workspacePlugins": {
+			"empty": {
+				"description": "Les extensions sont ajoutées par l'administrateur de l'instance dans kaneo.config.ts. Une fois installée, une extension apparaît ici et les admins de l'espace de travail peuvent l'activer.",
+				"link": "En savoir plus sur les extensions",
+				"title": "Aucune extension installée"
+			},
+			"enable": "Activer {{name}}",
+			"form": {
+				"none": "Aucun",
+				"save": "Enregistrer les paramètres",
+				"secretCancel": "Annuler",
+				"secretClear": "Effacer",
+				"secretConfigured": "Configuré",
+				"secretPlaceholder": "Saisissez une nouvelle valeur",
+				"secretReplace": "Remplacer",
+				"secretUndo": "Annuler",
+				"secretWillClear": "Sera effacé à l'enregistrement",
+				"selectPlaceholder": "Sélectionnez une option"
+			},
+			"loadError": "Impossible de charger les extensions. Actualisez la page pour réessayer.",
+			"pageTitle": "Paramètres des extensions",
+			"status": {
+				"failed": "Échec du chargement",
+				"loaded": "Active",
+				"loading": "Chargement"
+			},
+			"subtitle": "Choisissez les extensions installées qu'utilise cet espace de travail et configurez-les.",
+			"title": "Extensions",
+			"toast": {
+				"disabled": "Extension {{name}} désactivée",
+				"enabled": "Extension {{name}} activée",
+				"invalid": "Certains paramètres nécessitent votre attention",
+				"saved": "Paramètres de l'extension enregistrés",
+				"updateError": "Impossible de mettre à jour l'extension"
+			},
+			"builtIn": "Intégrée"
 		},
 		"syncRules": {
 			"addLabel": "Ajouter un label",
@@ -2600,6 +2654,7 @@
 				"roleDeleted": "Role deleted",
 				"roleUpdated": "Role updated",
 				"instanceSettingsUpdated": "Updated instance settings",
+				"pluginDataPurged": "Données d'extension supprimées",
 				"webhookCreated": "Created webhook",
 				"webhookDeleted": "Deleted webhook",
 				"webhookSecretRotated": "Rotated webhook secret",
@@ -2871,7 +2926,7 @@
 			"registration": "Registration",
 			"registrationEnabled": "Open registration",
 			"requireEmailVerification": "Require email verification",
-			"requiresSmtp": "Requires SMTP",
+			"requiresSmtp": "SMTP requis",
 			"signInProviders": "Sign-in providers",
 			"title": "Settings",
 			"toast": {
@@ -2923,6 +2978,43 @@
 			"title": "Webhooks",
 			"url": "URL",
 			"save": "Save"
+		},
+		"tangledIntegration": {
+			"active": "Enable this connection",
+			"baseUrl": "Tangled read API origin",
+			"branchPattern": "Branch naming pattern",
+			"connect": "Connect Tangled",
+			"disconnectDescription": "This removes the connection and its managed links. Manual links and tasks remain.",
+			"disconnectTitle": "Disconnect Tangled?",
+			"instructions": "Choose a spindle in Tangled, then create a signed webhook using the URL below. The Kaneo API must be publicly reachable without redirects. Pull request events are not linked automatically.",
+			"loadError": "Could not load the Tangled connection.",
+			"outcomeEmpty": "No Tangled deliveries have been processed yet.",
+			"outcomeError": "Could not load the latest delivery result.",
+			"outcomeLoading": "Loading the latest delivery result…",
+			"outcomes": {
+				"branchConflict": "The branch is linked to a different task. Review the existing link.",
+				"branchLinked": "A branch was linked to a task.",
+				"branchUnchanged": "The branch link is up to date.",
+				"branchUnmatched": "The branch name does not match this project's pattern.",
+				"prUnsupported": "Pull request events cannot be linked automatically yet.",
+				"repositoryChanged": "The repository identity changed. Verify and update the connection.",
+				"tagIgnored": "Tag updates are not linked to tasks.",
+				"taskNotFound": "No task matches the branch name.",
+				"upstreamFailed": "Could not read the current branch from Tangled. Check the read API and retry.",
+				"branchMissing": "The branch no longer exists. Scheduled reconciliation removes its link."
+			},
+			"removed": "Tangled connection removed",
+			"removeError": "Could not disconnect Tangled. Try again.",
+			"repositoryDid": "Repository DID",
+			"repositoryId": "Webhook repository identity (owner DID/name)",
+			"repositoryUrl": "Repository URL",
+			"retry": "Retry",
+			"saved": "Tangled connection saved",
+			"saveError": "Could not save the Tangled connection. Check the repository identity and read API, then retry.",
+			"secret": "Webhook secret",
+			"secretHint": "Leave the secret blank to keep the current secret. Use the same secret in Tangled.",
+			"webhookUrl": "Webhook URL",
+			"repositoryDidHint": "Disconnect and reconnect Tangled to change the repository DID."
 		},
 		"adminBranding": {
 			"form": {
@@ -2976,7 +3068,8 @@
 				"navigate": "Naviguer",
 				"open": "Ouvrir",
 				"close": "Fermer"
-			}
+			},
+			"plugins": "Extensions"
 		},
 		"sidebar": {
 			"projects": "Projets",
@@ -3229,7 +3322,8 @@
 			},
 			"due_date_reminder": {
 				"title": "Échéance proche",
-				"content": "{{taskTitle}} arrive à échéance dans {{leadTime}}"
+				"content": "{{taskTitle}} arrive à échéance dans {{leadTime}}",
+				"contentSoon": "L’échéance de « {{taskTitle}} » approche"
 			},
 			"task_overdue": {
 				"title": "Tâche en retard",
@@ -3386,6 +3480,20 @@
 		"movedFromOtherProject": "a déplacé la tâche depuis un autre projet vers « {{to}} »"
 	},
 	"tasks": {
+		"dateFilter": {
+			"startDate": "Date de début",
+			"noDate": "Aucune date",
+			"condition": "Condition de date",
+			"exact": "Date exacte",
+			"range": "Plage de dates",
+			"before": "Avant",
+			"after": "Après",
+			"apply": "Appliquer le filtre de date",
+			"exactValue": "Le {{date}}",
+			"beforeValue": "Avant le {{date}}",
+			"afterValue": "Après le {{date}}",
+			"rangeValue": "{{date}} – {{end}}"
+		},
 		"title": "Tâches",
 		"status": {
 			"label": "Statut",
@@ -3680,10 +3788,7 @@
 		"backlog": {
 			"pageTitle": "Backlog de {{name}}",
 			"noTasksToMove": "Aucune tâche planifiée à déplacer",
-			"moveAllConfirm": "Déplacer toutes les tâches planifiées {{count}} vers À faire ?",
-			"moveAllSuccess": "Déplacé {{count}} tâches vers À faire",
 			"plan": "Planifier",
-			"moveAllTooltip": "Déplacer toutes les tâches planifiées vers À faire",
 			"moveAll": "Déplacer toutes",
 			"addTask": "Ajouter une tâche",
 			"sections": {
@@ -3695,7 +3800,12 @@
 				"dueThisWeek": "Échéance cette semaine",
 				"dueNextWeek": "Échéance la semaine prochaine",
 				"noDueDate": "Pas de date d'échéance"
-			}
+			},
+			"moveAllToColumnConfirm": "Déplacer toutes les tâches planifiées ({{count}}) vers « {{column}} » ?",
+			"moveAllToColumnSuccess": "Tâches déplacées vers « {{column}} » ({{count}})",
+			"moveAllToBoardTooltip": "Déplacer toutes les tâches planifiées vers le tableau",
+			"noOpenColumn": "Avant de déplacer des tâches, ajoutez au tableau une colonne ouverte avec un statut unique.",
+			"moveAllChanged": "Le backlog ou la colonne de destination a changé. Vérifiez le backlog et réessayez."
 		},
 		"sort": {
 			"direction": "Direction",
@@ -3878,6 +3988,8 @@
 			}
 		},
 		"calendar": {
+			"wrapTaskTitles": "Wrap task titles",
+			"showAllTasks": "Show all tasks per day",
 			"dayTasksAriaLabel": "Afficher toutes les tâches du {{date}}",
 			"moreTasks": "+{{count}} de plus",
 			"nextMonth": "Mois suivant",
@@ -3955,7 +4067,9 @@
 			"showOnRows": "Afficher sur les lignes",
 			"checklistProgress": "Progression de la liste",
 			"projectBackground": "Arrière-plan du projet",
-			"layout": "Disposition"
+			"layout": "Disposition",
+			"includeSubtasks": "Inclure les sous-tâches",
+			"useProjectDefault": "Utiliser le réglage par défaut du projet"
 		},
 		"filterBar": {
 			"label": "Filtres actifs",
@@ -4002,6 +4116,21 @@
 			"startsOn": "Commence le {{date}}",
 			"beforeStart": "{{date}} est avant la date de début",
 			"afterDue": "{{date}} est après l’échéance"
+		},
+		"timeTracking": {
+			"empty": "Aucun temps enregistré pour le moment.",
+			"loadError": "Impossible de charger les entrées de temps.",
+			"retry": "Réessayer",
+			"running": "En cours",
+			"start": "Démarrer le minuteur",
+			"startError": "Impossible de démarrer le minuteur.",
+			"stop": "Arrêter le minuteur",
+			"stopError": "Impossible d’arrêter le minuteur.",
+			"title": "Suivi du temps",
+			"unknownUser": "Inconnu",
+			"durationSeconds": "{{seconds, number}} s",
+			"durationMinutes": "{{minutes, number}} min",
+			"durationHoursMinutes": "{{hours, number}} h {{minutes, number}} min"
 		},
 		"sprints": {
 			"activeBadge": "Actif",
@@ -4587,7 +4716,9 @@
 			"deviceFailed": "Échec de la connexion de l'appareil (HTTP {{status}}).",
 			"apiKeyRejected": "Cette clé API a été refusée.",
 			"signInRejected": "Le serveur a refusé la connexion.",
-			"uploadFailed": "Échec de l'envoi ({{status}})"
+			"uploadFailed": "Échec de l'envoi ({{status}})",
+			"httpsRequired": "Utilisez une adresse HTTPS pour vous connecter de façon sécurisée.",
+			"unsupportedImage": "Ce format d’image n’est pas pris en charge. Choisissez une autre image."
 		},
 		"signIn": {
 			"tagline": "La gestion de projet en toute simplicité. Connectez-vous à Kaneo Cloud ou à votre propre instance.",
@@ -4712,7 +4843,8 @@
 				"empty": "Aucun lien",
 				"url": "URL",
 				"titleLabel": "Titre",
-				"optional": "Facultatif"
+				"optional": "Facultatif",
+				"openFailed": "Couldn’t open this link."
 			},
 			"time": {
 				"title": "Temps",
