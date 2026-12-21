@@ -104,27 +104,44 @@ export const bulkUpdateBody = z.object({
   }),
 });
 
-export const createTaskBody = z.object({
-  title: z.string(),
-  description: z.string(),
-  startDate: z.string().optional(),
-  dueDate: z.string().optional(),
-  priority,
-  status: z.string().openapi({ description: "The target column's slug." }),
-  type: taskType.optional(),
-  sprintId: z.string().optional().openapi({
-    description:
-      "Active or future sprint of the project. Omit to apply the type-based default: bugs go to the active sprint, everything else to the backlog.",
-  }),
-  userId: z.string().optional().openapi({ description: "Assignee, if any." }),
-  recurrence: taskRecurrenceSchema
-    .optional()
-    .openapi({ description: "Omit to create a task that does not repeat." }),
-  draftAssetIds: z.array(z.string()).max(100).optional(),
-  customFields: z
-    .array(z.object({ fieldId: z.string(), value: z.string() }))
-    .optional(),
-});
+
+export const createTaskBody = z
+  .object({
+    title: z.string(),
+    description: z.string(),
+    startDate: z.string().optional(),
+    dueDate: z.string().optional(),
+    priority,
+    status: z.string().openapi({ description: "The target column's slug." }),
+    type: taskType.optional(),
+    sprintId: z.string().optional().openapi({
+      description:
+        "Active or future sprint of the project. Omit to apply the type-based default: bugs go to the active sprint, everything else to the backlog.",
+    }),
+    userId: z.string().optional().openapi({ description: "Assignee, if any." }),
+    recurrence: taskRecurrenceSchema
+      .optional()
+      .openapi({ description: "Omit to create a task that does not repeat." }),
+    draftAssetIds: z.array(z.string()).max(100).optional(),
+    parentTaskId: z.string().min(1).optional().openapi({
+      description: "Create a subtask of this task in the same project.",
+    }),
+    creationId: z
+      .string()
+      .regex(/^[a-f0-9]{32}$/)
+      .optional()
+      .openapi({
+        description:
+          "Client-generated 128-bit hexadecimal task ID for safely retrying subtask creation. Requires parentTaskId; reusing an existing ID returns 409.",
+      }),
+    customFields: z
+      .array(z.object({ fieldId: z.string(), value: z.string() }))
+      .optional(),
+  })
+  .refine((body) => !body.creationId || !!body.parentTaskId, {
+    message: "creationId requires parentTaskId",
+  });
+
 
 export const updateTaskBody = z.object({
   title: z.string(),
