@@ -153,7 +153,11 @@
 					"orchid": "Orquídea",
 					"sky": "Cielo"
 				},
-				"statusLoadError": "No se pudieron cargar los estados del proyecto."
+				"statusLoadError": "No se pudieron cargar los estados del proyecto.",
+				"statusChangedError": "El estado seleccionado no está disponible o ha cambiado. Vuelve a elegir un estado.",
+				"retryChangeTitle": "¿Iniciar un nuevo intento de subtarea?",
+				"retryChangeDescription": "La subtarea anterior puede haberse creado o seguir procesándose. Un nuevo intento puede crear un duplicado. Revisa primero el tablero.",
+				"retryChangeConfirm": "Seguir editando"
 			}
 		},
 		"plugins": {
@@ -3475,7 +3479,11 @@
 			},
 			"importedFrom": "Importado desde {{source}}",
 			"importedBy": "Importado por {{name}}",
-			"commentedOnForge": "comentado en {{forge}}"
+			"commentedOnForge": "comentado en {{forge}}",
+			"deleted": "Comentario eliminado",
+			"deleteDescription": "Este comentario se eliminará de forma permanente.",
+			"deleteTitle": "¿Eliminar el comentario?",
+			"failedToDelete": "Error al eliminar el comentario"
 		},
 		"movedFromOtherProject": "movió la tarea desde otro proyecto a \"{{to}}\""
 	},
@@ -3682,7 +3690,20 @@
 			"deleteAction": "Eliminar tarea",
 			"completeAria": "Marcar subtarea como completada",
 			"progress": "{{completed}} de {{total}} subtareas completadas",
-			"noCompletionColumn": "Este proyecto no tiene una columna compatible para completar o reabrir esta subtarea."
+			"noCompletionColumn": "Este proyecto no tiene una columna compatible para completar o reabrir esta subtarea.",
+			"removeChild": "Desvincular subtarea {{title}}",
+			"removeParent": "Desvincular tarea principal {{title}}",
+			"unlink": "Desvincular",
+			"unlinkError": "No se pudo desvincular la tarea",
+			"addExisting": "Vincular subtarea existente",
+			"chooseParent": "Vincular tarea principal",
+			"create": "Crear subtarea",
+			"linkError": "No se pudo vincular la tarea",
+			"loading": "Cargando tareas...",
+			"searchError": "No se pudieron cargar las tareas",
+			"searchPlaceholder": "Buscar tareas...",
+			"searchPrompt": "Escribe para buscar tareas",
+			"parentIndicator": "Subtarea de {{title}}"
 		},
 		"properties": {
 			"title": "Propiedades",
@@ -4704,6 +4725,7 @@
 		"errors": {
 			"notSignedIn": "No has iniciado sesión",
 			"unreachable": "No se puede conectar con el servidor. Comprueba tu conexión y la dirección del servidor.",
+			"httpsRequired": "Conéctate con una dirección HTTPS para iniciar sesión de forma segura.",
 			"sessionExpired": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
 			"forbidden": "No tienes permiso para hacer eso.",
 			"notFound": "No encontrado.",
@@ -4716,9 +4738,8 @@
 			"deviceFailed": "Error al iniciar sesión en el dispositivo (HTTP {{status}}).",
 			"apiKeyRejected": "Esa clave de API ha sido rechazada.",
 			"signInRejected": "El servidor no ha aceptado el inicio de sesión.",
-			"uploadFailed": "Error al subir el archivo ({{status}})",
-			"httpsRequired": "Conéctate con una dirección HTTPS para iniciar sesión de forma segura.",
-			"unsupportedImage": "Este formato de imagen no es compatible. Elige otra imagen."
+			"unsupportedImage": "Este formato de imagen no es compatible. Elige otra imagen.",
+			"uploadFailed": "Error al subir el archivo ({{status}})"
 		},
 		"signIn": {
 			"tagline": "Gestión de proyectos sencilla. Conéctate a Kaneo Cloud o a tu propia instancia.",
