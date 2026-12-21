@@ -153,7 +153,11 @@
 					"orchid": "Orchidea",
 					"sky": "Niebo"
 				},
-				"statusLoadError": "Project statuses couldn’t be loaded."
+				"statusLoadError": "Project statuses couldn’t be loaded.",
+				"statusChangedError": "Wybrany status jest niedostępny lub uległ zmianie. Wybierz status ponownie.",
+				"retryChangeTitle": "Rozpocząć nową próbę utworzenia podzadania?",
+				"retryChangeDescription": "Poprzednie podzadanie mogło już zostać utworzone lub nadal jest przetwarzane. Nowa próba może utworzyć duplikat. Najpierw sprawdź tablicę.",
+				"retryChangeConfirm": "Kontynuuj edycj?"
 			}
 		},
 		"plugins": {
@@ -1301,7 +1305,11 @@
 			"viewGithubProfile": "Wyświetl profil GitHub",
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}",
-			"commentedOnForge": "commented on {{forge}}"
+			"commentedOnForge": "commented on {{forge}}",
+			"deleted": "Usunięto komentarz",
+			"deleteDescription": "Ten komentarz zostanie trwale usunięty.",
+			"deleteTitle": "Usunąć komentarz?",
+			"failedToDelete": "Nie udało się usunąć komentarza"
 		},
 		"created": "utworzył(a) to zadanie",
 		"githubUser": "Użytkownik GitHub",
@@ -4337,7 +4345,20 @@
 			"inputPlaceholder": "Tytuł podzadania...",
 			"title": "Podzadania",
 			"progress": "Ukończone podzadania: {{completed}} z {{total}}",
-			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask."
+			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask.",
+			"removeChild": "Odłącz podzadanie {{title}}",
+			"removeParent": "Odłącz zadanie nadrzędne {{title}}",
+			"unlink": "Odłącz",
+			"unlinkError": "Nie udało się odłączyć zadania",
+			"addExisting": "Połącz istniejące podzadanie",
+			"chooseParent": "Połącz zadanie nadrzędne",
+			"create": "Utwórz podzadanie",
+			"linkError": "Nie udało się połączyć zadania",
+			"loading": "Ładowanie zadań...",
+			"searchError": "Nie udało się załadować zadań",
+			"searchPlaceholder": "Szukaj zadań...",
+			"searchPrompt": "Wpisz tekst, aby wyszukać zadania",
+			"parentIndicator": "Podzadanie zadania {{title}}"
 		},
 		"update": {
 			"error": "Nie udało się zaktualizować zadania"
@@ -4785,6 +4806,7 @@
 		"errors": {
 			"notSignedIn": "Nie zalogowano",
 			"unreachable": "Nie można połączyć się z serwerem. Sprawdź połączenie i adres serwera.",
+			"httpsRequired": "Użyj adresu HTTPS, aby bezpiecznie się zalogować.",
 			"sessionExpired": "Sesja wygasła. Zaloguj się ponownie.",
 			"forbidden": "Nie masz uprawnień do tej czynności.",
 			"notFound": "Nie znaleziono.",
@@ -4797,9 +4819,8 @@
 			"deviceFailed": "Logowanie urządzenia nie powiodło się (HTTP {{status}}).",
 			"apiKeyRejected": "Ten klucz API został odrzucony.",
 			"signInRejected": "Serwer nie zaakceptował logowania.",
-			"uploadFailed": "Przesyłanie nie powiodło się ({{status}})",
-			"httpsRequired": "Użyj adresu HTTPS, aby bezpiecznie się zalogować.",
-			"unsupportedImage": "Ten format obrazu nie jest obsługiwany. Wybierz inny obraz."
+			"unsupportedImage": "Ten format obrazu nie jest obsługiwany. Wybierz inny obraz.",
+			"uploadFailed": "Przesyłanie nie powiodło się ({{status}})"
 		},
 		"signIn": {
 			"tagline": "Proste zarządzanie projektami. Połącz się z Kaneo Cloud lub własną instancją.",
