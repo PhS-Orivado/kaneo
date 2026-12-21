@@ -153,7 +153,11 @@
 					"orchid": "Орхидеја",
 					"sky": "Небо"
 				},
-				"statusLoadError": "Project statuses couldn’t be loaded."
+				"statusLoadError": "Project statuses couldn’t be loaded.",
+				"statusChangedError": "Избраниот статус не е достапен или е променет. Избери статус повторно.",
+				"retryChangeTitle": "Да се започне нов обид за подзадачата?",
+				"retryChangeDescription": "Претходната подзадача можеби е веќе создадена или сè уште се обработува. Нов обид може да создаде дупликат. Прво проверете ја таблата.",
+				"retryChangeConfirm": "???????? ?? ?????????"
 			}
 		},
 		"plugins": {
@@ -3418,7 +3422,11 @@
 			},
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}",
-			"commentedOnForge": "коментираше на {{forge}}"
+			"commentedOnForge": "коментираше на {{forge}}",
+			"deleted": "Коментарот е избришан",
+			"deleteDescription": "Овој коментар ќе биде трајно избришан.",
+			"deleteTitle": "Да се избрише коментарот?",
+			"failedToDelete": "Неуспешно бришење на коментарот"
 		},
 		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
 	},
@@ -3625,7 +3633,20 @@
 			"deleteAction": "Избриши задача",
 			"completeAria": "Означи ја подзадачата како завршена",
 			"progress": "Завршени се {{completed}} од {{total}} подзадачи",
-			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask."
+			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask.",
+			"removeChild": "Отстрани врска со подзадачата {{title}}",
+			"removeParent": "Отстрани врска со родителската задача {{title}}",
+			"unlink": "Отстрани врска",
+			"unlinkError": "Неуспешно отстранување на врската",
+			"addExisting": "Поврзи постојна подзадача",
+			"chooseParent": "Поврзи родителска задача",
+			"create": "Создај подзадача",
+			"linkError": "Неуспешно поврзување задача",
+			"loading": "Се вчитуваат задачи...",
+			"searchError": "Неуспешно вчитување задачи",
+			"searchPlaceholder": "Пребарај задачи...",
+			"searchPrompt": "Внесете текст за пребарување задачи",
+			"parentIndicator": "Подзадача на {{title}}"
 		},
 		"properties": {
 			"title": "Својства",
@@ -4623,6 +4644,7 @@
 		"errors": {
 			"notSignedIn": "Не си најавен",
 			"unreachable": "Серверот не е достапен. Провери ја врската и адресата на серверот.",
+			"httpsRequired": "Користете HTTPS адреса за безбедно најавување.",
 			"sessionExpired": "Сесијата истече. Најави се повторно.",
 			"forbidden": "Немаш дозвола за тоа.",
 			"notFound": "Не е пронајдено.",
@@ -4635,9 +4657,8 @@
 			"deviceFailed": "Најавата на уредот не успеа (HTTP {{status}}).",
 			"apiKeyRejected": "Тој API клуч е одбиен.",
 			"signInRejected": "Серверот не ја прифати најавата.",
-			"uploadFailed": "Прикачувањето не успеа ({{status}})",
-			"httpsRequired": "Користете HTTPS адреса за безбедно најавување.",
-			"unsupportedImage": "Овој формат на слика не е поддржан. Изберете друга слика."
+			"unsupportedImage": "Овој формат на слика не е поддржан. Изберете друга слика.",
+			"uploadFailed": "Прикачувањето не успеа ({{status}})"
 		},
 		"signIn": {
 			"tagline": "Едноставно управување со проекти. Поврзи се со Kaneo Cloud или со своја инстанца.",
