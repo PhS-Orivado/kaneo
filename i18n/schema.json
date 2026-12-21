@@ -451,6 +451,9 @@
 								"statusLoadError": {
 									"type": "string"
 								},
+								"statusChangedError": {
+									"type": "string"
+								},
 								"taskTitlePlaceholder": {
 									"type": "string"
 								},
@@ -470,6 +473,15 @@
 									"type": "string"
 								},
 								"createError": {
+									"type": "string"
+								},
+								"retryChangeTitle": {
+									"type": "string"
+								},
+								"retryChangeDescription": {
+									"type": "string"
+								},
+								"retryChangeConfirm": {
 									"type": "string"
 								},
 								"priority": {
@@ -602,6 +614,7 @@
 								"title",
 								"description",
 								"statusLoadError",
+								"statusChangedError",
 								"taskTitlePlaceholder",
 								"descriptionPlaceholder",
 								"chooseProjectForImages",
@@ -609,6 +622,9 @@
 								"successCreated",
 								"successUpdated",
 								"createError",
+								"retryChangeTitle",
+								"retryChangeDescription",
+								"retryChangeConfirm",
 								"priority",
 								"statusFallback",
 								"startDate",
@@ -14259,6 +14275,18 @@
 						"failedToUpdate": {
 							"type": "string"
 						},
+						"deleteTitle": {
+							"type": "string"
+						},
+						"deleteDescription": {
+							"type": "string"
+						},
+						"deleted": {
+							"type": "string"
+						},
+						"failedToDelete": {
+							"type": "string"
+						},
 						"edit": {
 							"type": "string"
 						},
@@ -14624,6 +14652,10 @@
 						"mustBeLoggedInToEdit",
 						"updated",
 						"failedToUpdate",
+						"deleteTitle",
+						"deleteDescription",
+						"deleted",
+						"failedToDelete",
 						"edit",
 						"editPlaceholder",
 						"save",
@@ -15399,6 +15431,45 @@
 						"createError": {
 							"type": "string"
 						},
+						"create": {
+							"type": "string"
+						},
+						"addExisting": {
+							"type": "string"
+						},
+						"chooseParent": {
+							"type": "string"
+						},
+						"parentIndicator": {
+							"type": "string"
+						},
+						"searchPlaceholder": {
+							"type": "string"
+						},
+						"searchPrompt": {
+							"type": "string"
+						},
+						"searchError": {
+							"type": "string"
+						},
+						"loading": {
+							"type": "string"
+						},
+						"linkError": {
+							"type": "string"
+						},
+						"unlink": {
+							"type": "string"
+						},
+						"removeChild": {
+							"type": "string"
+						},
+						"removeParent": {
+							"type": "string"
+						},
+						"unlinkError": {
+							"type": "string"
+						},
 						"deleteSuccess": {
 							"type": "string"
 						},
@@ -15426,6 +15497,19 @@
 						"addAction",
 						"empty",
 						"createError",
+						"create",
+						"addExisting",
+						"chooseParent",
+						"parentIndicator",
+						"searchPlaceholder",
+						"searchPrompt",
+						"searchError",
+						"loading",
+						"linkError",
+						"unlink",
+						"removeChild",
+						"removeParent",
+						"unlinkError",
 						"deleteSuccess",
 						"deleteError",
 						"deleteDialogTitle",
