@@ -153,7 +153,11 @@
 					"orchid": "Ορχιδέα",
 					"sky": "Ουρανός"
 				},
-				"statusLoadError": "Project statuses couldn’t be loaded."
+				"statusLoadError": "Project statuses couldn’t be loaded.",
+				"statusChangedError": "Η επιλεγμένη κατάσταση δεν είναι διαθέσιμη ή έχει αλλάξει. Επιλέξτε ξανά μια κατάσταση.",
+				"retryChangeTitle": "Νέα προσπάθεια για τη δευτερεύουσα εργασία;",
+				"retryChangeDescription": "Η προηγούμενη εργασία μπορεί να έχει ήδη δημιουργηθεί ή να βρίσκεται ακόμη υπό επεξεργασία. Μια νέα προσπάθεια μπορεί να δημιουργήσει διπλότυπο. Ελέγξτε πρώτα τον πίνακα.",
+				"retryChangeConfirm": "???????? ????????????"
 			}
 		},
 		"plugins": {
@@ -3418,7 +3422,11 @@
 			},
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}",
-			"commentedOnForge": "σχολίασε στο {{forge}}"
+			"commentedOnForge": "σχολίασε στο {{forge}}",
+			"deleted": "Το σχόλιο διαγράφηκε",
+			"deleteDescription": "Αυτό το σχόλιο θα διαγραφεί οριστικά.",
+			"deleteTitle": "Διαγραφή σχολίου;",
+			"failedToDelete": "Αποτυχία διαγραφής σχολίου"
 		},
 		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
 	},
@@ -3625,7 +3633,20 @@
 			"deleteAction": "Διαγραφή εργασίας",
 			"completeAria": "Επισήμανση υποεργασίας ως ολοκληρωμένης",
 			"progress": "Ολοκληρώθηκαν {{completed}} από {{total}} υποεργασίες",
-			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask."
+			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask.",
+			"removeChild": "Αποσύνδεση δευτερεύουσας εργασίας {{title}}",
+			"removeParent": "Αποσύνδεση κύριας εργασίας {{title}}",
+			"unlink": "Αποσύνδεση",
+			"unlinkError": "Αποτυχία αποσύνδεσης εργασίας",
+			"addExisting": "Σύνδεση υπάρχουσας δευτερεύουσας εργασίας",
+			"chooseParent": "Σύνδεση κύριας εργασίας",
+			"create": "Δημιουργία δευτερεύουσας εργασίας",
+			"linkError": "Αποτυχία σύνδεσης εργασίας",
+			"loading": "Φόρτωση εργασιών...",
+			"searchError": "Αποτυχία φόρτωσης εργασιών",
+			"searchPlaceholder": "Αναζήτηση εργασιών...",
+			"searchPrompt": "Πληκτρολογήστε για αναζήτηση εργασιών",
+			"parentIndicator": "Δευτερεύουσα εργασία της {{title}}"
 		},
 		"properties": {
 			"title": "Ιδιότητες",
@@ -4623,6 +4644,7 @@
 		"errors": {
 			"notSignedIn": "Δεν έχετε συνδεθεί",
 			"unreachable": "Δεν είναι δυνατή η σύνδεση με τον διακομιστή. Ελέγξτε τη σύνδεσή σας και τη διεύθυνση του διακομιστή.",
+			"httpsRequired": "Χρησιμοποίησε διεύθυνση HTTPS για ασφαλή σύνδεση.",
 			"sessionExpired": "Η συνεδρία σας έληξε. Συνδεθείτε ξανά.",
 			"forbidden": "Δεν έχετε δικαίωμα για αυτή την ενέργεια.",
 			"notFound": "Δεν βρέθηκε.",
@@ -4635,9 +4657,8 @@
 			"deviceFailed": "Η σύνδεση συσκευής απέτυχε (HTTP {{status}}).",
 			"apiKeyRejected": "Το κλειδί API απορρίφθηκε.",
 			"signInRejected": "Ο διακομιστής δεν αποδέχτηκε τη σύνδεση.",
-			"uploadFailed": "Η μεταφόρτωση απέτυχε ({{status}})",
-			"httpsRequired": "Χρησιμοποίησε διεύθυνση HTTPS για ασφαλή σύνδεση.",
-			"unsupportedImage": "Αυτή η μορφή εικόνας δεν υποστηρίζεται. Επιλέξτε άλλη εικόνα."
+			"unsupportedImage": "Αυτή η μορφή εικόνας δεν υποστηρίζεται. Επιλέξτε άλλη εικόνα.",
+			"uploadFailed": "Η μεταφόρτωση απέτυχε ({{status}})"
 		},
 		"signIn": {
 			"tagline": "Απλή διαχείριση έργων. Συνδεθείτε στο Kaneo Cloud ή στη δική σας εγκατάσταση.",
