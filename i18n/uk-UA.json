@@ -153,7 +153,11 @@
 					"orchid": "Орхідея",
 					"sky": "Небо"
 				},
-				"statusLoadError": "Project statuses couldn’t be loaded."
+				"statusLoadError": "Project statuses couldn’t be loaded.",
+				"statusChangedError": "Вибраний статус недоступний або змінився. Виберіть статус ще раз.",
+				"retryChangeTitle": "Почати нову спробу створення підзавдання?",
+				"retryChangeDescription": "Попереднє підзавдання вже могло бути створене або ще обробляється. Нова спроба може створити дублікат. Спочатку перевірте дошку.",
+				"retryChangeConfirm": "?????????? ???????????"
 			}
 		},
 		"plugins": {
@@ -3530,7 +3534,11 @@
 			},
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}",
-			"commentedOnForge": "прокоментував на {{forge}}"
+			"commentedOnForge": "прокоментував на {{forge}}",
+			"deleted": "Коментар видалено",
+			"deleteDescription": "Цей коментар буде видалено назавжди.",
+			"deleteTitle": "Видалити коментар?",
+			"failedToDelete": "Не вдалося видалити коментар"
 		},
 		"moved": "перемістив завдання з «{{from}}» до «{{to}}»",
 		"created": "створив це завдання",
@@ -3739,7 +3747,20 @@
 			"deleteAction": "Видалити завдання",
 			"completeAria": "Позначити підзавдання виконаним",
 			"progress": "Виконано підзавдань: {{completed}} із {{total}}",
-			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask."
+			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask.",
+			"removeChild": "Від'єднати підзавдання {{title}}",
+			"removeParent": "Від'єднати батьківське завдання {{title}}",
+			"unlink": "Від'єднати",
+			"unlinkError": "Не вдалося від'єднати завдання",
+			"addExisting": "Пов'язати наявне підзавдання",
+			"chooseParent": "Пов'язати батьківське завдання",
+			"create": "Створити підзавдання",
+			"linkError": "Не вдалося пов'язати завдання",
+			"loading": "Завантаження завдань...",
+			"searchError": "Не вдалося завантажити завдання",
+			"searchPlaceholder": "Пошук завдань...",
+			"searchPrompt": "Введіть текст для пошуку завдань",
+			"parentIndicator": "Підзавдання для {{title}}"
 		},
 		"properties": {
 			"title": "Властивості",
@@ -4785,6 +4806,7 @@
 		"errors": {
 			"notSignedIn": "Вхід не виконано",
 			"unreachable": "Не вдається з’єднатися із сервером. Перевірте підключення та адресу сервера.",
+			"httpsRequired": "Для безпечного входу підключіться за HTTPS-адресою.",
 			"sessionExpired": "Сеанс завершився. Увійдіть знову.",
 			"forbidden": "У вас немає дозволу на цю дію.",
 			"notFound": "Не знайдено.",
@@ -4797,9 +4819,8 @@
 			"deviceFailed": "Не вдалося увійти з пристрою (HTTP {{status}}).",
 			"apiKeyRejected": "Цей API-ключ відхилено.",
 			"signInRejected": "Сервер не прийняв вхід.",
-			"uploadFailed": "Не вдалося завантажити ({{status}})",
-			"httpsRequired": "Для безпечного входу підключіться за HTTPS-адресою.",
-			"unsupportedImage": "Цей формат зображення не підтримується. Виберіть інше зображення."
+			"unsupportedImage": "Цей формат зображення не підтримується. Виберіть інше зображення.",
+			"uploadFailed": "Не вдалося завантажити ({{status}})"
 		},
 		"signIn": {
 			"tagline": "Просте керування проєктами. Підключіться до Kaneo Cloud або власного сервера.",
