@@ -153,7 +153,11 @@
 					"orchid": "Orchidee",
 					"sky": "Hemel"
 				},
-				"statusLoadError": "Project statuses couldn’t be loaded."
+				"statusLoadError": "Project statuses couldn’t be loaded.",
+				"statusChangedError": "De gekozen status is niet beschikbaar of is gewijzigd. Kies opnieuw een status.",
+				"retryChangeTitle": "Een nieuwe poging voor de subtaak starten?",
+				"retryChangeDescription": "De vorige subtaak is mogelijk al aangemaakt of wordt nog verwerkt. Een nieuwe poging kan een duplicaat maken. Controleer eerst het bord.",
+				"retryChangeConfirm": "Doorgaan met bewerken"
 			}
 		},
 		"plugins": {
@@ -3418,7 +3422,11 @@
 			},
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}",
-			"commentedOnForge": "heeft gereageerd op {{forge}}"
+			"commentedOnForge": "heeft gereageerd op {{forge}}",
+			"deleted": "Reactie verwijderd",
+			"deleteDescription": "Deze reactie wordt permanent verwijderd.",
+			"deleteTitle": "Reactie verwijderen?",
+			"failedToDelete": "Verwijderen van reactie mislukt"
 		},
 		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
 	},
@@ -3625,7 +3633,20 @@
 			"deleteAction": "Taak verwijderen",
 			"completeAria": "Markeer subtaak als voltooid",
 			"progress": "{{completed}} van {{total}} subtaken voltooid",
-			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask."
+			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask.",
+			"removeChild": "Subtaak {{title}} ontkoppelen",
+			"removeParent": "Bovenliggende taak {{title}} ontkoppelen",
+			"unlink": "Ontkoppelen",
+			"unlinkError": "Taak ontkoppelen mislukt",
+			"addExisting": "Bestaande subtaak koppelen",
+			"chooseParent": "Bovenliggende taak koppelen",
+			"create": "Subtaak aanmaken",
+			"linkError": "Taak koppelen mislukt",
+			"loading": "Taken laden...",
+			"searchError": "Taken laden mislukt",
+			"searchPlaceholder": "Taken zoeken...",
+			"searchPrompt": "Typ om taken te zoeken",
+			"parentIndicator": "Subtaak van {{title}}"
 		},
 		"properties": {
 			"title": "Eigenschappen",
@@ -4790,9 +4811,9 @@
 			"signInRejected": "De server heeft het inloggen geweigerd.",
 			"tooManyRequests": "Te veel verzoeken. Wacht even.",
 			"unreachable": "Kan de server niet bereiken. Controleer je verbinding en het serveradres.",
-			"uploadFailed": "Uploaden mislukt ({{status}})",
 			"httpsRequired": "Gebruik een HTTPS-adres om veilig in te loggen.",
-			"unsupportedImage": "Deze afbeeldingsindeling wordt niet ondersteund. Kies een andere afbeelding."
+			"unsupportedImage": "Deze afbeeldingsindeling wordt niet ondersteund. Kies een andere afbeelding.",
+			"uploadFailed": "Uploaden mislukt ({{status}})"
 		},
 		"home": {
 			"account": "Account",
