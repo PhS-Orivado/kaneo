@@ -153,7 +153,11 @@
 					"orchid": "Orchidea",
 					"sky": "Cielo"
 				},
-				"statusLoadError": "Project statuses couldn’t be loaded."
+				"statusLoadError": "Project statuses couldn’t be loaded.",
+				"statusChangedError": "Lo stato selezionato non è disponibile o è cambiato. Seleziona di nuovo uno stato.",
+				"retryChangeTitle": "Avviare un nuovo tentativo per la sottoattività?",
+				"retryChangeDescription": "La sottoattività precedente potrebbe essere già stata creata o essere ancora in elaborazione. Un nuovo tentativo può creare un duplicato. Controlla prima la bacheca.",
+				"retryChangeConfirm": "Continua a modificare"
 			}
 		},
 		"plugins": {
@@ -3475,7 +3479,11 @@
 			},
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}",
-			"commentedOnForge": "ha commentato su {{forge}}"
+			"commentedOnForge": "ha commentato su {{forge}}",
+			"deleted": "Commento eliminato",
+			"deleteDescription": "Questo commento verrà eliminato definitivamente.",
+			"deleteTitle": "Eliminare il commento?",
+			"failedToDelete": "Impossibile eliminare il commento"
 		},
 		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
 	},
@@ -3682,7 +3690,20 @@
 			"deleteAction": "Elimina Attività",
 			"completeAria": "Segna sotto-attività come completata",
 			"progress": "{{completed}} di {{total}} sottoattività completate",
-			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask."
+			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask.",
+			"removeChild": "Scollega sottoattività {{title}}",
+			"removeParent": "Scollega attività principale {{title}}",
+			"unlink": "Scollega",
+			"unlinkError": "Impossibile scollegare l'attività",
+			"addExisting": "Collega sottoattività esistente",
+			"chooseParent": "Collega attività principale",
+			"create": "Crea sottoattività",
+			"linkError": "Impossibile collegare l'attività",
+			"loading": "Caricamento attività...",
+			"searchError": "Impossibile caricare le attività",
+			"searchPlaceholder": "Cerca attività...",
+			"searchPrompt": "Digita per cercare attività",
+			"parentIndicator": "Sottoattività di {{title}}"
 		},
 		"properties": {
 			"title": "Proprietà",
@@ -4704,6 +4725,7 @@
 		"errors": {
 			"notSignedIn": "Accesso non effettuato",
 			"unreachable": "Impossibile raggiungere il server. Controlla la connessione e l'indirizzo del server.",
+			"httpsRequired": "Usa un indirizzo HTTPS per accedere in modo sicuro.",
 			"sessionExpired": "La sessione è scaduta. Accedi di nuovo.",
 			"forbidden": "Non hai il permesso per farlo.",
 			"notFound": "Non trovato.",
@@ -4716,9 +4738,8 @@
 			"deviceFailed": "Accesso del dispositivo non riuscito (HTTP {{status}}).",
 			"apiKeyRejected": "La chiave API è stata rifiutata.",
 			"signInRejected": "Il server non ha accettato l'accesso.",
-			"uploadFailed": "Caricamento non riuscito ({{status}})",
-			"httpsRequired": "Usa un indirizzo HTTPS per accedere in modo sicuro.",
-			"unsupportedImage": "Questo formato immagine non è supportato. Scegli un’altra immagine."
+			"unsupportedImage": "Questo formato immagine non è supportato. Scegli un’altra immagine.",
+			"uploadFailed": "Caricamento non riuscito ({{status}})"
 		},
 		"signIn": {
 			"tagline": "Gestione dei progetti semplice. Collegati a Kaneo Cloud o alla tua istanza.",
