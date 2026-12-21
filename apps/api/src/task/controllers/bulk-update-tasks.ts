@@ -27,7 +27,10 @@ import {
   type ExpectedColumn,
   lockConfirmedColumn,
 } from "./lock-confirmed-column";
-import { getSubtaskParentProjects } from "../get-subtask-parent-projects";
+import {
+  getSubtaskChildren,
+  getSubtaskParentProjects,
+} from "../get-subtask-parent-projects";
 import { assertValidPriority } from "../validate-task-fields";
 
 type BulkOperation =
@@ -443,6 +446,7 @@ async function bulkUpdateTasks({
           throw new HTTPException(409, {
             message: "Tasks changed projects; retry the operation",
           });
+        const children = await getSubtaskChildren(foundIds, tx);
         const assets = await tx
           .select({ objectKey: assetTable.objectKey })
           .from(assetTable)
@@ -451,10 +455,13 @@ async function bulkUpdateTasks({
           tx,
           assets.map((asset) => asset.objectKey),
         );
-        return tx.delete(taskTable).where(inArray(taskTable.id, foundIds));
+        const deleted = await tx
+          .delete(taskTable)
+          .where(inArray(taskTable.id, foundIds));
+        return { deleted, children };
       });
 
-      updatedCount = result.rowCount ?? foundIds.length;
+      updatedCount = result.deleted.rowCount ?? foundIds.length;
 
       for (const task of tasks) {
         await publishEvent("task.deleted", {
@@ -467,6 +474,10 @@ async function bulkUpdateTasks({
       }
       await publishEvent("subtask-parents.refresh", {
         projects: parentProjects,
+      });
+      const deletedIds = new Set(foundIds);
+      await publishEvent("subtask-children.refresh", {
+        children: result.children.filter((child) => !deletedIds.has(child.id)),
       });
       break;
     }

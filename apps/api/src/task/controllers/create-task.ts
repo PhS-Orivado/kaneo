@@ -9,6 +9,7 @@ import {
   customFieldDefinitionTable,
   customFieldValueTable,
   sprintTable,
+  taskRelationTable,
   taskTable,
   userTable,
 } from "../../database/schema";
@@ -108,6 +109,8 @@ async function createTask({
   recurrence,
   customFields,
   draftAssetIds,
+  parentTaskId,
+  creationId,
 }: {
   projectId: string;
   currentUserId: string;
@@ -123,6 +126,8 @@ async function createTask({
   recurrence?: TaskRecurrence;
   customFields?: CustomFieldInput[];
   draftAssetIds?: string[];
+  parentTaskId?: string;
+  creationId?: string;
 }) {
   const resolvedStatus = status || "to-do";
   const resolvedPriority = priority || "no-priority";
@@ -214,100 +219,131 @@ async function createTask({
     sprintId,
   );
 
-  const { createdTask, workspaceId } = await db.transaction(async (tx) => {
-    const taskNumber = await claimTaskNumber(projectId, tx);
-    const workspaceId = await getProjectWorkspaceId(projectId, tx);
-    const nextPosition = await nextTaskPosition(
-      tx,
-      projectId,
-      resolvedStatus,
-      column?.id ?? null,
-    );
-
-    const [task] = await tx
-      .insert(taskTable)
-      .values({
-        projectId,
-        userId: normalizedUserId ?? null,
-        title: title || "",
-        status: resolvedStatus,
-        columnId: column?.id ?? null,
-        type: resolvedType,
-        sprintId: resolvedSprintId,
-        startDate: startDate || null,
-        dueDate: dueDate || null,
-        description: description || "",
-        priority: resolvedPriority,
-        recurrence: recurrence ?? null,
-        number: taskNumber,
-        position: nextPosition,
-      })
-      .returning();
-
-    if (task && draftAssetIds?.length) {
-      const referenced = extractAssetIds(description);
-      const ids = [...new Set(draftAssetIds)].filter((id) =>
-        referenced.has(id),
-      );
-      if (ids.length) {
-        const claimed = await tx
-          .update(assetTable)
-          .set({
-            taskId: task.id,
-            surface: "description",
-            workspaceId,
-          })
+  const { createdTask, workspaceId, relation } = await db.transaction(
+    async (tx) => {
+      const taskNumber = await claimTaskNumber(projectId, tx);
+      const workspaceId = await getProjectWorkspaceId(projectId, tx);
+      if (parentTaskId) {
+        const [parent] = await tx
+          .select({ id: taskTable.id })
+          .from(taskTable)
           .where(
             and(
-              inArray(assetTable.id, ids),
-              eq(assetTable.projectId, projectId),
-              eq(assetTable.createdBy, currentUserId),
-              eq(assetTable.surface, "draft"),
-              isNull(assetTable.taskId),
+              eq(taskTable.id, parentTaskId),
+              eq(taskTable.projectId, projectId),
             ),
           )
-          .returning({ id: assetTable.id });
-        if (claimed.length !== ids.length)
+          .for("share");
+        if (!parent) {
           throw new HTTPException(400, {
-            message:
-              "Some staged uploads are unavailable or belong to another owner/project",
+            message: "Parent task is unavailable in this project",
           });
+        }
       }
-    }
-
-    if (task && mergedCustomFields.length) {
-      await tx.insert(customFieldValueTable).values(
-        mergedCustomFields.map(({ fieldId, value }) => ({
-          taskId: task.id,
-          fieldId,
-          value: value.trim(),
-        })),
-      );
-    }
-
-    if (task && currentUserId) {
-      await createActivities(
-        [
-          {
-            taskId: task.id,
-            type: "created",
-            userId: currentUserId,
-            content: null,
-            eventData: {},
-          },
-        ],
+      const nextPosition = await nextTaskPosition(
         tx,
+        projectId,
+        resolvedStatus,
+        column?.id ?? null,
       );
-    }
 
-    return { createdTask: task, workspaceId };
-  });
+      const [task] = await tx
+        .insert(taskTable)
+        .values({
+          id: creationId,
+          projectId,
+          userId: normalizedUserId ?? null,
+          title: title || "",
+          status: resolvedStatus,
+          columnId: column?.id ?? null,
+          type: resolvedType,
+          sprintId: resolvedSprintId,
+          startDate: startDate || null,
+          dueDate: dueDate || null,
+          description: description || "",
+          priority: resolvedPriority,
+          recurrence: recurrence ?? null,
+          number: taskNumber,
+          position: nextPosition,
+        })
+        .onConflictDoNothing({ target: taskTable.id })
+        .returning();
 
-  if (!createdTask) {
-    throw new HTTPException(500, {
-      message: "Failed to create task",
-    });
-  }
+      if (!task) {
+        throw new HTTPException(409, {
+          message: "The supplied creation ID is already in use",
+        });
+      }
+
+      if (draftAssetIds?.length) {
+        const referenced = extractAssetIds(description);
+        const ids = [...new Set(draftAssetIds)].filter((id) =>
+          referenced.has(id),
+        );
+        if (ids.length) {
+          const claimed = await tx
+            .update(assetTable)
+            .set({
+              taskId: task.id,
+              surface: "description",
+              workspaceId,
+            })
+            .where(
+              and(
+                inArray(assetTable.id, ids),
+                eq(assetTable.projectId, projectId),
+                eq(assetTable.createdBy, currentUserId),
+                eq(assetTable.surface, "draft"),
+                isNull(assetTable.taskId),
+              ),
+            )
+            .returning({ id: assetTable.id });
+          if (claimed.length !== ids.length)
+            throw new HTTPException(400, {
+              message:
+                "Some staged uploads are unavailable or belong to another owner/project",
+            });
+        }
+      }
+
+      if (mergedCustomFields.length) {
+        await tx.insert(customFieldValueTable).values(
+          mergedCustomFields.map(({ fieldId, value }) => ({
+            taskId: task.id,
+            fieldId,
+            value: value.trim(),
+          })),
+        );
+      }
+
+      if (currentUserId) {
+        await createActivities(
+          [
+            {
+              taskId: task.id,
+              type: "created",
+              userId: currentUserId,
+              content: null,
+              eventData: {},
+            },
+          ],
+          tx,
+        );
+      }
+
+      const [relation] = parentTaskId
+        ? await tx
+            .insert(taskRelationTable)
+            .values({
+              sourceTaskId: parentTaskId,
+              targetTaskId: task.id,
+              relationType: "subtask",
+            })
+            .returning()
+        : [];
+      return { createdTask: task, workspaceId, relation };
+    },
+  );
 
   await publishEvent("task.created", {
     ...createdTask,
@@ -318,6 +354,15 @@ async function createTask({
     type: "created",
     content: null,
   });
+
+  if (relation) {
+    await publishEvent("task-relation.created", {
+      ...relation,
+      taskId: relation.sourceTaskId,
+      projectId,
+      userId: currentUserId,
+    });
+  }
 
   await notifyDescriptionMentions({
     task: createdTask,
