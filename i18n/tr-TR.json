@@ -153,7 +153,11 @@
 					"orchid": "Orkide",
 					"sky": "Gökyüzü"
 				},
-				"statusLoadError": "Project statuses couldn’t be loaded."
+				"statusLoadError": "Project statuses couldn’t be loaded.",
+				"statusChangedError": "Seçtiğiniz durum kullanılamıyor veya değişti. Yeniden bir durum seçin.",
+				"retryChangeTitle": "Alt görev için yeni bir deneme başlatılsın mı?",
+				"retryChangeDescription": "Önceki alt görev oluşturulmuş veya hâlâ işleniyor olabilir. Yeni bir deneme yinelenen bir görev oluşturabilir. Önce panoyu kontrol edin.",
+				"retryChangeConfirm": "D?zenlemeye devam et"
 			}
 		},
 		"plugins": {
@@ -3418,7 +3422,11 @@
 			},
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}",
-			"commentedOnForge": "{{forge}}'da yorum yaptı"
+			"commentedOnForge": "{{forge}}'da yorum yaptı",
+			"deleted": "Yorum silindi",
+			"deleteDescription": "Bu yorum kalıcı olarak silinecek.",
+			"deleteTitle": "Yorum silinsin mi?",
+			"failedToDelete": "Yorum silinemedi"
 		},
 		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
 	},
@@ -3625,7 +3633,20 @@
 			"deleteAction": "Talebi Sil",
 			"completeAria": "Alt talebi tamamlandı olarak işaretle",
 			"progress": "{{total}} alt görevin {{completed}} tanesi tamamlandı",
-			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask."
+			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask.",
+			"removeChild": "{{title}} alt görevinin bağlantısını kaldır",
+			"removeParent": "{{title}} üst görevinin bağlantısını kaldır",
+			"unlink": "Bağlantıyı kaldır",
+			"unlinkError": "Görev bağlantısı kaldırılamadı",
+			"addExisting": "Mevcut alt görevi bağla",
+			"chooseParent": "Üst görevi bağla",
+			"create": "Alt görev oluştur",
+			"linkError": "Görev bağlanamadı",
+			"loading": "Görevler yükleniyor...",
+			"searchError": "Görevler yüklenemedi",
+			"searchPlaceholder": "Görevlerde ara...",
+			"searchPrompt": "Görev aramak için yazın",
+			"parentIndicator": "{{title}} görevinin alt görevi"
 		},
 		"properties": {
 			"title": "Özellikler",
@@ -4790,9 +4811,9 @@
 			"signInRejected": "Giriş sunucu tarafından kabul edilmedi.",
 			"tooManyRequests": "Çok fazla istek. Lütfen biraz bekleyin.",
 			"unreachable": "Sunucuya ulaşılamıyor. Bağlantınızı ve sunucu adresini kontrol edin.",
-			"uploadFailed": "Yükleme başarısız ({{status}})",
 			"httpsRequired": "Güvenli oturum açmak için bir HTTPS adresiyle bağlanın.",
-			"unsupportedImage": "Bu görsel biçimi desteklenmiyor. Başka bir görsel seçin."
+			"unsupportedImage": "Bu görsel biçimi desteklenmiyor. Başka bir görsel seçin.",
+			"uploadFailed": "Yükleme başarısız ({{status}})"
 		},
 		"home": {
 			"account": "Hesap",
