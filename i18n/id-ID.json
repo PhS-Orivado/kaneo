@@ -153,7 +153,11 @@
 					"orchid": "Ungu Anggrek",
 					"sky": "Biru Langit"
 				},
-				"statusLoadError": "Project statuses couldn’t be loaded."
+				"statusLoadError": "Project statuses couldn’t be loaded.",
+				"statusChangedError": "Status yang dipilih tidak tersedia atau telah berubah. Pilih kembali status.",
+				"retryChangeTitle": "Mulai percobaan subtugas baru?",
+				"retryChangeDescription": "Subtugas sebelumnya mungkin sudah dibuat atau masih diproses. Percobaan baru dapat membuat duplikat. Periksa papan terlebih dahulu.",
+				"retryChangeConfirm": "Lanjutkan mengedit"
 			}
 		},
 		"plugins": {
@@ -3363,7 +3367,11 @@
 			},
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}",
-			"commentedOnForge": "berkomentar di {{forge}}"
+			"commentedOnForge": "berkomentar di {{forge}}",
+			"deleted": "Komentar dihapus",
+			"deleteDescription": "Komentar ini akan dihapus secara permanen.",
+			"deleteTitle": "Hapus komentar?",
+			"failedToDelete": "Gagal menghapus komentar"
 		},
 		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
 	},
@@ -3570,7 +3578,20 @@
 			"deleteAction": "Hapus Tugas",
 			"completeAria": "Tandai subtugas selesai",
 			"progress": "{{completed}} dari {{total}} subtugas selesai",
-			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask."
+			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask.",
+			"removeChild": "Hapus tautan subtugas {{title}}",
+			"removeParent": "Hapus tautan tugas induk {{title}}",
+			"unlink": "Hapus tautan",
+			"unlinkError": "Gagal menghapus tautan tugas",
+			"addExisting": "Tautkan subtugas yang ada",
+			"chooseParent": "Tautkan tugas induk",
+			"create": "Buat subtugas",
+			"linkError": "Gagal menautkan tugas",
+			"loading": "Memuat tugas...",
+			"searchError": "Gagal memuat tugas",
+			"searchPlaceholder": "Cari tugas...",
+			"searchPrompt": "Ketik untuk mencari tugas",
+			"parentIndicator": "Subtugas dari {{title}}"
 		},
 		"properties": {
 			"title": "Properti",
@@ -4544,6 +4565,7 @@
 		"errors": {
 			"notSignedIn": "Belum masuk",
 			"unreachable": "Tidak dapat menjangkau server. Periksa koneksi dan alamat server Anda.",
+			"httpsRequired": "Gunakan alamat HTTPS untuk masuk dengan aman.",
 			"sessionExpired": "Sesi Anda telah berakhir. Silakan masuk lagi.",
 			"forbidden": "Anda tidak memiliki izin untuk melakukannya.",
 			"notFound": "Tidak ditemukan.",
@@ -4556,9 +4578,8 @@
 			"deviceFailed": "Gagal masuk dengan perangkat (HTTP {{status}}).",
 			"apiKeyRejected": "API key tersebut ditolak.",
 			"signInRejected": "Server tidak menerima permintaan masuk.",
-			"uploadFailed": "Unggahan gagal ({{status}})",
-			"httpsRequired": "Gunakan alamat HTTPS untuk masuk dengan aman.",
-			"unsupportedImage": "Format gambar ini tidak didukung. Pilih gambar lain."
+			"unsupportedImage": "Format gambar ini tidak didukung. Pilih gambar lain.",
+			"uploadFailed": "Unggahan gagal ({{status}})"
 		},
 		"signIn": {
 			"tagline": "Manajemen proyek yang sederhana. Hubungkan ke Kaneo Cloud atau instans Anda sendiri.",
