@@ -29,6 +29,11 @@ const mocks = vi.hoisted(() => ({
   readGate: undefined as Promise<void> | undefined,
   onRead: undefined as (() => void) | undefined,
 }));
+// Same code paths and ratio as production, without waiting 8 real seconds.
+vi.mock("../../apps/api/src/plugins/sync/label-read-budget", () => ({
+  BUDGET_MS: 2_000,
+  LEASE_WAIT_MS: 750,
+}));
 vi.mock("../../apps/api/src/events", () => ({
   publishEvent: async (name: string, data: unknown) => {
     mocks.events.push({ name, data });
@@ -413,7 +418,7 @@ it("github defers a provider read that outlives the delivery budget", async () =
   change("labeled", "status:in-review");
   const started = Date.now();
   await f.receive(mocks.deliveries.shift()!);
-  expect(Date.now() - started).toBeLessThan(9_500);
+  expect(Date.now() - started).toBeLessThan(3_500);
   expect((await f.metadataOf()).syncLabelFieldsDeferred).toEqual(
     expect.any(String),
   );
@@ -558,7 +563,7 @@ it("github shares one delivery budget across integrations", async () => {
   change("labeled", "status:in-review");
   const started = Date.now();
   await first.receive(mocks.deliveries.shift()!);
-  expect(Date.now() - started).toBeLessThan(9_500);
+  expect(Date.now() - started).toBeLessThan(3_500);
   for (const f of [first, second])
     expect((await f.metadataOf()).syncLabelFieldsDeferred).toEqual(
       expect.any(String),
