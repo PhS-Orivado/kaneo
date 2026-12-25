@@ -24,7 +24,11 @@ export function ProjectToolbar({
 }: ProjectToolbarProps) {
   const { t } = useTranslation();
   const includeSubtasksId = useId();
-  useFilterShortcuts(view.subjects, view.filters.clearFilters);
+  useFilterShortcuts(
+    view.subjects,
+    view.filters.clearFilters,
+    view.filters.hasActiveFilters,
+  );
 
   return (
     <>
