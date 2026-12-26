@@ -3084,7 +3084,8 @@
 			"home": "Accueil",
 			"inbox": "Boîte de réception",
 			"invitePeople": "Inviter des personnes",
-			"myTasks": "Mes tâches"
+			"myTasks": "Mes tâches",
+			"tasks": "Tasks"
 		},
 		"projectList": {
 			"viewProject": "Voir le projet",
@@ -3242,7 +3243,8 @@
 				"editorNumberedList": "Liste numérotée",
 				"editorCodeBlock": "Bloc de code",
 				"editorUndo": "Annuler",
-				"editorRedo": "Rétablir"
+				"editorRedo": "Rétablir",
+				"goToWorkspaceTasks": "Go to workspace tasks"
 			},
 			"title": "Raccourcis clavier",
 			"searchPlaceholder": "Rechercher par action ou touche",
@@ -3485,7 +3487,11 @@
 			"deleteTitle": "Supprimer le commentaire ?",
 			"failedToDelete": "Échec de la suppression du commentaire"
 		},
-		"movedFromOtherProject": "a déplacé la tâche depuis un autre projet vers « {{to}} »"
+		"movedFromOtherProject": "a déplacé la tâche depuis un autre projet vers « {{to}} »",
+		"setCustomField": "a défini « {{field}} » sur « {{to}} »",
+		"changedCustomField": "a changé « {{field}} » de « {{from}} » à « {{to}} »",
+		"clearedCustomField": "a vidé « {{field}} » (auparavant « {{from}} »)",
+		"updatedCustomField": "a mis à jour un champ personnalisé"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3652,6 +3658,10 @@
 				"saving": "Enregistrement…",
 				"saveFailed": "Impossible d'enregistrer les modifications",
 				"retrySave": "Réessayer"
+			},
+			"description": {
+				"collapse": "Réduire",
+				"showMore": "Afficher plus"
 			}
 		},
 		"entity": {
@@ -3849,7 +3859,8 @@
 				"assignee": "Assigné",
 				"dueDate": "Date d'échéance",
 				"labels": "Labels",
-				"sprint": "Sprint"
+				"sprint": "Sprint",
+				"project": "Project"
 			},
 			"operators": {
 				"isAnyOf": "est l'un des",
@@ -3863,7 +3874,12 @@
 			"allCustomFieldValues": "Toutes les valeurs",
 			"noCustomFieldValues": "Aucune valeur de champ personnalisé",
 			"noValuesUsedYet": "Aucune valeur utilisée pour le moment",
-			"allSprints": "Tous les sprints"
+			"allSprints": "Tous les sprints",
+			"moreMembers_many": "{{count}} more people",
+			"moreMembers_one": "{{count}} more person",
+			"moreMembers_other": "{{count}} more people",
+			"quickFilterLabel": "Filter by assignee",
+			"unassigned": "Unassigned"
 		},
 		"gantt": {
 			"searchPlaceholder": "Rechercher des tâches planifiées...",
@@ -4376,6 +4392,19 @@
 			"manage": "Manage workspaces",
 			"otherWorkspaces": "Go to workspaces",
 			"title": "Workspace archived"
+		},
+		"tasks": {
+			"empty": "No open tasks",
+			"emptyDescription": "Tasks from every project you can see in this workspace show up here.",
+			"emptyFiltered": "No tasks match the current filters.",
+			"loadError": "Tasks couldn't be loaded.",
+			"moveFailed": "The task could not be moved.",
+			"moveNotAvailable": "{{project}} has no \"{{column}}\" column. Open the task to change its status.",
+			"pageTitle": "Tasks",
+			"retry": "Retry",
+			"showCompleted": "Show completed tasks",
+			"allWorkspaces": "All workspaces",
+			"truncated": "Showing {{shown}} of {{total}} tasks. Narrow the filters to see the rest."
 		}
 	},
 	"team": {
@@ -5243,7 +5272,11 @@
 				"renamed": "l'a renommée « {{title}} »",
 				"titleChanged": "a modifié le titre",
 				"descriptionChanged": "a mis à jour la description",
-				"taskUpdated": "a mis à jour la tâche"
+				"taskUpdated": "a mis à jour la tâche",
+				"customFieldSet": "a défini « {{field}} » sur « {{to}} »",
+				"customFieldChanged": "a changé « {{field}} » de « {{from}} » à « {{to}} »",
+				"customFieldCleared": "a vidé « {{field}} » (auparavant « {{from}} »)",
+				"customFieldUpdated": "a mis à jour un champ personnalisé"
 			},
 			"taskCreated": "Nouvelle tâche qui vous est assignée",
 			"assignedByActor": "{{actor}} vous a assigné une tâche",
