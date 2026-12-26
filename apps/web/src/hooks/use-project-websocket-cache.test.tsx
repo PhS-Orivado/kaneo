@@ -92,6 +92,77 @@ afterEach(() => {
 });
 
 describe("board realtime races", () => {
+  it("refreshes only child indicators without reloading the board", async () => {
+    mocks.board = {
+      id: "p",
+      columns: [
+        {
+          id: "todo",
+          slug: "todo",
+          tasks: Array.from({ length: 6 }, (_, index) => ({
+            id: `child-${index}`,
+            title: `Child ${index}`,
+            subtaskParents: [{ id: "parent", title: "Old", projectId: "p" }],
+          })),
+        },
+      ],
+      plannedTasks: [],
+      archivedTasks: [],
+    };
+    mocks.getTask.mockReset().mockResolvedValue({
+      subtaskParents: [{ id: "parent", title: "New", projectId: "p" }],
+      title: "Must not overwrite other task fields",
+    });
+    renderHook(() => useProjectWebSocket("p"));
+    for (let index = 0; index < 6; index++) {
+      Socket.current.message("TASK_UPDATED", {
+        taskId: `child-${index}`,
+        parentIndicatorOnly: true,
+      });
+    }
+    await vi.waitFor(() =>
+      expect(mocks.board).toMatchObject({
+        columns: [
+          {
+            tasks: Array.from({ length: 6 }, (_, index) => ({
+              title: `Child ${index}`,
+              subtaskParents: [{ title: "New" }],
+            })),
+          },
+        ],
+      }),
+    );
+    expect(mocks.getTask).toHaveBeenCalledTimes(6);
+    expect(mocks.client.invalidateQueries).not.toHaveBeenCalledWith({
+      queryKey: ["tasks", "p"],
+    });
+  });
+
+  it("discards parent metadata from an old response after the board changes", async () => {
+    let finish!: (value: unknown) => void;
+    mocks.getTask.mockReset().mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    renderHook(() => useProjectWebSocket("p"));
+    Socket.current.message("TASK_UPDATED", {
+      taskId: "a",
+      parentIndicatorOnly: true,
+    });
+    Socket.current.message("PROJECT_UPDATED", {});
+    finish({ subtaskParents: [{ id: "secret", title: "Private" }] });
+    await vi.waitFor(() =>
+      expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
+        queryKey: ["tasks", "p"],
+      }),
+    );
+    expect(mocks.board).not.toMatchObject({
+      columns: [{ tasks: [{ subtaskParents: [{ title: "Private" }] }] }],
+    });
+  });
+
   it("clears a completed task's repeat rule and refreshes for its successor", async () => {
     const recurrence = { frequency: "weekly", interval: 1, timeZone: "UTC" };
     mocks.board = {
@@ -362,6 +433,86 @@ it("bounds per-task reads during a thousand-event burst and reconciles once", as
     vi.useRealTimers();
   }
 });
+
+it("keeps a live label refresh in the second column sharing a status", async () => {
+  const task = { id: "a", projectId: "p", status: "todo" };
+  mocks.board = {
+    id: "p",
+    columns: [
+      { id: "todo", slug: "todo", columnId: "first", tasks: [] },
+      { id: "todo", slug: "todo", columnId: "second", tasks: [task] },
+    ],
+    plannedTasks: [],
+    archivedTasks: [],
+  };
+  mocks.getTask.mockResolvedValueOnce({ ...task, columnId: "second" });
+  renderHook(() => useProjectWebSocket("p"));
+  Socket.current.message("TASK_LABEL_UPDATED", { taskId: "a" });
+  await vi.waitFor(() =>
+    expect(mocks.board).toMatchObject({
+      columns: [{ tasks: [] }, { tasks: [{ id: "a", labels: [] }] }],
+    }),
+  );
+  expect(mocks.client.invalidateQueries).not.toHaveBeenCalledWith({
+    queryKey: ["tasks", "p"],
+  });
+});
+
+it.each([null, "unknown", "todo-id"])(
+  "refetches an ambiguous task move with column ID %s",
+  async (columnId) => {
+    const board = mocks.board as {
+      columns: {
+        id: string;
+        slug: string;
+        columnId?: string;
+        tasks: unknown[];
+      }[];
+    };
+    board.columns[0].columnId = "todo-id";
+    board.columns[1].columnId = "first";
+    board.columns.push({
+      id: "doing",
+      slug: "doing",
+      columnId: "second",
+      tasks: [],
+    });
+    const before = structuredClone(board);
+    mocks.getTask.mockResolvedValueOnce({
+      id: "a",
+      projectId: "p",
+      status: "doing",
+      columnId,
+    });
+    renderHook(() => useProjectWebSocket("p"));
+    Socket.current.message("TASK_MOVED", { taskId: "a" });
+    await vi.waitFor(() =>
+      expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
+        queryKey: ["tasks", "p"],
+      }),
+    );
+    expect(mocks.board).toEqual(before);
+  },
+);
+
+it.each(["doing", "planned"])(
+  "refreshes an ambiguous remote reorder into %s without guessing a destination",
+  (status) => {
+    const board = mocks.board as {
+      columns: { id: string; slug: string; tasks: unknown[] }[];
+    };
+    board.columns.push({ id: status, slug: status, tasks: [] });
+    const before = structuredClone(board);
+    renderHook(() => useProjectWebSocket("p"));
+    Socket.current.message("TASKS_REORDERED", {
+      tasks: [{ id: "a", position: 0, status }],
+    });
+    expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ["tasks", "p"],
+    });
+    expect(mocks.board).toEqual(before);
+  },
+);
 
 it("applies remote reorders to virtual task buckets", () => {
   const board = mocks.board as {
@@ -663,15 +814,25 @@ it("reads affected task names through the authorized API without a loaded board"
 });
 
 it.each(["TASK_CREATED", "TASK_DELETED", "TASK_MOVED"])(
-  "refreshes sync previews for %s during a board fetch",
+  "refreshes sync previews and field filters for %s during a board fetch",
   async (type) => {
     mocks.client.getQueryState.mockReturnValue({ fetchStatus: "fetching" });
     renderHook(() => useProjectWebSocket("p"));
     Socket.current.message(type, { taskId: "a" });
-    for (const prefix of ["integration-sync", "integration-sync-preview"])
+    for (const prefix of [
+      "integration-sync",
+      "integration-sync-preview",
+      "custom-field-values",
+      "custom-field-filter-values",
+    ])
       expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
         queryKey: [prefix, "p"],
       });
+    if (type === "TASK_MOVED") {
+      expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
+        queryKey: ["custom-field-values", "a"],
+      });
+    }
   },
 );
 

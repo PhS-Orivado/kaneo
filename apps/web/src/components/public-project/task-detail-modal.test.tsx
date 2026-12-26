@@ -6,7 +6,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import {
   afterEach,
   beforeEach,
@@ -32,9 +32,27 @@ vi.mock("./markdown-renderer", () => ({
 vi.mock("@/components/ui/dialog", () => ({
   Dialog: ({ open, children }: { open: boolean; children: ReactNode }) =>
     open ? <div>{children}</div> : null,
-  DialogPopup: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-  DialogClose: ({ children }: { children: ReactNode }) => (
-    <button type="button">{children}</button>
+  DialogPopup: ({
+    children,
+    showCloseButton = true,
+  }: {
+    children: ReactNode;
+    showCloseButton?: boolean;
+  }) => (
+    <div>
+      {children}
+      {showCloseButton && (
+        <button type="button" aria-label="common:actions.close" />
+      )}
+    </div>
+  ),
+  DialogClose: ({
+    children,
+    ...props
+  }: { children: ReactNode } & Record<string, unknown>) => (
+    <button type="button" {...props}>
+      {children}
+    </button>
   ),
 }));
 const task: Task = {
@@ -55,11 +73,16 @@ const task: Task = {
   assigneeName: null,
 };
 let client: QueryClient;
-function modal(selected: Task | null, open = true) {
+function modal(
+  selected: Task | null,
+  open = true,
+  column?: ComponentProps<typeof PublicTaskDetailModal>["column"],
+) {
   return (
     <QueryClientProvider client={client}>
       <PublicTaskDetailModal
         task={selected}
+        column={column}
         projectSlug="PRJ"
         open={open}
         onOpenChange={() => {}}
@@ -77,6 +100,49 @@ afterEach(() => {
 });
 
 describe("public deferred task details", () => {
+  it("uses the displayed workflow name for custom statuses", () => {
+    render(
+      modal({ ...task, descriptionDeferred: false, status: "review" }, true, {
+        name: "Signed off",
+        isFinal: true,
+      }),
+    );
+    expect(screen.getByText("Signed off")).toBeInTheDocument();
+  });
+
+  it("shows a closed draft as closed and skips unusable resource links", () => {
+    const pr = {
+      id: "pr",
+      taskId: task.id,
+      integrationId: null,
+      externalId: "123",
+      resourceType: "pull_request",
+      url: "https://github.com/kaneo/test/pull/123",
+      title: "Fix caption",
+      metadata: { state: "closed", draft: true },
+    };
+    render(
+      modal({
+        ...task,
+        descriptionDeferred: false,
+        externalLinks: [
+          pr,
+          { ...pr, id: "bad", url: "not a URL", title: "Invalid PR" },
+          {
+            ...pr,
+            id: "bad-issue",
+            resourceType: "issue",
+            url: "not a URL",
+            title: "Invalid issue",
+          },
+        ],
+      }),
+    );
+    expect(screen.getByText("tasks:pr.closed")).toBeInTheDocument();
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    expect(screen.getByRole("link")).toHaveAttribute("href", pr.url);
+  });
+
   it("loads only when opened, shows loading, then renders the full description", async () => {
     let resolve!: (value: string) => void;
     vi.mocked(getPublicTaskDescription).mockReturnValue(
@@ -114,5 +180,13 @@ describe("public deferred task details", () => {
     );
     expect(screen.getByText("Small text")).toBeTruthy();
     expect(getPublicTaskDescription).not.toHaveBeenCalled();
+  });
+  it("renders a single close button", () => {
+    render(
+      modal({ ...task, descriptionDeferred: false, description: "Small text" }),
+    );
+    expect(
+      screen.getAllByRole("button", { name: "common:actions.close" }),
+    ).toHaveLength(1);
   });
 });

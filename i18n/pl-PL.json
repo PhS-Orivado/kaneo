@@ -153,8 +153,19 @@
 					"orchid": "Orchidea",
 					"sky": "Niebo"
 				},
-				"statusLoadError": "Project statuses couldn’t be loaded."
+				"statusLoadError": "Project statuses couldn’t be loaded.",
+				"statusChangedError": "Wybrany status jest niedostępny lub uległ zmianie. Wybierz status ponownie.",
+				"retryChangeTitle": "Rozpocząć nową próbę utworzenia podzadania?",
+				"retryChangeDescription": "Poprzednie podzadanie mogło już zostać utworzone lub nadal jest przetwarzane. Nowa próba może utworzyć duplikat. Najpierw sprawdź tablicę.",
+				"retryChangeConfirm": "Kontynuuj edycj?"
 			}
+		},
+		"plugins": {
+			"commandFailed": "Polecenie wtyczki nie powiodło się",
+			"failedToLoad": "Nie udało się załadować tej wtyczki",
+			"openTaskFailed": "Nie udało się otworzyć zadania",
+			"unavailable": "Ten widok wtyczki jest niedostępny",
+			"layoutPageTitle": "{{name}} / {{view}}"
 		},
 		"editor": {
 			"link": {
@@ -599,7 +610,8 @@
 				"navigate": "Nawiguj",
 				"open": "Otwórz",
 				"close": "Zamknij"
-			}
+			},
+			"plugins": "Wtyczki"
 		},
 		"sidebar": {
 			"projects": "Projekty",
@@ -610,7 +622,8 @@
 			"home": "Home",
 			"inbox": "Inbox",
 			"invitePeople": "Invite people",
-			"myTasks": "My tasks"
+			"myTasks": "My tasks",
+			"tasks": "Tasks"
 		},
 		"projectList": {
 			"viewProject": "Zobacz projekt",
@@ -768,7 +781,8 @@
 				"editorNumberedList": "Lista numerowana",
 				"editorCodeBlock": "Blok kodu",
 				"editorUndo": "Cofnij",
-				"editorRedo": "Ponów"
+				"editorRedo": "Ponów",
+				"goToWorkspaceTasks": "Go to workspace tasks"
 			},
 			"title": "Skróty klawiszowe",
 			"searchPlaceholder": "Szukaj po akcji lub klawiszu",
@@ -864,7 +878,8 @@
 			},
 			"due_date_reminder": {
 				"title": "Termin zadania wkrótce",
-				"content": "Termin zadania {{taskTitle}} upływa za {{leadTime}}"
+				"content": "Termin zadania {{taskTitle}} upływa za {{leadTime}}",
+				"contentSoon": "Zbliża się termin zadania „{{taskTitle}}”"
 			},
 			"task_overdue": {
 				"title": "Zadanie po terminie",
@@ -1029,6 +1044,19 @@
 			"manage": "Manage workspaces",
 			"otherWorkspaces": "Go to workspaces",
 			"title": "Workspace archived"
+		},
+		"tasks": {
+			"empty": "No open tasks",
+			"emptyDescription": "Tasks from every project you can see in this workspace show up here.",
+			"emptyFiltered": "No tasks match the current filters.",
+			"loadError": "Tasks couldn't be loaded.",
+			"moveFailed": "The task could not be moved.",
+			"moveNotAvailable": "{{project}} has no \"{{column}}\" column. Open the task to change its status.",
+			"pageTitle": "Tasks",
+			"retry": "Retry",
+			"showCompleted": "Show completed tasks",
+			"allWorkspaces": "All workspaces",
+			"truncated": "Showing {{shown}} of {{total}} tasks. Narrow the filters to see the rest."
 		}
 	},
 	"team": {
@@ -1292,14 +1320,22 @@
 			"viewGithubProfile": "Wyświetl profil GitHub",
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}",
-			"commentedOnForge": "commented on {{forge}}"
+			"commentedOnForge": "commented on {{forge}}",
+			"deleted": "Usunięto komentarz",
+			"deleteDescription": "Ten komentarz zostanie trwale usunięty.",
+			"deleteTitle": "Usunąć komentarz?",
+			"failedToDelete": "Nie udało się usunąć komentarza"
 		},
 		"created": "utworzył(a) to zadanie",
 		"githubUser": "Użytkownik GitHub",
 		"moved": "przeniósł(ęła) zadanie z \"{{from}}\" do \"{{to}}\"",
 		"setDueDate": "ustawił(a) termin na {{date}}",
 		"unassigned": "usunął(ęła) przypisanie zadania",
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "ustawił(a) pole „{{field}}” na „{{to}}”",
+		"changedCustomField": "zmienił(a) wartość pola „{{field}}” z „{{from}}” na „{{to}}”",
+		"clearedCustomField": "wyczyścił(a) pole „{{field}}” (wcześniej „{{from}}”)",
+		"updatedCustomField": "zaktualizował(a) pole niestandardowe"
 	},
 	"settings": {
 		"advancedSettings": "Ustawienia zaawansowane",
@@ -1584,7 +1620,7 @@
 			"eventComments": "Komentarze i wzmianki",
 			"eventCommentsHint": "Nowe komentarze do Twoich zadań i każda @wzmianka o Tobie.",
 			"eventDueDateReminders": "Przypomnienia o terminach",
-			"eventPreferencesDescription": "Twoje własne komentarze, wzmianki i zmiany statusu nigdy nie wysyłają Ci powiadomień.",
+			"eventPreferencesDescription": "Nie otrzymasz powiadomień o własnych przypisaniach zadań, komentarzach, wzmiankach ani zmianach statusu.",
 			"eventPreferencesTitle": "Powiadamiaj mnie o",
 			"eventStatusChanges": "Zmiany statusu",
 			"eventTaskAssignments": "Przypisania",
@@ -1646,7 +1682,7 @@
 			"webhookUrlPlaceholder": "https://example.com/webhooks/kaneo",
 			"channelNotConnected": "Niepołączony",
 			"channelOff": "Wyłączony",
-			"channelsDescription": "Powiadomienia zawsze pojawiają się w Kaneo. Połącz kanał, aby otrzymywać je także gdzie indziej.",
+			"channelsDescription": "Aby otrzymywać powiadomienia poza Kaneo, połącz kanał i skonfiguruj poniżej swoje obszary robocze.",
 			"channelsTitle": "Kanały",
 			"configure": "Konfiguruj",
 			"configureChannel": "Konfiguruj {{channel}}",
@@ -1696,7 +1732,7 @@
 			"stopSending": "Zatrzymaj wysyłanie",
 			"stopSendingDescription": "Powiadomienia z tego obszaru roboczego będą widoczne tylko w Kaneo.",
 			"stopSendingTitle": "Zatrzymać wysyłanie z {{workspaceName}}?",
-			"workspacesDescription": "Wybierz, które obszary robocze i projekty mogą korzystać z Twoich kanałów.",
+			"workspacesDescription": "Aby otrzymywać powiadomienia poza Kaneo, wybierz kanały i zapisz regułę dla każdego obszaru roboczego.",
 			"workspacesTitle": "Obszary robocze"
 		},
 		"preferences": "Preferencje",
@@ -1711,7 +1747,6 @@
 			"dueDates": "Terminy",
 			"firstDayOfWeek": "Pierwszy dzień tygodnia",
 			"firstDayOfWeekDescription": "Używany w kalendarzach i selektorach dat.",
-			"gantt": "Wykres Gantta",
 			"priorityIcons": "Ikony priorytetu",
 			"priorityIconsDescription": "Jak priorytet zadania wygląda na kartach, w wierszach i menu.",
 			"priorityIconsMarks": "Znaczniki",
@@ -1738,7 +1773,8 @@
 			"weekStartsOnSunday": "Niedziela",
 			"projectBackgrounds": "Project backgrounds",
 			"projectBackgroundsDescription": "Pokazuj obraz ustawiony przez projekt za jego tablicą.",
-			"advancedTitle": "Zaawansowane"
+			"advancedTitle": "Zaawansowane",
+			"gantt": "Wykres Gantta"
 		},
 		"managedProfile": {
 			"note": "Zarządzane przez Twoją organizację.",
@@ -1834,7 +1870,8 @@
 			"connect": "Połącz",
 			"configure": "Konfiguruj",
 			"done": "Gotowe",
-			"turnedOffByAdmin": "Turned off by an administrator"
+			"turnedOffByAdmin": "Turned off by an administrator",
+			"tangledSectionSubtitle": "Link Tangled branches to tasks and automate task status."
 		},
 		"projectSwitcher": {
 			"noProjects": "Brak projektów",
@@ -1933,6 +1970,9 @@
 		"telegramIntegration": {
 			"botTokenHint": "Utwórz bota za pomocą BotFather i wklej tutaj jego token.",
 			"botTokenHintConfigured": "Bieżący token: {{token}}",
+			"serverUrlHint": "Optional. Set this if you run your own Bot API server. Leave empty to use api.telegram.org.",
+			"serverUrlLabel": "Bot API server URL",
+			"serverUrlPlaceholder": "https://api.telegram.org",
 			"botTokenLabel": "Token bota",
 			"botTokenPlaceholder": "123456789:AAExampleBotToken",
 			"chatIdLabel": "ID czatu",
@@ -1954,7 +1994,9 @@
 			"validation": {
 				"botTokenInvalid": "Wpisz prawidłowy token bota Telegram",
 				"chatIdRequired": "ID czatu jest wymagane",
-				"threadIdInvalid": "Wpisz prawidłowe ID tematu"
+				"threadIdInvalid": "Wpisz prawidłowe ID tematu",
+				"botTokenRequiredForServer": "Enter the bot token again to use a different server",
+				"serverUrlInvalid": "Enter a valid server URL, for example https://tg.example.com"
 			},
 			"botTokenSavedPlaceholder": "Zapisano. Wklej nowy token, aby go zastąpić.",
 			"loadError": "Nie udało się wczytać ustawień Telegrama."
@@ -1965,7 +2007,8 @@
 				"issue_closed": "Zamknięto zgłoszenie",
 				"issue_opened": "Otwarto zgłoszenie",
 				"pr_merged": "Scalono pull request",
-				"pr_opened": "Otwarto pull request"
+				"pr_opened": "Otwarto pull request",
+				"issue_reopened": "Ponownie otwarto zgłoszenie"
 			},
 			"toastError": "Nie udało się zaktualizować reguły",
 			"connectMore": "Połącz {{providers}} w sekcji <link>Integracje</link>, aby je również zautomatyzować.",
@@ -2257,7 +2300,9 @@
 			"validation": {
 				"nameExists": "Rola o tej nazwie już istnieje",
 				"nameRequired": "Nazwa roli jest wymagana",
-				"permissionRequired": "Należy wybrać co najmniej jedno uprawnienie"
+				"permissionRequired": "Należy wybrać co najmniej jedno uprawnienie",
+				"nameTooLong": "Role name must be 64 characters or fewer",
+				"noCommas": "Role name may not contain commas"
 			}
 		},
 		"mattermostIntegration": {
@@ -2627,7 +2672,8 @@
 			"revokeConfirm": "Unieważnij kanał",
 			"revokeConfirmDescription": "Aplikacje kalendarza korzystające z tego linku przestaną otrzymywać aktualizacje. Tej operacji nie można cofnąć.",
 			"revokeConfirmTitle": "Unieważnić ten kanał?",
-			"revoking": "Unieważnianie…"
+			"revoking": "Unieważnianie…",
+			"projectLabel": "{{name}} (tylko w tym projekcie)"
 		},
 		"invitationEmailFailed": "Invitation saved, but email delivery failed. Check SMTP settings and resend the invitation.",
 		"billing": {
@@ -2736,6 +2782,43 @@
 				"title": "Dziękujemy za subskrypcję",
 				"description": "Płatność otrzymana. Plan poniżej zaktualizuje się po jej potwierdzeniu."
 			}
+		},
+		"workspacePlugins": {
+			"empty": {
+				"description": "Wtyczki dodaje administrator instancji w kaneo.config.ts. Zainstalowana wtyczka pojawi się tutaj, a administratorzy obszaru roboczego będą mogli ją włączyć.",
+				"link": "Dowiedz się więcej o wtyczkach",
+				"title": "Brak zainstalowanych wtyczek"
+			},
+			"enable": "Włącz {{name}}",
+			"form": {
+				"none": "Brak",
+				"save": "Zapisz ustawienia",
+				"secretCancel": "Anuluj",
+				"secretClear": "Wyczyść",
+				"secretConfigured": "Skonfigurowano",
+				"secretPlaceholder": "Wpisz nową wartość",
+				"secretReplace": "Zastąp",
+				"secretUndo": "Cofnij",
+				"secretWillClear": "Zostanie wyczyszczone po zapisaniu",
+				"selectPlaceholder": "Wybierz opcję"
+			},
+			"loadError": "Nie udało się załadować wtyczek. Odśwież stronę, aby spróbować ponownie.",
+			"pageTitle": "Ustawienia wtyczek",
+			"status": {
+				"failed": "Błąd ładowania",
+				"loaded": "Aktywna",
+				"loading": "Ładowanie"
+			},
+			"subtitle": "Wybierz, których zainstalowanych wtyczek używa ten obszar roboczy, i skonfiguruj je.",
+			"title": "Wtyczki",
+			"toast": {
+				"disabled": "Wyłączono {{name}}",
+				"enabled": "Włączono {{name}}",
+				"invalid": "Niektóre ustawienia wymagają uwagi",
+				"saved": "Zapisano ustawienia wtyczki",
+				"updateError": "Nie udało się zaktualizować wtyczki"
+			},
+			"builtIn": "Wbudowana"
 		},
 		"syncRules": {
 			"addLabel": "Add label",
@@ -3367,6 +3450,7 @@
 				"roleDeleted": "Role deleted",
 				"roleUpdated": "Role updated",
 				"instanceSettingsUpdated": "Updated instance settings",
+				"pluginDataPurged": "Usunięto dane wtyczki",
 				"webhookCreated": "Created webhook",
 				"webhookDeleted": "Deleted webhook",
 				"webhookSecretRotated": "Rotated webhook secret",
@@ -3644,7 +3728,7 @@
 			"registration": "Registration",
 			"registrationEnabled": "Open registration",
 			"requireEmailVerification": "Require email verification",
-			"requiresSmtp": "Requires SMTP",
+			"requiresSmtp": "Wymaga SMTP",
 			"signInProviders": "Sign-in providers",
 			"title": "Settings",
 			"toast": {
@@ -3698,6 +3782,43 @@
 			"url": "URL",
 			"save": "Save"
 		},
+		"tangledIntegration": {
+			"active": "Enable this connection",
+			"baseUrl": "Tangled read API origin",
+			"branchPattern": "Branch naming pattern",
+			"connect": "Connect Tangled",
+			"disconnectDescription": "This removes the connection and its managed links. Manual links and tasks remain.",
+			"disconnectTitle": "Disconnect Tangled?",
+			"instructions": "Choose a spindle in Tangled, then create a signed webhook using the URL below. The Kaneo API must be publicly reachable without redirects. Pull request events are not linked automatically.",
+			"loadError": "Could not load the Tangled connection.",
+			"outcomeEmpty": "No Tangled deliveries have been processed yet.",
+			"outcomeError": "Could not load the latest delivery result.",
+			"outcomeLoading": "Loading the latest delivery result…",
+			"outcomes": {
+				"branchConflict": "The branch is linked to a different task. Review the existing link.",
+				"branchLinked": "A branch was linked to a task.",
+				"branchUnchanged": "The branch link is up to date.",
+				"branchUnmatched": "The branch name does not match this project's pattern.",
+				"prUnsupported": "Pull request events cannot be linked automatically yet.",
+				"repositoryChanged": "The repository identity changed. Verify and update the connection.",
+				"tagIgnored": "Tag updates are not linked to tasks.",
+				"taskNotFound": "No task matches the branch name.",
+				"upstreamFailed": "Could not read the current branch from Tangled. Check the read API and retry.",
+				"branchMissing": "The branch no longer exists. Scheduled reconciliation removes its link."
+			},
+			"removed": "Tangled connection removed",
+			"removeError": "Could not disconnect Tangled. Try again.",
+			"repositoryDid": "Repository DID",
+			"repositoryId": "Webhook repository identity (owner DID/name)",
+			"repositoryUrl": "Repository URL",
+			"retry": "Retry",
+			"saved": "Tangled connection saved",
+			"saveError": "Could not save the Tangled connection. Check the repository identity and read API, then retry.",
+			"secret": "Webhook secret",
+			"secretHint": "Leave the secret blank to keep the current secret. Use the same secret in Tangled.",
+			"webhookUrl": "Webhook URL",
+			"repositoryDidHint": "Disconnect and reconnect Tangled to change the repository DID."
+		},
 		"adminBranding": {
 			"form": {
 				"accentColor": "Accent color",
@@ -3731,6 +3852,20 @@
 		}
 	},
 	"tasks": {
+		"dateFilter": {
+			"startDate": "Data rozpoczęcia",
+			"noDate": "Brak daty",
+			"condition": "Warunek daty",
+			"exact": "Dokładna data",
+			"range": "Zakres dat",
+			"before": "Przed",
+			"after": "Po",
+			"apply": "Zastosuj filtr daty",
+			"exactValue": "W dniu {{date}}",
+			"beforeValue": "Przed {{date}}",
+			"afterValue": "Po {{date}}",
+			"rangeValue": "{{date}} – {{end}}"
+		},
 		"title": "Zadania",
 		"actions": {
 			"archive": "Archiwizuj",
@@ -3758,9 +3893,6 @@
 				"noDueDate": "Brak terminu"
 			},
 			"moveAll": "Przenieś wszystko",
-			"moveAllConfirm": "Przenieść wszystkie zaplanowane zadania ({{count}}) do „Do zrobienia”?",
-			"moveAllSuccess": "Przeniesiono {{count}} zadań do „Do zrobienia”",
-			"moveAllTooltip": "Przenieś wszystkie zaplanowane do „Do zrobienia”",
 			"noTasksInSection": "Brak zadań: {{section}}",
 			"noTasksToMove": "Brak zaplanowanych zadań do przeniesienia",
 			"pageTitle": "Backlog użytkownika {{name}}",
@@ -3768,7 +3900,12 @@
 			"sections": {
 				"archived": "Zarchiwizowane",
 				"planned": "Zaplanowane"
-			}
+			},
+			"moveAllToColumnConfirm": "Przenieść wszystkie zaplanowane zadania ({{count}}) do kolumny „{{column}}”?",
+			"moveAllToColumnSuccess": "Przeniesiono zadania ({{count}}) do kolumny „{{column}}”",
+			"moveAllToBoardTooltip": "Przenieś wszystkie zaplanowane zadania na tablicę",
+			"noOpenColumn": "Przed przeniesieniem zadań dodaj do tablicy otwartą kolumnę z unikatowym statusem.",
+			"moveAllChanged": "Backlog lub kolumna docelowa uległy zmianie. Sprawdź backlog i spróbuj ponownie."
 		},
 		"boardFilters": {
 			"operators": {
@@ -3787,12 +3924,19 @@
 				"labels": "Etykiety",
 				"priority": "Priorytet",
 				"status": "Status",
-				"sprint": "Sprint"
+				"sprint": "Sprint",
+				"project": "Project"
 			},
 			"allCustomFieldValues": "All values",
 			"noCustomFieldValues": "No custom field values",
 			"noValuesUsedYet": "No values used yet",
-			"allSprints": "Wszystkie sprinty"
+			"allSprints": "Wszystkie sprinty",
+			"moreMembers_few": "{{count}} more people",
+			"moreMembers_many": "{{count}} more people",
+			"moreMembers_one": "{{count}} more person",
+			"moreMembers_other": "{{count}} more people",
+			"quickFilterLabel": "Filter by assignee",
+			"unassigned": "Unassigned"
 		},
 		"bulk": {
 			"actions": "Akcje",
@@ -3974,7 +4118,11 @@
 			"noActivity": "Nie znaleziono aktywności",
 			"openInFullPage": "Otwórz na pełnej stronie",
 			"subtaskOf": "Podzadanie zadania",
-			"titlePlaceholder": "Kliknij, aby dodać tytuł"
+			"titlePlaceholder": "Kliknij, aby dodać tytuł",
+			"description": {
+				"collapse": "Zwiń",
+				"showMore": "Pokaż więcej"
+			}
 		},
 		"dueDate": {
 			"clear": "Wyczyść datę",
@@ -3997,6 +4145,8 @@
 			"task": "Zadanie"
 		},
 		"calendar": {
+			"wrapTaskTitles": "Wrap task titles",
+			"showAllTasks": "Show all tasks per day",
 			"pageTitle": "{{name}} / kalendarz",
 			"title": "Kalendarz",
 			"previousMonth": "Poprzedni miesiąc",
@@ -4225,7 +4375,20 @@
 			"inputPlaceholder": "Tytuł podzadania...",
 			"title": "Podzadania",
 			"progress": "Ukończone podzadania: {{completed}} z {{total}}",
-			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask."
+			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask.",
+			"removeChild": "Odłącz podzadanie {{title}}",
+			"removeParent": "Odłącz zadanie nadrzędne {{title}}",
+			"unlink": "Odłącz",
+			"unlinkError": "Nie udało się odłączyć zadania",
+			"addExisting": "Połącz istniejące podzadanie",
+			"chooseParent": "Połącz zadanie nadrzędne",
+			"create": "Utwórz podzadanie",
+			"linkError": "Nie udało się połączyć zadania",
+			"loading": "Ładowanie zadań...",
+			"searchError": "Nie udało się załadować zadań",
+			"searchPlaceholder": "Szukaj zadań...",
+			"searchPrompt": "Wpisz tekst, aby wyszukać zadania",
+			"parentIndicator": "Podzadanie zadania {{title}}"
 		},
 		"update": {
 			"error": "Nie udało się zaktualizować zadania"
@@ -4315,7 +4478,9 @@
 			"showOnRows": "Pokaż w wierszach",
 			"checklistProgress": "Postęp listy kontrolnej",
 			"projectBackground": "Tło projektu",
-			"layout": "Układ"
+			"layout": "Układ",
+			"includeSubtasks": "Uwzględnij podzadania",
+			"useProjectDefault": "Użyj domyślnego ustawienia projektu"
 		},
 		"filterBar": {
 			"label": "Aktywne filtry",
@@ -4365,6 +4530,21 @@
 			"startsOn": "Początek: {{date}}",
 			"beforeStart": "{{date}} jest przed datą rozpoczęcia",
 			"afterDue": "{{date}} jest po terminie"
+		},
+		"timeTracking": {
+			"empty": "Nie zarejestrowano jeszcze czasu.",
+			"loadError": "Nie udało się wczytać wpisów czasu.",
+			"retry": "Spróbuj ponownie",
+			"running": "W toku",
+			"start": "Uruchom licznik",
+			"startError": "Nie udało się uruchomić licznika.",
+			"stop": "Zatrzymaj licznik",
+			"stopError": "Nie udało się zatrzymać licznika.",
+			"title": "Śledzenie czasu",
+			"unknownUser": "Nieznany",
+			"durationSeconds": "{{seconds, number}} s",
+			"durationMinutes": "{{minutes, number}} min",
+			"durationHoursMinutes": "{{hours, number}} godz. {{minutes, number}} min"
 		},
 		"sprints": {
 			"activeBadge": "Aktywny",
@@ -4656,6 +4836,7 @@
 		"errors": {
 			"notSignedIn": "Nie zalogowano",
 			"unreachable": "Nie można połączyć się z serwerem. Sprawdź połączenie i adres serwera.",
+			"httpsRequired": "Użyj adresu HTTPS, aby bezpiecznie się zalogować.",
 			"sessionExpired": "Sesja wygasła. Zaloguj się ponownie.",
 			"forbidden": "Nie masz uprawnień do tej czynności.",
 			"notFound": "Nie znaleziono.",
@@ -4668,6 +4849,7 @@
 			"deviceFailed": "Logowanie urządzenia nie powiodło się (HTTP {{status}}).",
 			"apiKeyRejected": "Ten klucz API został odrzucony.",
 			"signInRejected": "Serwer nie zaakceptował logowania.",
+			"unsupportedImage": "Ten format obrazu nie jest obsługiwany. Wybierz inny obraz.",
 			"uploadFailed": "Przesyłanie nie powiodło się ({{status}})"
 		},
 		"signIn": {
@@ -4793,7 +4975,8 @@
 				"empty": "Brak linków",
 				"url": "URL",
 				"titleLabel": "Tytuł",
-				"optional": "Opcjonalnie"
+				"optional": "Opcjonalnie",
+				"openFailed": "Couldn’t open this link."
 			},
 			"time": {
 				"title": "Czas",
@@ -5176,7 +5359,11 @@
 				"renamed": "zmienił(a) nazwę na „{{title}}”",
 				"titleChanged": "zmienił(a) tytuł",
 				"descriptionChanged": "zaktualizował(a) opis",
-				"taskUpdated": "zaktualizował(a) zadanie"
+				"taskUpdated": "zaktualizował(a) zadanie",
+				"customFieldSet": "ustawił(a) pole „{{field}}” na „{{to}}”",
+				"customFieldChanged": "zmienił(a) wartość pola „{{field}}” z „{{from}}” na „{{to}}”",
+				"customFieldCleared": "wyczyścił(a) pole „{{field}}” (wcześniej „{{from}}”)",
+				"customFieldUpdated": "zaktualizował(a) pole niestandardowe"
 			},
 			"taskCreated": "Przypisano Ci nowe zadanie",
 			"assignedByActor": "{{actor}} przypisał(a) Ci zadanie",

@@ -13,6 +13,7 @@ import {
 } from "../ui/preview-card";
 import { TimelineContent, TimelineItem } from "../ui/timeline";
 import CommentCard from "./comment-card";
+import { describeCustomFieldChange } from "./describe-custom-field-change";
 import { isCommentActivity } from "./utils";
 
 type ActivityItem = {
@@ -172,6 +173,14 @@ function renderActivityContent({
 }) {
   const content = activity.content || "";
   const eventData = getEventDataRecord(activity.eventData);
+
+  if (activity.type === "custom_field_changed") {
+    return (
+      <span className="wrap-break-word text-muted-foreground">
+        {describeCustomFieldChange(eventData, content, t)}
+      </span>
+    );
+  }
 
   if (activity.type === "priority_changed") {
     if (eventData) {
@@ -430,7 +439,7 @@ function Activity({
     : null;
 
   const isExternalComment = Boolean(activity.externalSource);
-  const actorName = user?.user?.name || t("common:people.someone");
+  const memberName = user?.user?.name;
 
   if (isCommentActivity(activity)) {
     const commentUser = isExternalComment
@@ -458,7 +467,7 @@ function Activity({
             createdAt={activity.createdAt}
             importedBy={
               activity.userId && activity.externalSource !== "github"
-                ? actorName
+                ? memberName || t("common:people.someone")
                 : undefined
             }
             externalSource={activity.externalSource}
@@ -470,6 +479,12 @@ function Activity({
   }
 
   const isCreated = ["create", "created", "task"].includes(activity.type);
+  const actorName =
+    memberName ||
+    (!activity.userId &&
+      activity.externalSource &&
+      activity.externalUserName) ||
+    t("common:people.someone");
 
   return (
     <TimelineItem

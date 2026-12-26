@@ -153,8 +153,19 @@
 					"orchid": "Orchidea",
 					"sky": "Cielo"
 				},
-				"statusLoadError": "Project statuses couldn’t be loaded."
+				"statusLoadError": "Project statuses couldn’t be loaded.",
+				"statusChangedError": "Lo stato selezionato non è disponibile o è cambiato. Seleziona di nuovo uno stato.",
+				"retryChangeTitle": "Avviare un nuovo tentativo per la sottoattività?",
+				"retryChangeDescription": "La sottoattività precedente potrebbe essere già stata creata o essere ancora in elaborazione. Un nuovo tentativo può creare un duplicato. Controlla prima la bacheca.",
+				"retryChangeConfirm": "Continua a modificare"
 			}
+		},
+		"plugins": {
+			"commandFailed": "Il comando del plugin non è riuscito",
+			"failedToLoad": "Impossibile caricare questo plugin",
+			"openTaskFailed": "Impossibile aprire l'attività",
+			"unavailable": "Questa vista del plugin non è disponibile",
+			"layoutPageTitle": "{{name}} / {{view}}"
 		},
 		"editor": {
 			"link": {
@@ -658,7 +669,7 @@
 			"webhookSecretHintOptional": "Kaneo firma il corpo della richiesta quando è impostato un segreto.",
 			"connectWebhook": "Connetti webhook",
 			"eventPreferencesTitle": "Notificami su",
-			"eventPreferencesDescription": "I tuoi commenti, le tue menzioni e i tuoi cambi di stato non ti inviano mai notifiche.",
+			"eventPreferencesDescription": "Non riceverai notifiche per le assegnazioni, i commenti, le menzioni o i cambi di stato che effettui tu.",
 			"eventTaskAssignments": "Assegnazioni",
 			"eventComments": "Commenti e menzioni",
 			"eventCommentsHint": "Nuovi commenti sulle tue attività e chiunque ti @menzioni.",
@@ -693,7 +704,7 @@
 			"toastRuleRemovedGeneric": "Regola notifiche workspace rimossa",
 			"channelNotConnected": "Non connesso",
 			"channelOff": "Disattivato",
-			"channelsDescription": "Le notifiche compaiono sempre in Kaneo. Collega un canale per riceverle anche altrove.",
+			"channelsDescription": "Per ricevere notifiche al di fuori di Kaneo, collega un canale e configura i tuoi workspace qui sotto.",
 			"channelsTitle": "Canali",
 			"configure": "Configura",
 			"configureChannel": "Configura {{channel}}",
@@ -740,7 +751,7 @@
 			"stopSending": "Interrompi invio",
 			"stopSendingDescription": "Le notifiche di questo workspace verranno mostrate solo in Kaneo.",
 			"stopSendingTitle": "Interrompere l'invio da {{workspaceName}}?",
-			"workspacesDescription": "Scegli quali workspace e progetti possono usare i tuoi canali.",
+			"workspacesDescription": "Per ricevere notifiche al di fuori di Kaneo, scegli i canali e salva una regola per ogni workspace.",
 			"workspacesTitle": "Workspace"
 		},
 		"preferencesPage": {
@@ -765,7 +776,6 @@
 			"selectViewMode": "Seleziona una modalità di visualizzazione",
 			"board": "Board",
 			"list": "Elenco",
-			"gantt": "Gantt",
 			"priorityIcons": "Icone di priorità",
 			"priorityIconsDescription": "Come appare la priorità delle attività su schede, righe e menu.",
 			"priorityIconsMarks": "Segni",
@@ -781,7 +791,8 @@
 			"priority": "Priorità",
 			"projectBackgrounds": "Project backgrounds",
 			"projectBackgroundsDescription": "Mostra l'immagine che un progetto imposta dietro la sua board.",
-			"advancedTitle": "Avanzate"
+			"advancedTitle": "Avanzate",
+			"gantt": "Gantt"
 		},
 		"managedProfile": {
 			"note": "Gestito dalla tua organizzazione.",
@@ -1077,7 +1088,9 @@
 			"validation": {
 				"nameRequired": "Il nome del ruolo è obbligatorio",
 				"nameExists": "Un ruolo con questo nome esiste già",
-				"permissionRequired": "Almeno un permesso deve essere selezionato"
+				"permissionRequired": "Almeno un permesso deve essere selezionato",
+				"nameTooLong": "Role name must be 64 characters or fewer",
+				"noCommas": "Role name may not contain commas"
 			},
 			"toast": {
 				"created": "Ruolo creato",
@@ -1220,7 +1233,8 @@
 			"connect": "Connetti",
 			"configure": "Configura",
 			"done": "Fatto",
-			"turnedOffByAdmin": "Turned off by an administrator"
+			"turnedOffByAdmin": "Turned off by an administrator",
+			"tangledSectionSubtitle": "Link Tangled branches to tasks and automate task status."
 		},
 		"projectVisibility": {
 			"pageTitle": "Visibilità Progetto",
@@ -1431,7 +1445,9 @@
 			"validation": {
 				"botTokenInvalid": "Inserisci un token bot Telegram valido",
 				"chatIdRequired": "L'ID chat è obbligatorio",
-				"threadIdInvalid": "Inserisci un ID topic valido"
+				"threadIdInvalid": "Inserisci un ID topic valido",
+				"botTokenRequiredForServer": "Enter the bot token again to use a different server",
+				"serverUrlInvalid": "Enter a valid server URL, for example https://tg.example.com"
 			},
 			"toast": {
 				"saved": "Integrazione Telegram salvata con successo",
@@ -1446,6 +1462,9 @@
 			"botTokenPlaceholder": "123456789:AAExampleBotToken",
 			"botTokenHint": "Crea un bot con BotFather e incolla il suo token qui.",
 			"botTokenHintConfigured": "Token attuale: {{token}}",
+			"serverUrlHint": "Optional. Set this if you run your own Bot API server. Leave empty to use api.telegram.org.",
+			"serverUrlLabel": "Bot API server URL",
+			"serverUrlPlaceholder": "https://api.telegram.org",
 			"chatIdLabel": "ID Chat",
 			"chatIdPlaceholder": "-1001234567890 o @aggiornamenti_team",
 			"threadIdLabel": "ID topic",
@@ -1505,7 +1524,8 @@
 				"pr_opened": "Pull request aperta",
 				"pr_merged": "Pull request unita",
 				"issue_opened": "Issue aperta",
-				"issue_closed": "Issue chiusa"
+				"issue_closed": "Issue chiusa",
+				"issue_reopened": "Issue riaperta"
 			},
 			"connectMore": "Collega {{providers}} in <link>Integrazioni</link> per automatizzare anche questi.",
 			"dontMove": "Non spostare",
@@ -1895,7 +1915,8 @@
 			"revokeConfirm": "Revoca feed",
 			"revokeConfirmDescription": "Le app di calendario che usano questo link non riceveranno più aggiornamenti. L'operazione non può essere annullata.",
 			"revokeConfirmTitle": "Revocare questo feed?",
-			"revoking": "Revoca in corso…"
+			"revoking": "Revoca in corso…",
+			"projectLabel": "{{name}} (solo per questo progetto)"
 		},
 		"invitationEmailFailed": "Invitation saved, but email delivery failed. Check SMTP settings and resend the invitation.",
 		"billing": {
@@ -2001,6 +2022,43 @@
 				"title": "Grazie per l'abbonamento",
 				"description": "Pagamento ricevuto. Il piano qui sotto si aggiornerà appena sarà confermato."
 			}
+		},
+		"workspacePlugins": {
+			"empty": {
+				"description": "I plugin vengono aggiunti dall'amministratore dell'istanza in kaneo.config.ts. Una volta installato, un plugin compare qui e gli admin del workspace possono attivarlo.",
+				"link": "Scopri di più sui plugin",
+				"title": "Nessun plugin installato"
+			},
+			"enable": "Abilita {{name}}",
+			"form": {
+				"none": "Nessuno",
+				"save": "Salva impostazioni",
+				"secretCancel": "Annulla",
+				"secretClear": "Cancella",
+				"secretConfigured": "Configurato",
+				"secretPlaceholder": "Inserisci un nuovo valore",
+				"secretReplace": "Sostituisci",
+				"secretUndo": "Ripristina",
+				"secretWillClear": "Verrà cancellato al salvataggio",
+				"selectPlaceholder": "Seleziona un'opzione"
+			},
+			"loadError": "Impossibile caricare i plugin. Ricarica la pagina per riprovare.",
+			"pageTitle": "Impostazioni Plugin",
+			"status": {
+				"failed": "Caricamento non riuscito",
+				"loaded": "Attivo",
+				"loading": "Caricamento"
+			},
+			"subtitle": "Scegli quali plugin installati usa questo workspace e configurali.",
+			"title": "Plugin",
+			"toast": {
+				"disabled": "{{name}} disattivato",
+				"enabled": "{{name}} attivato",
+				"invalid": "Alcune impostazioni richiedono attenzione",
+				"saved": "Impostazioni del plugin salvate",
+				"updateError": "Impossibile aggiornare il plugin"
+			},
+			"builtIn": "Integrato"
 		},
 		"syncRules": {
 			"addLabel": "Add label",
@@ -2600,6 +2658,7 @@
 				"roleDeleted": "Role deleted",
 				"roleUpdated": "Role updated",
 				"instanceSettingsUpdated": "Updated instance settings",
+				"pluginDataPurged": "Dati del plugin eliminati",
 				"webhookCreated": "Created webhook",
 				"webhookDeleted": "Deleted webhook",
 				"webhookSecretRotated": "Rotated webhook secret",
@@ -2871,7 +2930,7 @@
 			"registration": "Registration",
 			"registrationEnabled": "Open registration",
 			"requireEmailVerification": "Require email verification",
-			"requiresSmtp": "Requires SMTP",
+			"requiresSmtp": "Richiede SMTP",
 			"signInProviders": "Sign-in providers",
 			"title": "Settings",
 			"toast": {
@@ -2923,6 +2982,43 @@
 			"title": "Webhooks",
 			"url": "URL",
 			"save": "Save"
+		},
+		"tangledIntegration": {
+			"active": "Enable this connection",
+			"baseUrl": "Tangled read API origin",
+			"branchPattern": "Branch naming pattern",
+			"connect": "Connect Tangled",
+			"disconnectDescription": "This removes the connection and its managed links. Manual links and tasks remain.",
+			"disconnectTitle": "Disconnect Tangled?",
+			"instructions": "Choose a spindle in Tangled, then create a signed webhook using the URL below. The Kaneo API must be publicly reachable without redirects. Pull request events are not linked automatically.",
+			"loadError": "Could not load the Tangled connection.",
+			"outcomeEmpty": "No Tangled deliveries have been processed yet.",
+			"outcomeError": "Could not load the latest delivery result.",
+			"outcomeLoading": "Loading the latest delivery result…",
+			"outcomes": {
+				"branchConflict": "The branch is linked to a different task. Review the existing link.",
+				"branchLinked": "A branch was linked to a task.",
+				"branchUnchanged": "The branch link is up to date.",
+				"branchUnmatched": "The branch name does not match this project's pattern.",
+				"prUnsupported": "Pull request events cannot be linked automatically yet.",
+				"repositoryChanged": "The repository identity changed. Verify and update the connection.",
+				"tagIgnored": "Tag updates are not linked to tasks.",
+				"taskNotFound": "No task matches the branch name.",
+				"upstreamFailed": "Could not read the current branch from Tangled. Check the read API and retry.",
+				"branchMissing": "The branch no longer exists. Scheduled reconciliation removes its link."
+			},
+			"removed": "Tangled connection removed",
+			"removeError": "Could not disconnect Tangled. Try again.",
+			"repositoryDid": "Repository DID",
+			"repositoryId": "Webhook repository identity (owner DID/name)",
+			"repositoryUrl": "Repository URL",
+			"retry": "Retry",
+			"saved": "Tangled connection saved",
+			"saveError": "Could not save the Tangled connection. Check the repository identity and read API, then retry.",
+			"secret": "Webhook secret",
+			"secretHint": "Leave the secret blank to keep the current secret. Use the same secret in Tangled.",
+			"webhookUrl": "Webhook URL",
+			"repositoryDidHint": "Disconnect and reconnect Tangled to change the repository DID."
 		},
 		"adminBranding": {
 			"form": {
@@ -2976,7 +3072,8 @@
 				"navigate": "Naviga",
 				"open": "Apri",
 				"close": "Chiudi"
-			}
+			},
+			"plugins": "Plugin"
 		},
 		"sidebar": {
 			"projects": "Progetti",
@@ -2987,7 +3084,8 @@
 			"home": "Home",
 			"inbox": "Inbox",
 			"invitePeople": "Invite people",
-			"myTasks": "My tasks"
+			"myTasks": "My tasks",
+			"tasks": "Tasks"
 		},
 		"projectList": {
 			"viewProject": "Vedi Progetto",
@@ -3145,7 +3243,8 @@
 				"editorNumberedList": "Elenco numerato",
 				"editorCodeBlock": "Blocco di codice",
 				"editorUndo": "Annulla",
-				"editorRedo": "Ripeti"
+				"editorRedo": "Ripeti",
+				"goToWorkspaceTasks": "Go to workspace tasks"
 			},
 			"title": "Scorciatoie da Tastiera",
 			"searchPlaceholder": "Cerca per azione o tasto",
@@ -3235,7 +3334,8 @@
 			},
 			"due_date_reminder": {
 				"title": "Attività in scadenza",
-				"content": "{{taskTitle}} scade tra {{leadTime}}"
+				"content": "{{taskTitle}} scade tra {{leadTime}}",
+				"contentSoon": "{{taskTitle}} sta per scadere"
 			},
 			"task_overdue": {
 				"title": "Attività scaduta",
@@ -3381,11 +3481,33 @@
 			},
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}",
-			"commentedOnForge": "ha commentato su {{forge}}"
+			"commentedOnForge": "ha commentato su {{forge}}",
+			"deleted": "Commento eliminato",
+			"deleteDescription": "Questo commento verrà eliminato definitivamente.",
+			"deleteTitle": "Eliminare il commento?",
+			"failedToDelete": "Impossibile eliminare il commento"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "ha impostato «{{field}}» su «{{to}}»",
+		"changedCustomField": "ha cambiato «{{field}}» da «{{from}}» a «{{to}}»",
+		"clearedCustomField": "ha svuotato «{{field}}» (prima «{{from}}»)",
+		"updatedCustomField": "ha aggiornato un campo personalizzato"
 	},
 	"tasks": {
+		"dateFilter": {
+			"startDate": "Data di inizio",
+			"noDate": "Nessuna data",
+			"condition": "Condizione sulla data",
+			"exact": "Data esatta",
+			"range": "Intervallo di date",
+			"before": "Prima di",
+			"after": "Dopo",
+			"apply": "Applica filtro per data",
+			"exactValue": "Il {{date}}",
+			"beforeValue": "Prima del {{date}}",
+			"afterValue": "Dopo il {{date}}",
+			"rangeValue": "{{date}} – {{end}}"
+		},
 		"title": "Attività",
 		"status": {
 			"label": "Stato",
@@ -3536,6 +3658,10 @@
 				"saving": "Saving…",
 				"saveFailed": "Changes could not be saved",
 				"retrySave": "Retry"
+			},
+			"description": {
+				"collapse": "Comprimi",
+				"showMore": "Mostra altro"
 			}
 		},
 		"entity": {
@@ -3574,7 +3700,20 @@
 			"deleteAction": "Elimina Attività",
 			"completeAria": "Segna sotto-attività come completata",
 			"progress": "{{completed}} di {{total}} sottoattività completate",
-			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask."
+			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask.",
+			"removeChild": "Scollega sottoattività {{title}}",
+			"removeParent": "Scollega attività principale {{title}}",
+			"unlink": "Scollega",
+			"unlinkError": "Impossibile scollegare l'attività",
+			"addExisting": "Collega sottoattività esistente",
+			"chooseParent": "Collega attività principale",
+			"create": "Crea sottoattività",
+			"linkError": "Impossibile collegare l'attività",
+			"loading": "Caricamento attività...",
+			"searchError": "Impossibile caricare le attività",
+			"searchPlaceholder": "Cerca attività...",
+			"searchPrompt": "Digita per cercare attività",
+			"parentIndicator": "Sottoattività di {{title}}"
 		},
 		"properties": {
 			"title": "Proprietà",
@@ -3680,10 +3819,7 @@
 		"backlog": {
 			"pageTitle": "Backlog di {{name}}",
 			"noTasksToMove": "Nessuna attività pianificata da spostare",
-			"moveAllConfirm": "Spostare tutte le {{count}} attività pianificate in Da Fare?",
-			"moveAllSuccess": "{{count}} attività spostate in Da Fare",
 			"plan": "Pianifica",
-			"moveAllTooltip": "Sposta Tutte le Pianificate in Da Fare",
 			"moveAll": "Sposta Tutte",
 			"addTask": "Aggiungi attività",
 			"sections": {
@@ -3695,7 +3831,12 @@
 				"dueThisWeek": "Scade questa settimana",
 				"dueNextWeek": "Scade la prossima settimana",
 				"noDueDate": "Nessuna scadenza"
-			}
+			},
+			"moveAllToColumnConfirm": "Spostare tutte le attività pianificate ({{count}}) in «{{column}}»?",
+			"moveAllToColumnSuccess": "Attività spostate in «{{column}}» ({{count}})",
+			"moveAllToBoardTooltip": "Sposta tutte le attività pianificate sulla board",
+			"noOpenColumn": "Prima di spostare le attività, aggiungi alla board una colonna aperta con uno stato univoco.",
+			"moveAllChanged": "È cambiato il backlog o la colonna di destinazione. Controlla il backlog e riprova."
 		},
 		"sort": {
 			"direction": "Direzione",
@@ -3718,7 +3859,8 @@
 				"assignee": "Assegnatario",
 				"dueDate": "Data scadenza",
 				"labels": "Etichette",
-				"sprint": "Sprint"
+				"sprint": "Sprint",
+				"project": "Project"
 			},
 			"operators": {
 				"isAnyOf": "è uno di",
@@ -3732,7 +3874,12 @@
 			"allCustomFieldValues": "All values",
 			"noCustomFieldValues": "No custom field values",
 			"noValuesUsedYet": "No values used yet",
-			"allSprints": "Tutti gli sprint"
+			"allSprints": "Tutti gli sprint",
+			"moreMembers_many": "{{count}} more people",
+			"moreMembers_one": "{{count}} more person",
+			"moreMembers_other": "{{count}} more people",
+			"quickFilterLabel": "Filter by assignee",
+			"unassigned": "Unassigned"
 		},
 		"gantt": {
 			"searchPlaceholder": "Cerca ticket programmati...",
@@ -3878,6 +4025,8 @@
 			}
 		},
 		"calendar": {
+			"wrapTaskTitles": "Wrap task titles",
+			"showAllTasks": "Show all tasks per day",
 			"dayTasksAriaLabel": "Mostra tutte le attività del {{date}}",
 			"moreTasks": "+{{count}} altre",
 			"nextMonth": "Mese successivo",
@@ -3955,7 +4104,9 @@
 			"showOnRows": "Mostra nelle righe",
 			"checklistProgress": "Avanzamento checklist",
 			"projectBackground": "Sfondo del progetto",
-			"layout": "Layout"
+			"layout": "Layout",
+			"includeSubtasks": "Includi sottoattività",
+			"useProjectDefault": "Usa il valore predefinito del progetto"
 		},
 		"filterBar": {
 			"label": "Filtri attivi",
@@ -4002,6 +4153,21 @@
 			"startsOn": "Inizia {{date}}",
 			"beforeStart": "{{date}} è prima della data di inizio",
 			"afterDue": "{{date}} è dopo la scadenza"
+		},
+		"timeTracking": {
+			"empty": "Nessun tempo ancora registrato.",
+			"loadError": "Impossibile caricare le registrazioni di tempo.",
+			"retry": "Riprova",
+			"running": "In corso",
+			"start": "Avvia timer",
+			"startError": "Impossibile avviare il timer.",
+			"stop": "Ferma timer",
+			"stopError": "Impossibile fermare il timer.",
+			"title": "Monitoraggio del tempo",
+			"unknownUser": "Sconosciuto",
+			"durationSeconds": "{{seconds, number}} s",
+			"durationMinutes": "{{minutes, number}} min",
+			"durationHoursMinutes": "{{hours, number}} h {{minutes, number}} min"
 		},
 		"sprints": {
 			"activeBadge": "Attivo",
@@ -4226,6 +4392,19 @@
 			"manage": "Manage workspaces",
 			"otherWorkspaces": "Go to workspaces",
 			"title": "Workspace archived"
+		},
+		"tasks": {
+			"empty": "No open tasks",
+			"emptyDescription": "Tasks from every project you can see in this workspace show up here.",
+			"emptyFiltered": "No tasks match the current filters.",
+			"loadError": "Tasks couldn't be loaded.",
+			"moveFailed": "The task could not be moved.",
+			"moveNotAvailable": "{{project}} has no \"{{column}}\" column. Open the task to change its status.",
+			"pageTitle": "Tasks",
+			"retry": "Retry",
+			"showCompleted": "Show completed tasks",
+			"allWorkspaces": "All workspaces",
+			"truncated": "Showing {{shown}} of {{total}} tasks. Narrow the filters to see the rest."
 		}
 	},
 	"team": {
@@ -4575,6 +4754,7 @@
 		"errors": {
 			"notSignedIn": "Accesso non effettuato",
 			"unreachable": "Impossibile raggiungere il server. Controlla la connessione e l'indirizzo del server.",
+			"httpsRequired": "Usa un indirizzo HTTPS per accedere in modo sicuro.",
 			"sessionExpired": "La sessione è scaduta. Accedi di nuovo.",
 			"forbidden": "Non hai il permesso per farlo.",
 			"notFound": "Non trovato.",
@@ -4587,6 +4767,7 @@
 			"deviceFailed": "Accesso del dispositivo non riuscito (HTTP {{status}}).",
 			"apiKeyRejected": "La chiave API è stata rifiutata.",
 			"signInRejected": "Il server non ha accettato l'accesso.",
+			"unsupportedImage": "Questo formato immagine non è supportato. Scegli un’altra immagine.",
 			"uploadFailed": "Caricamento non riuscito ({{status}})"
 		},
 		"signIn": {
@@ -4712,7 +4893,8 @@
 				"empty": "Nessun link",
 				"url": "URL",
 				"titleLabel": "Titolo",
-				"optional": "Facoltativo"
+				"optional": "Facoltativo",
+				"openFailed": "Couldn’t open this link."
 			},
 			"time": {
 				"title": "Tempo",
@@ -5090,7 +5272,11 @@
 				"renamed": "l'ha rinominata in “{{title}}”",
 				"titleChanged": "ha cambiato il titolo",
 				"descriptionChanged": "ha aggiornato la descrizione",
-				"taskUpdated": "ha aggiornato l'attività"
+				"taskUpdated": "ha aggiornato l'attività",
+				"customFieldSet": "ha impostato «{{field}}» su «{{to}}»",
+				"customFieldChanged": "ha cambiato «{{field}}» da «{{from}}» a «{{to}}»",
+				"customFieldCleared": "ha svuotato «{{field}}» (prima «{{from}}»)",
+				"customFieldUpdated": "ha aggiornato un campo personalizzato"
 			},
 			"taskCreated": "Nuova attività assegnata a te",
 			"assignedByActor": "{{actor}} ti ha assegnato un'attività",

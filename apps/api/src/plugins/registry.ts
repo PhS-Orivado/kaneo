@@ -1,5 +1,5 @@
 import { reconcileProjectSync, reconcileTaskSync } from "./sync/reconcile";
-import { and, eq } from "drizzle-orm";
+import { and, eq, notInArray, type SQL } from "drizzle-orm";
 import db from "../database";
 import { integrationTable } from "../database/schema";
 import { subscribeToEvent } from "../events";
@@ -19,6 +19,7 @@ import type {
   TaskUnassignedEvent,
 } from "./types";
 import { activeIntegrationCondition } from "./active-integration-condition";
+import { descriptionNotificationTypes } from "./description-notifications/target";
 
 const plugins = new Map<string, IntegrationPlugin>();
 let eventSubscriptionsInitialized = false;
@@ -39,6 +40,7 @@ export function initializeEventSubscriptions(): void {
   subscribeToEvent<{
     taskId: string;
     userId: string;
+    currentUserId?: string | null;
     title: string;
     description: string;
     priority: string;
@@ -50,6 +52,7 @@ export function initializeEventSubscriptions(): void {
       taskId: data.taskId,
       projectId: data.projectId,
       userId: data.userId,
+      currentUserId: data.currentUserId,
       title: data.title,
       description: data.description,
       priority: data.priority,
@@ -244,7 +247,9 @@ export function initializeEventSubscriptions(): void {
   subscribeToEvent<{ taskId: string; toProjectId: string }>(
     "task.moved",
     async (data) => {
-      await reconcileTaskSync(data.toProjectId, data.taskId);
+      await reconcileTaskSync(data.toProjectId, data.taskId, undefined, {
+        includeLegacyGithub: true,
+      });
     },
   );
   subscribeToEvent<{ projectId: string; integrationId: string }>(
@@ -273,11 +278,12 @@ export function listPlugins(): IntegrationPlugin[] {
   return Array.from(plugins.values());
 }
 
-async function getActiveIntegrations(projectId: string) {
+async function getActiveIntegrations(projectId: string, filter?: SQL) {
   return db.query.integrationTable.findMany({
     where: and(
       eq(integrationTable.projectId, projectId),
       activeIntegrationCondition(),
+      filter,
     ),
     with: {
       project: true,
@@ -387,7 +393,11 @@ export async function broadcastTaskTitleChanged(
 export async function broadcastTaskDescriptionChanged(
   event: TaskDescriptionChangedEvent,
 ): Promise<void> {
-  const integrations = await getActiveIntegrations(event.projectId);
+  // Chat and webhook notifications were queued in the save transaction.
+  const integrations = await getActiveIntegrations(
+    event.projectId,
+    notInArray(integrationTable.type, descriptionNotificationTypes),
+  );
 
   for (const integration of integrations) {
     if (integration.id === event.sourceIntegrationId) continue;

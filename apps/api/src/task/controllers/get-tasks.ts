@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   and,
   asc,
@@ -30,8 +31,12 @@ import {
   descriptionDeferred,
   projectDescriptionDeferred,
 } from "../description-pages";
-import { taskIsCompleted } from "../task-is-completed";
+import { parseLinkMetadata } from "../parse-link-metadata";
+import { priorityRank } from "../priority-rank";
+import { subtaskIsCompleted } from "../task-is-completed";
+import { isSubtask } from "../is-subtask";
 import { getSubtaskCounts } from "../get-subtask-counts";
+import { getSubtaskParents } from "../get-subtask-parents";
 
 export type GetTasksOptions = {
   publicOnly?: boolean;
@@ -53,20 +58,12 @@ export type GetTasksOptions = {
   status?: string;
 };
 
-const priorityCaseExpr = sql<number>`CASE
-  WHEN ${taskTable.priority} = 'urgent' THEN 4
-  WHEN ${taskTable.priority} = 'high' THEN 3
-  WHEN ${taskTable.priority} = 'medium' THEN 2
-  WHEN ${taskTable.priority} = 'low' THEN 1
-  ELSE 0
-END`;
-
 function sortValue(sortBy: GetTasksOptions["sortBy"]): SQLWrapper {
   switch (sortBy) {
     case "createdAt":
       return taskTable.createdAt;
     case "priority":
-      return priorityCaseExpr;
+      return priorityRank;
     case "dueDate":
       return taskTable.dueDate;
     case "title":
@@ -177,8 +174,29 @@ async function getTasksPage(
 
   const total = Number(taskCount?.count ?? 0);
 
+  // Legacy statuses can name more than one column. Prefer the saved link.
+  // With no valid link, choose one open column before a final one.
+  const fallbackColumn = db
+    .select({ id: columnTable.id })
+    .from(columnTable)
+    .where(
+      and(
+        eq(columnTable.projectId, projectId),
+        eq(columnTable.slug, taskTable.status),
+      ),
+    )
+    .orderBy(
+      asc(columnTable.isFinal),
+      asc(columnTable.position),
+      asc(columnTable.id),
+    )
+    .limit(1);
   const taskSelection = {
+    boardColumnId: sql<string | null>`case
+      when ${taskTable.status} in ('planned', 'archived') then null
+      else coalesce(${columnTable.id}, (${fallbackColumn})) end`,
     id: taskTable.id,
+    isSubtask: options.publicOnly ? sql<boolean>`false` : isSubtask,
     title: taskTable.title,
     number: taskTable.number,
     description: boardDescription,
@@ -202,6 +220,14 @@ async function getTasksPage(
   const query = db
     .select(taskSelection)
     .from(taskTable)
+    .leftJoin(
+      columnTable,
+      and(
+        eq(columnTable.id, taskTable.columnId),
+        eq(columnTable.projectId, projectId),
+        eq(columnTable.slug, taskTable.status),
+      ),
+    )
     .leftJoin(userTable, eq(taskTable.userId, userTable.id))
     .leftJoin(projectTable, eq(taskTable.projectId, projectTable.id))
     .where(whereClause)
@@ -218,6 +244,10 @@ async function getTasksPage(
     options.publicOnly ?? false,
     userId,
   );
+  const subtaskParents =
+    !options.publicOnly && userId
+      ? await getSubtaskParents(db, taskIds, project.workspaceId, userId)
+      : new Map();
 
   const labelsData =
     taskIds.length > 0
@@ -284,7 +314,7 @@ async function getTasksPage(
     }
     const link = {
       ...externalLink,
-      metadata: parseMetadata(externalLink.metadata),
+      metadata: parseLinkMetadata(externalLink.metadata),
     };
     taskExternalLinksMap
       .get(externalLink.taskId)
@@ -299,32 +329,24 @@ async function getTasksPage(
     .limit(relatedPageSize)
     .offset(relatedOffset);
 
-  // Keep every selected task representable even when its column falls on a
-  // later metadata page. At most 100 distinct task statuses can be present.
-  const missingStatuses = Array.from(
-    new Set(paginatedTasks.map((task) => task.status)),
-  ).filter(
-    (status) =>
-      status !== "planned" &&
-      status !== "archived" &&
-      !projectColumns.some((column) => column.slug === status),
-  );
-  if (missingStatuses.length) {
+  // At most one extra column per task, even across metadata pages.
+  const pageColumns = new Set(projectColumns.map(({ id }) => id));
+  const missingColumns = new Set<string>();
+  for (const { boardColumnId } of paginatedTasks) {
+    if (boardColumnId !== null && !pageColumns.has(boardColumnId))
+      missingColumns.add(boardColumnId);
+  }
+  if (missingColumns.size) {
     const taskColumns = await db
-      .selectDistinctOn([columnTable.slug])
+      .select()
       .from(columnTable)
       .where(
         and(
           eq(columnTable.projectId, projectId),
-          inArray(columnTable.slug, missingStatuses),
+          inArray(columnTable.id, [...missingColumns]),
         ),
       )
-      .orderBy(
-        asc(columnTable.slug),
-        asc(columnTable.position),
-        asc(columnTable.id),
-      )
-      .limit(100);
+      .orderBy(asc(columnTable.position), asc(columnTable.id));
     projectColumns.push(...taskColumns);
   }
   const [columnCount] = await db
@@ -406,7 +428,7 @@ async function getTasksPage(
         revision: boardRevision(true, [
           taskRelationTable.id,
           taskTable.id,
-          taskIsCompleted,
+          subtaskIsCompleted,
         ]),
       })
       .from(taskRelationTable)
@@ -424,40 +446,49 @@ async function getTasksPage(
     publicRelatedRevision = `${labels?.revision}:${links?.revision}:${children?.revision}`;
   }
 
+  const enrichTask = (
+    task: Omit<(typeof paginatedTasks)[number], "boardColumnId">,
+  ) => ({
+    ...task,
+    subtaskCounts: subtaskCounts.get(task.id) ?? { completed: 0, total: 0 },
+    ...(!options.publicOnly && userId
+      ? { subtaskParents: subtaskParents.get(task.id) ?? [] }
+      : {}),
+    labels: taskLabelsMap.get(task.id) ?? [],
+    externalLinks: taskExternalLinksMap.get(task.id) ?? [],
+  });
+  type BoardTask = ReturnType<typeof enrichTask>;
+  const tasksByColumn = new Map<string, BoardTask[]>();
+  const archivedTasks: BoardTask[] = [];
+  const plannedTasks: BoardTask[] = [];
+  for (const { boardColumnId, ...task } of paginatedTasks) {
+    const enriched = enrichTask(task);
+    if (task.status === "archived") archivedTasks.push(enriched);
+    else if (task.status === "planned") plannedTasks.push(enriched);
+    else if (boardColumnId !== null) {
+      const tasks = tasksByColumn.get(boardColumnId);
+      if (tasks) tasks.push(enriched);
+      else tasksByColumn.set(boardColumnId, [enriched]);
+    }
+  }
+
   const columns = projectColumns.map((column) => ({
     id: column.slug,
+    ...(options.publicOnly
+      ? {
+          // Public pages can repeat columns with identical visible metadata.
+          pageKey: createHash("sha256")
+            .update(JSON.stringify([projectId, column.id]))
+            .digest("base64url"),
+        }
+      : { columnId: column.id }),
     slug: column.slug,
     name: column.name,
     position: column.position,
     icon: column.icon,
     isFinal: column.isFinal,
-    tasks: paginatedTasks
-      .filter((task) => task.status === column.slug)
-      .map((task) => ({
-        ...task,
-        subtaskCounts: subtaskCounts.get(task.id) ?? { completed: 0, total: 0 },
-        labels: taskLabelsMap.get(task.id) || [],
-        externalLinks: taskExternalLinksMap.get(task.id) || [],
-      })),
+    tasks: tasksByColumn.get(column.id) ?? [],
   }));
-
-  const archivedTasks = paginatedTasks
-    .filter((task) => task.status === "archived")
-    .map((task) => ({
-      ...task,
-      subtaskCounts: subtaskCounts.get(task.id) ?? { completed: 0, total: 0 },
-      labels: taskLabelsMap.get(task.id) || [],
-      externalLinks: taskExternalLinksMap.get(task.id) || [],
-    }));
-
-  const plannedTasks = paginatedTasks
-    .filter((task) => task.status === "planned")
-    .map((task) => ({
-      ...task,
-      subtaskCounts: subtaskCounts.get(task.id) ?? { completed: 0, total: 0 },
-      labels: taskLabelsMap.get(task.id) || [],
-      externalLinks: taskExternalLinksMap.get(task.id) || [],
-    }));
 
   return {
     data: {
@@ -468,6 +499,7 @@ async function getTasksPage(
       description: project.description,
       descriptionDeferred: project.descriptionDeferred,
       isPublic: project.isPublic,
+      includeSubtasks: project.includeSubtasks,
       workspaceId: project.workspaceId,
       backgroundVersion: project.backgroundVersion,
       columns,
@@ -496,18 +528,6 @@ async function getTasksPage(
       ),
     },
   };
-}
-
-function parseMetadata(raw: string | null): Record<string, unknown> | null {
-  if (!raw) return null;
-  try {
-    const value: unknown = JSON.parse(raw);
-    return value !== null && typeof value === "object" && !Array.isArray(value)
-      ? (value as Record<string, unknown>)
-      : null;
-  } catch {
-    return null;
-  }
 }
 
 export default function getTasks(

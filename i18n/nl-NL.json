@@ -153,8 +153,19 @@
 					"orchid": "Orchidee",
 					"sky": "Hemel"
 				},
-				"statusLoadError": "Project statuses couldn’t be loaded."
+				"statusLoadError": "Project statuses couldn’t be loaded.",
+				"statusChangedError": "De gekozen status is niet beschikbaar of is gewijzigd. Kies opnieuw een status.",
+				"retryChangeTitle": "Een nieuwe poging voor de subtaak starten?",
+				"retryChangeDescription": "De vorige subtaak is mogelijk al aangemaakt of wordt nog verwerkt. Een nieuwe poging kan een duplicaat maken. Controleer eerst het bord.",
+				"retryChangeConfirm": "Doorgaan met bewerken"
 			}
+		},
+		"plugins": {
+			"commandFailed": "Het commando van de plug-in is mislukt",
+			"failedToLoad": "Deze plug-in kon niet worden geladen",
+			"openTaskFailed": "Kan de taak niet openen",
+			"unavailable": "Deze weergave van de plug-in is niet beschikbaar",
+			"layoutPageTitle": "{{name}} / {{view}}"
 		},
 		"editor": {
 			"link": {
@@ -635,7 +646,6 @@
 			"selectViewMode": "Selecteer een weergavemodus",
 			"board": "Bord",
 			"list": "Lijst",
-			"gantt": "Gantt",
 			"priorityIcons": "Prioriteitspictogrammen",
 			"priorityIconsDescription": "Hoe taakprioriteit eruitziet op kaarten, rijen en in menu's.",
 			"priorityIconsMarks": "Streepjes",
@@ -651,7 +661,8 @@
 			"priority": "Prioriteit",
 			"projectBackgrounds": "Project backgrounds",
 			"projectBackgroundsDescription": "Toon de afbeelding die een project achter het bord instelt.",
-			"advancedTitle": "Geavanceerd"
+			"advancedTitle": "Geavanceerd",
+			"gantt": "Gantt"
 		},
 		"managedProfile": {
 			"note": "Beheerd door je organisatie.",
@@ -844,7 +855,8 @@
 			"connect": "Verbinden",
 			"configure": "Configureren",
 			"done": "Klaar",
-			"turnedOffByAdmin": "Turned off by an administrator"
+			"turnedOffByAdmin": "Turned off by an administrator",
+			"tangledSectionSubtitle": "Link Tangled branches to tasks and automate task status."
 		},
 		"projectVisibility": {
 			"pageTitle": "Projectzichtbaarheid",
@@ -1067,7 +1079,8 @@
 				"pr_opened": "Pull request geopend",
 				"pr_merged": "Pull request gemerged",
 				"issue_opened": "Issue geopend",
-				"issue_closed": "Issue gesloten"
+				"issue_closed": "Issue gesloten",
+				"issue_reopened": "Issue heropend"
 			},
 			"connectMore": "Koppel {{providers}} in <link>Integraties</link> om die ook te automatiseren.",
 			"dontMove": "Niet verplaatsen",
@@ -1131,7 +1144,7 @@
 			"webhookSecretHintOptional": "Kaneo ondertekent de verzoektekst wanneer er een geheim is ingesteld.",
 			"connectWebhook": "Webhook verbinden",
 			"eventPreferencesTitle": "Stuur mij meldingen over",
-			"eventPreferencesDescription": "Je krijgt nooit meldingen over je eigen reacties, vermeldingen en statuswijzigingen.",
+			"eventPreferencesDescription": "Je krijgt geen meldingen over je eigen toewijzingen, reacties, vermeldingen of statuswijzigingen.",
 			"eventTaskAssignments": "Toewijzingen",
 			"eventComments": "Reacties en vermeldingen",
 			"eventCommentsHint": "Nieuwe reacties op je taken, en iedereen die je @vermeldt.",
@@ -1166,7 +1179,7 @@
 			"toastRuleRemovedGeneric": "Werkruimte-meldingsregel verwijderd",
 			"channelNotConnected": "Niet verbonden",
 			"channelOff": "Uit",
-			"channelsDescription": "Meldingen worden altijd in Kaneo getoond. Verbind een kanaal om ze ook ergens anders te ontvangen.",
+			"channelsDescription": "Om meldingen buiten Kaneo te ontvangen, koppel je een kanaal en stel je hieronder je werkruimtes in.",
 			"channelsTitle": "Kanalen",
 			"configure": "Configureren",
 			"configureChannel": "{{channel}} configureren",
@@ -1210,7 +1223,7 @@
 			"stopSending": "Stoppen met versturen",
 			"stopSendingDescription": "Meldingen uit deze werkruimte worden dan alleen in Kaneo getoond.",
 			"stopSendingTitle": "Stoppen met versturen vanuit {{workspaceName}}?",
-			"workspacesDescription": "Kies welke werkruimtes en projecten je kanalen mogen gebruiken.",
+			"workspacesDescription": "Om meldingen buiten Kaneo te ontvangen, kies je kanalen en sla je voor elke werkruimte een regel op.",
 			"workspacesTitle": "Werkruimtes"
 		},
 		"workspaceRoles": {
@@ -1406,7 +1419,9 @@
 			"validation": {
 				"nameRequired": "Rolnaam is verplicht",
 				"nameExists": "Er bestaat al een rol met deze naam",
-				"permissionRequired": "Er moet minimaal één permissie geselecteerd zijn"
+				"permissionRequired": "Er moet minimaal één permissie geselecteerd zijn",
+				"nameTooLong": "Role name must be 64 characters or fewer",
+				"noCommas": "Role name may not contain commas"
 			},
 			"toast": {
 				"created": "Rol aangemaakt",
@@ -1495,7 +1510,9 @@
 			"validation": {
 				"botTokenInvalid": "Voer een geldig Telegram-bottoken in",
 				"chatIdRequired": "Chat-ID is verplicht",
-				"threadIdInvalid": "Voer een geldig topic-ID in"
+				"threadIdInvalid": "Voer een geldig topic-ID in",
+				"botTokenRequiredForServer": "Enter the bot token again to use a different server",
+				"serverUrlInvalid": "Enter a valid server URL, for example https://tg.example.com"
 			},
 			"toast": {
 				"saved": "Telegram-integratie succesvol opgeslagen",
@@ -1510,6 +1527,9 @@
 			"botTokenPlaceholder": "123456789:AAExampleBotToken",
 			"botTokenHint": "Maak een bot aan met BotFather en plak het token hier.",
 			"botTokenHintConfigured": "Huidig token: {{token}}",
+			"serverUrlHint": "Optional. Set this if you run your own Bot API server. Leave empty to use api.telegram.org.",
+			"serverUrlLabel": "Bot API server URL",
+			"serverUrlPlaceholder": "https://api.telegram.org",
 			"chatIdLabel": "Chat-ID",
 			"chatIdPlaceholder": "-1001234567890 of @team_updates",
 			"threadIdLabel": "Topic-ID",
@@ -1885,7 +1905,8 @@
 			"revokeConfirm": "Feed intrekken",
 			"revokeConfirmDescription": "Kalender-apps die deze link gebruiken, krijgen geen updates meer. Dit kan niet ongedaan worden gemaakt.",
 			"revokeConfirmTitle": "Deze feed intrekken?",
-			"revoking": "Intrekken…"
+			"revoking": "Intrekken…",
+			"projectLabel": "{{name}} (alleen dit project)"
 		},
 		"invitationEmailFailed": "Invitation saved, but email delivery failed. Check SMTP settings and resend the invitation.",
 		"billing": {
@@ -1988,6 +2009,43 @@
 				"title": "Bedankt voor je abonnement",
 				"description": "Betaling ontvangen. Het abonnement hieronder wordt bijgewerkt zodra die is bevestigd."
 			}
+		},
+		"workspacePlugins": {
+			"empty": {
+				"description": "Plug-ins worden door de instantiebeheerder toegevoegd in kaneo.config.ts. Zodra een plug-in is geïnstalleerd, verschijnt deze hier zodat werkruimtebeheerders hem kunnen inschakelen.",
+				"link": "Meer over plug-ins",
+				"title": "Geen plug-ins geïnstalleerd"
+			},
+			"enable": "{{name}} inschakelen",
+			"form": {
+				"none": "Geen",
+				"save": "Instellingen opslaan",
+				"secretCancel": "Annuleren",
+				"secretClear": "Wissen",
+				"secretConfigured": "Geconfigureerd",
+				"secretPlaceholder": "Voer een nieuwe waarde in",
+				"secretReplace": "Vervangen",
+				"secretUndo": "Ongedaan maken",
+				"secretWillClear": "Wordt gewist bij opslaan",
+				"selectPlaceholder": "Selecteer een optie"
+			},
+			"loadError": "Kan plug-ins niet laden. Vernieuw de pagina om het opnieuw te proberen.",
+			"pageTitle": "Instellingen voor plug-ins",
+			"status": {
+				"failed": "Laden mislukt",
+				"loaded": "Actief",
+				"loading": "Laden"
+			},
+			"subtitle": "Kies welke geïnstalleerde plug-ins deze werkruimte gebruikt en configureer ze.",
+			"title": "Plug-ins",
+			"toast": {
+				"disabled": "{{name}} uitgeschakeld",
+				"enabled": "{{name}} ingeschakeld",
+				"invalid": "Sommige instellingen vereisen aandacht",
+				"saved": "Instellingen van plug-in opgeslagen",
+				"updateError": "Kan de plug-in niet bijwerken"
+			},
+			"builtIn": "Ingebouwd"
 		},
 		"syncRules": {
 			"addLabel": "Add label",
@@ -2555,6 +2613,7 @@
 				"roleDeleted": "Role deleted",
 				"roleUpdated": "Role updated",
 				"instanceSettingsUpdated": "Updated instance settings",
+				"pluginDataPurged": "Plug-ingegevens verwijderd",
 				"webhookCreated": "Created webhook",
 				"webhookDeleted": "Deleted webhook",
 				"webhookSecretRotated": "Rotated webhook secret",
@@ -2820,7 +2879,7 @@
 			"registration": "Registration",
 			"registrationEnabled": "Open registration",
 			"requireEmailVerification": "Require email verification",
-			"requiresSmtp": "Requires SMTP",
+			"requiresSmtp": "SMTP vereist",
 			"signInProviders": "Sign-in providers",
 			"title": "Settings",
 			"toast": {
@@ -2871,6 +2930,43 @@
 			"title": "Webhooks",
 			"url": "URL",
 			"save": "Save"
+		},
+		"tangledIntegration": {
+			"active": "Enable this connection",
+			"baseUrl": "Tangled read API origin",
+			"branchPattern": "Branch naming pattern",
+			"connect": "Connect Tangled",
+			"disconnectDescription": "This removes the connection and its managed links. Manual links and tasks remain.",
+			"disconnectTitle": "Disconnect Tangled?",
+			"instructions": "Choose a spindle in Tangled, then create a signed webhook using the URL below. The Kaneo API must be publicly reachable without redirects. Pull request events are not linked automatically.",
+			"loadError": "Could not load the Tangled connection.",
+			"outcomeEmpty": "No Tangled deliveries have been processed yet.",
+			"outcomeError": "Could not load the latest delivery result.",
+			"outcomeLoading": "Loading the latest delivery result…",
+			"outcomes": {
+				"branchConflict": "The branch is linked to a different task. Review the existing link.",
+				"branchLinked": "A branch was linked to a task.",
+				"branchUnchanged": "The branch link is up to date.",
+				"branchUnmatched": "The branch name does not match this project's pattern.",
+				"prUnsupported": "Pull request events cannot be linked automatically yet.",
+				"repositoryChanged": "The repository identity changed. Verify and update the connection.",
+				"tagIgnored": "Tag updates are not linked to tasks.",
+				"taskNotFound": "No task matches the branch name.",
+				"upstreamFailed": "Could not read the current branch from Tangled. Check the read API and retry.",
+				"branchMissing": "The branch no longer exists. Scheduled reconciliation removes its link."
+			},
+			"removed": "Tangled connection removed",
+			"removeError": "Could not disconnect Tangled. Try again.",
+			"repositoryDid": "Repository DID",
+			"repositoryId": "Webhook repository identity (owner DID/name)",
+			"repositoryUrl": "Repository URL",
+			"retry": "Retry",
+			"saved": "Tangled connection saved",
+			"saveError": "Could not save the Tangled connection. Check the repository identity and read API, then retry.",
+			"secret": "Webhook secret",
+			"secretHint": "Leave the secret blank to keep the current secret. Use the same secret in Tangled.",
+			"webhookUrl": "Webhook URL",
+			"repositoryDidHint": "Disconnect and reconnect Tangled to change the repository DID."
 		},
 		"adminBranding": {
 			"form": {
@@ -2924,7 +3020,8 @@
 				"navigate": "Navigeren",
 				"open": "Openen",
 				"close": "Sluiten"
-			}
+			},
+			"plugins": "Plug-ins"
 		},
 		"sidebar": {
 			"projects": "Projecten",
@@ -2935,7 +3032,8 @@
 			"home": "Home",
 			"inbox": "Inbox",
 			"invitePeople": "Invite people",
-			"myTasks": "My tasks"
+			"myTasks": "My tasks",
+			"tasks": "Tasks"
 		},
 		"projectList": {
 			"viewProject": "Project bekijken",
@@ -3093,7 +3191,8 @@
 				"editorNumberedList": "Genummerde lijst",
 				"editorCodeBlock": "Codeblok",
 				"editorUndo": "Ongedaan maken",
-				"editorRedo": "Opnieuw"
+				"editorRedo": "Opnieuw",
+				"goToWorkspaceTasks": "Go to workspace tasks"
 			},
 			"title": "Sneltoetsen",
 			"searchPlaceholder": "Zoeken op actie of toets",
@@ -3176,7 +3275,8 @@
 			},
 			"due_date_reminder": {
 				"title": "Taak vervalt binnenkort",
-				"content": "{{taskTitle}} vervalt over {{leadTime}}"
+				"content": "{{taskTitle}} vervalt over {{leadTime}}",
+				"contentSoon": "De deadline voor {{taskTitle}} nadert"
 			},
 			"task_overdue": {
 				"title": "Taak te laat",
@@ -3324,11 +3424,33 @@
 			},
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}",
-			"commentedOnForge": "heeft gereageerd op {{forge}}"
+			"commentedOnForge": "heeft gereageerd op {{forge}}",
+			"deleted": "Reactie verwijderd",
+			"deleteDescription": "Deze reactie wordt permanent verwijderd.",
+			"deleteTitle": "Reactie verwijderen?",
+			"failedToDelete": "Verwijderen van reactie mislukt"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "heeft ‘{{field}}’ ingesteld op ‘{{to}}’",
+		"changedCustomField": "heeft ‘{{field}}’ gewijzigd van ‘{{from}}’ naar ‘{{to}}’",
+		"clearedCustomField": "heeft ‘{{field}}’ leeggemaakt (was ‘{{from}}’)",
+		"updatedCustomField": "heeft een aangepast veld bijgewerkt"
 	},
 	"tasks": {
+		"dateFilter": {
+			"startDate": "Startdatum",
+			"noDate": "Geen datum",
+			"condition": "Datumvoorwaarde",
+			"exact": "Exacte datum",
+			"range": "Datumbereik",
+			"before": "Vóór",
+			"after": "Na",
+			"apply": "Datumfilter toepassen",
+			"exactValue": "Op {{date}}",
+			"beforeValue": "Vóór {{date}}",
+			"afterValue": "Na {{date}}",
+			"rangeValue": "{{date}} – {{end}}"
+		},
 		"title": "Taken",
 		"status": {
 			"label": "Status",
@@ -3479,6 +3601,10 @@
 				"saving": "Saving…",
 				"saveFailed": "Changes could not be saved",
 				"retrySave": "Retry"
+			},
+			"description": {
+				"collapse": "Inklappen",
+				"showMore": "Meer tonen"
 			}
 		},
 		"entity": {
@@ -3517,7 +3643,20 @@
 			"deleteAction": "Taak verwijderen",
 			"completeAria": "Markeer subtaak als voltooid",
 			"progress": "{{completed}} van {{total}} subtaken voltooid",
-			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask."
+			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask.",
+			"removeChild": "Subtaak {{title}} ontkoppelen",
+			"removeParent": "Bovenliggende taak {{title}} ontkoppelen",
+			"unlink": "Ontkoppelen",
+			"unlinkError": "Taak ontkoppelen mislukt",
+			"addExisting": "Bestaande subtaak koppelen",
+			"chooseParent": "Bovenliggende taak koppelen",
+			"create": "Subtaak aanmaken",
+			"linkError": "Taak koppelen mislukt",
+			"loading": "Taken laden...",
+			"searchError": "Taken laden mislukt",
+			"searchPlaceholder": "Taken zoeken...",
+			"searchPrompt": "Typ om taken te zoeken",
+			"parentIndicator": "Subtaak van {{title}}"
 		},
 		"properties": {
 			"title": "Eigenschappen",
@@ -3608,10 +3747,7 @@
 		"backlog": {
 			"pageTitle": "Backlog van {{name}}",
 			"noTasksToMove": "Geen geplande taken om te verplaatsen",
-			"moveAllConfirm": "Alle {{count}} geplande taken verplaatsen naar Te Doen?",
-			"moveAllSuccess": "{{count}} taken verplaatst naar Te Doen",
 			"plan": "Plannen",
-			"moveAllTooltip": "Alles gepland naar Te Doen verplaatsen",
 			"moveAll": "Alles verplaatsen",
 			"addTask": "Taak toevoegen",
 			"sections": {
@@ -3623,7 +3759,12 @@
 				"dueThisWeek": "Deze week vervallen",
 				"dueNextWeek": "Volgende week vervallen",
 				"noDueDate": "Geen einddatum"
-			}
+			},
+			"moveAllToColumnConfirm": "Alle geplande taken ({{count}}) naar ‘{{column}}’ verplaatsen?",
+			"moveAllToColumnSuccess": "Taken verplaatst naar ‘{{column}}’ ({{count}})",
+			"moveAllToBoardTooltip": "Alle geplande taken naar het bord verplaatsen",
+			"noOpenColumn": "Voeg een open kolom met een unieke status aan het bord toe voordat je taken verplaatst.",
+			"moveAllChanged": "De backlog of de doelkolom is gewijzigd. Controleer de backlog en probeer het opnieuw."
 		},
 		"sort": {
 			"direction": "Richting",
@@ -3646,7 +3787,8 @@
 				"assignee": "Toegewezen persoon",
 				"dueDate": "Einddatum",
 				"labels": "Labels",
-				"sprint": "Sprint"
+				"sprint": "Sprint",
+				"project": "Project"
 			},
 			"operators": {
 				"isAnyOf": "is een van",
@@ -3660,7 +3802,11 @@
 			"allCustomFieldValues": "All values",
 			"noCustomFieldValues": "No custom field values",
 			"noValuesUsedYet": "No values used yet",
-			"allSprints": "Alle sprints"
+			"allSprints": "Alle sprints",
+			"moreMembers_one": "{{count}} more person",
+			"moreMembers_other": "{{count}} more people",
+			"quickFilterLabel": "Filter by assignee",
+			"unassigned": "Unassigned"
 		},
 		"gantt": {
 			"searchPlaceholder": "Zoek geplande tickets...",
@@ -3814,6 +3960,8 @@
 			}
 		},
 		"calendar": {
+			"wrapTaskTitles": "Wrap task titles",
+			"showAllTasks": "Show all tasks per day",
 			"dayTasksAriaLabel": "Alle taken voor {{date}} weergeven",
 			"moreTasks": "+{{count}} meer",
 			"nextMonth": "Volgende maand",
@@ -3883,7 +4031,9 @@
 			"showOnRows": "Tonen in rijen",
 			"checklistProgress": "Voortgang checklist",
 			"projectBackground": "Projectachtergrond",
-			"layout": "Indeling"
+			"layout": "Indeling",
+			"includeSubtasks": "Subtaken opnemen",
+			"useProjectDefault": "Projectstandaard gebruiken"
 		},
 		"filterBar": {
 			"label": "Actieve filters",
@@ -3927,6 +4077,21 @@
 			"startsOn": "Begint {{date}}",
 			"beforeStart": "{{date}} ligt vóór de startdatum",
 			"afterDue": "{{date}} ligt na de vervaldatum"
+		},
+		"timeTracking": {
+			"empty": "Nog geen tijd geregistreerd.",
+			"loadError": "Kan de tijdregistraties niet laden.",
+			"retry": "Opnieuw proberen",
+			"running": "Actief",
+			"start": "Timer starten",
+			"startError": "Kan de timer niet starten.",
+			"stop": "Timer stoppen",
+			"stopError": "Kan de timer niet stoppen.",
+			"title": "Tijdregistratie",
+			"unknownUser": "Onbekend",
+			"durationSeconds": "{{seconds, number}} s",
+			"durationMinutes": "{{minutes, number}} min",
+			"durationHoursMinutes": "{{hours, number}} u {{minutes, number}} min"
 		},
 		"sprints": {
 			"activeBadge": "Actief",
@@ -4146,6 +4311,19 @@
 			"manage": "Manage workspaces",
 			"otherWorkspaces": "Go to workspaces",
 			"title": "Workspace archived"
+		},
+		"tasks": {
+			"empty": "No open tasks",
+			"emptyDescription": "Tasks from every project you can see in this workspace show up here.",
+			"emptyFiltered": "No tasks match the current filters.",
+			"loadError": "Tasks couldn't be loaded.",
+			"moveFailed": "The task could not be moved.",
+			"moveNotAvailable": "{{project}} has no \"{{column}}\" column. Open the task to change its status.",
+			"pageTitle": "Tasks",
+			"retry": "Retry",
+			"showCompleted": "Show completed tasks",
+			"allWorkspaces": "All workspaces",
+			"truncated": "Showing {{shown}} of {{total}} tasks. Narrow the filters to see the rest."
 		}
 	},
 	"team": {
@@ -4661,6 +4839,8 @@
 			"signInRejected": "De server heeft het inloggen geweigerd.",
 			"tooManyRequests": "Te veel verzoeken. Wacht even.",
 			"unreachable": "Kan de server niet bereiken. Controleer je verbinding en het serveradres.",
+			"httpsRequired": "Gebruik een HTTPS-adres om veilig in te loggen.",
+			"unsupportedImage": "Deze afbeeldingsindeling wordt niet ondersteund. Kies een andere afbeelding.",
 			"uploadFailed": "Uploaden mislukt ({{status}})"
 		},
 		"home": {
@@ -4927,7 +5107,11 @@
 				"statusChanged": "heeft dit verplaatst van {{from}} naar {{to}}",
 				"taskUpdated": "heeft de taak bijgewerkt",
 				"titleChanged": "heeft de titel gewijzigd",
-				"unassigned": "heeft de toewijzing verwijderd"
+				"unassigned": "heeft de toewijzing verwijderd",
+				"customFieldSet": "heeft ‘{{field}}’ ingesteld op ‘{{to}}’",
+				"customFieldChanged": "heeft ‘{{field}}’ gewijzigd van ‘{{from}}’ naar ‘{{to}}’",
+				"customFieldCleared": "heeft ‘{{field}}’ leeggemaakt (was ‘{{from}}’)",
+				"customFieldUpdated": "heeft een aangepast veld bijgewerkt"
 			},
 			"assignedByActor": "{{actor}} heeft een taak aan jou toegewezen",
 			"assignedToTask": "“{{title}}” is aan jou toegewezen",
@@ -5137,7 +5321,8 @@
 				"synced": "Gesynchroniseerd",
 				"title": "Links",
 				"titleLabel": "Titel",
-				"url": "URL"
+				"url": "URL",
+				"openFailed": "Couldn’t open this link."
 			},
 			"menu": {
 				"delete": "Taak verwijderen",

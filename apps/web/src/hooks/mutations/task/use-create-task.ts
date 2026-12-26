@@ -1,9 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { invalidateMyWork } from "@/lib/invalidate-my-work";
+import { invalidateProjectFieldValues } from "@/lib/invalidate-project-field-values";
 import createTask, {
   type CreateTaskRequest,
 } from "@/fetchers/task/create-task";
 import { trackFirstTask } from "@/lib/analytics/activation";
+import { WORKSPACE_BOARD_KEY } from "@/lib/workspace-board/update-active-workspace-boards";
 
 function useCreateTask() {
   const queryClient = useQueryClient();
@@ -23,6 +25,8 @@ function useCreateTask() {
       sprintId,
       draftAssetIds,
       recurrence,
+      parentTaskId,
+      creationId,
     }: CreateTaskRequest) =>
       createTask(
         title,
@@ -38,21 +42,31 @@ function useCreateTask() {
         sprintId,
         draftAssetIds,
         recurrence,
+        parentTaskId,
+        creationId,
       ),
     onSuccess: (_data, variables) => {
       invalidateMyWork(queryClient);
+      queryClient.invalidateQueries({ queryKey: WORKSPACE_BOARD_KEY });
       void queryClient.invalidateQueries({ queryKey: ["projects"] });
       trackFirstTask();
       void queryClient.invalidateQueries({
         queryKey: ["tasks", variables.projectId],
       });
-      void queryClient.invalidateQueries({
-        queryKey: ["custom-field-values", variables.projectId],
-      });
+      invalidateProjectFieldValues(queryClient, variables.projectId);
       // A new bug lands in the active sprint, so sprint counters move too.
       void queryClient.invalidateQueries({
         queryKey: ["sprints", variables.projectId],
       });
+      if (variables.parentTaskId) {
+        void queryClient.invalidateQueries({
+          queryKey: ["task-relations", variables.parentTaskId],
+          refetchType: "all",
+        });
+        void queryClient.invalidateQueries({
+          queryKey: ["task-relations", "project", variables.projectId],
+        });
+      }
     },
   });
 }

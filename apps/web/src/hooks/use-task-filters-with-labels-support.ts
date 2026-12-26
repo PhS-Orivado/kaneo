@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from "react";
+import type { BoardFilters } from "@/lib/task-filters/board-filters";
 import { countActiveFilters } from "@/lib/task-filters/count-active-filters";
 import { filterProjectTasks } from "@/lib/task-filters/filter-project-tasks";
 import {
@@ -14,30 +15,34 @@ import type { ProjectWithTasks } from "@/types/project";
 import type Task from "@/types/task";
 import useGetCachedCustomFieldValues from "./queries/custom-field/use-get-all-custom-field-values-by-project";
 import useGetLabelsByWorkspace from "./queries/label/use-get-labels-by-workspace";
-import type { BoardFilters } from "./use-task-filters";
 import { useStoredState } from "./use-stored-state";
 
 const DEFAULT_FILTERS: BoardFilters = {
+  multiselectVersion: 2,
   status: null,
   priority: null,
   assignee: null,
   dueDate: null,
+  startDate: null,
   sprint: null,
   labels: null,
   customFields: null,
+  project: null,
   negated: null,
 };
 
 const NO_IGNORED_FILTERS: ReadonlyArray<keyof BoardFilters> = [];
 
-const FILTER_KEYS: Array<keyof BoardFilters> = [
+const FILTER_KEYS: Array<Exclude<keyof BoardFilters, "multiselectVersion">> = [
   "status",
   "priority",
   "assignee",
   "dueDate",
+  "startDate",
   "sprint",
   "labels",
   "customFields",
+  "project",
   "negated",
 ];
 
@@ -75,6 +80,8 @@ function normalizeFilters(raw: unknown): BoardFilters {
     }
   }
 
+  if (normalized.customFields && candidate.multiselectVersion !== 2)
+    delete normalized.multiselectVersion;
   return normalized;
 }
 
@@ -84,16 +91,31 @@ export function useTaskFiltersWithLabelsSupport(
   textQuery?: string,
   descriptionMatches?: ReadonlySet<string>,
   ignore: ReadonlyArray<keyof BoardFilters> = NO_IGNORED_FILTERS,
+  /**
+   * Cross-project views have no project to take labels from; they pass the
+   * labels of every workspace they cover.
+   */
+  crossProjectLabels?: readonly FilterLabel[],
 ) {
+  const [includeSubtasksOverride, setIncludeSubtasks] = useStoredState<
+    boolean | null
+  >(
+    projectId ? `kaneo:include-subtasks:${projectId}` : null,
+    (raw) => (typeof raw === "boolean" ? raw : null),
+    null,
+  );
+  const includeSubtasks =
+    includeSubtasksOverride ?? project?.includeSubtasks ?? true;
   const weekStartsOn = useUserPreferencesStore((state) => state.weekStartsOn);
   const [filters, setFilters] = useStoredState(
     projectId ? `kaneo:board-filters:${projectId}` : null,
     normalizeFilters,
     DEFAULT_FILTERS,
   );
-  const { data: workspaceLabels } = useGetLabelsByWorkspace(
+  const { data: projectLabels } = useGetLabelsByWorkspace(
     project?.workspaceId ?? "",
   );
+  const workspaceLabels = crossProjectLabels ?? projectLabels;
   const labels = useMemo(() => {
     if (!filters.labels?.length) return [];
     const byId = new Map<string, FilterLabel>(
@@ -158,13 +180,27 @@ export function useTaskFiltersWithLabelsSupport(
   ]);
 
   const filterTasks = useCallback(
-    (tasks: Task[]): Task[] => tasks.filter(createMatcher()),
-    [createMatcher],
+    (tasks: Task[]) => {
+      const matches = createMatcher();
+      return tasks.filter(
+        (task) => (includeSubtasks || !task.isSubtask) && matches(task),
+      );
+    },
+    [createMatcher, includeSubtasks],
   );
 
-  const filteredProject = useMemo(
+  // Hiding subtasks only removes their own rows. Nested rows still respect
+  // the other filters, which we only need to evaluate once per task.
+  const subtaskSource = useMemo(
     () => (project ? filterProjectTasks(project, createMatcher()) : null),
     [project, createMatcher],
+  );
+  const filteredProject = useMemo(
+    () =>
+      includeSubtasks || !subtaskSource
+        ? subtaskSource
+        : filterProjectTasks(subtaskSource, (task) => !task.isSubtask),
+    [includeSubtasks, subtaskSource],
   );
 
   const activeFilterCount = countActiveFilters(effectiveFilters);
@@ -207,7 +243,15 @@ export function useTaskFiltersWithLabelsSupport(
   };
 
   const toggleFilter = (
-    key: "status" | "priority" | "assignee" | "dueDate" | "sprint" | "labels",
+    key:
+      | "status"
+      | "priority"
+      | "assignee"
+      | "dueDate"
+      | "startDate"
+      | "sprint"
+      | "labels"
+      | "project",
     value: string,
   ) => {
     setFilters((prev) => {
@@ -253,6 +297,9 @@ export function useTaskFiltersWithLabelsSupport(
   };
 
   return {
+    includeSubtasks,
+    hasIncludeSubtasksOverride: includeSubtasksOverride !== null,
+    setIncludeSubtasks,
     customFieldValues: {
       ...customFieldValues,
       isLoading: !!effectiveFilters.customFields && customFieldValues.isLoading,
@@ -267,6 +314,7 @@ export function useTaskFiltersWithLabelsSupport(
     updateCustomFieldFilter,
     filterTasks,
     filteredProject,
+    subtaskSource,
     activeFilterCount,
     hasActiveFilters,
     clearFilters,

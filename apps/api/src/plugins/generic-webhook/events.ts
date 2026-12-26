@@ -275,7 +275,7 @@ export async function handleTaskCreated(
     "task.created",
     event.taskId,
     event.projectId,
-    event.userId,
+    event.currentUserId ?? null,
     {
       title: event.title,
       description: event.description,
@@ -363,7 +363,7 @@ export async function handleTaskDescriptionChanged(
   );
   if (!isEnabled(config, "taskDescriptionChanged")) return;
 
-  await sendEvent(
+  const sent = await sendEvent(
     config,
     "task.description_changed",
     event.taskId,
@@ -374,6 +374,7 @@ export async function handleTaskDescriptionChanged(
       newDescription: event.newDescription,
     },
   );
+  if (!sent) throw new Error("Webhook description notification failed");
 }
 
 export async function handleTaskCommentCreated(

@@ -352,7 +352,7 @@ describe("API integration: recurring tasks", () => {
     const occurrence = createNextOccurrence(task.id, null);
     await vi.waitFor(async () => {
       const { rows } = await db.execute(
-        sql`select 1 from pg_stat_activity where wait_event_type = 'Lock'`,
+        sql`select 1 from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'`,
       );
       if (!rows.length) throw new Error("The claim is not waiting yet");
     });
@@ -399,7 +399,7 @@ describe("API integration: recurring tasks", () => {
     const edit = setRule(weekly);
     await vi.waitFor(async () => {
       const { rows } = await db.execute(
-        sql`select 1 from pg_stat_activity where wait_event_type = 'Lock'`,
+        sql`select 1 from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'`,
       );
       if (!rows.length) throw new Error("The edit is not waiting yet");
     });
@@ -432,6 +432,43 @@ describe("API integration: recurring tasks", () => {
       }),
     ).toHaveLength(0);
   });
+
+  it.each(["linked", "task-only"])(
+    "keeps repeating while a workspace label with the %s assignment's name is pending deletion",
+    async (kind) => {
+      const { project, columns } = await seedProject();
+      const task = await seedTask(project.id, columns.done.id, {
+        status: "done",
+      });
+      const label = {
+        workspaceId: project.workspaceId,
+        name: "Reports",
+        color: "blue",
+      };
+      const [root] = await db
+        .insert(schema.labelTable)
+        .values(label)
+        .returning();
+      await db.insert(schema.labelTable).values({
+        ...label,
+        workspaceLabelId: kind === "linked" ? root.id : null,
+        taskId: task.id,
+      });
+      await db
+        .update(schema.labelTable)
+        .set({ deletionStartedAt: sql`timezone('UTC', clock_timestamp())` })
+        .where(eq(schema.labelTable.id, root.id));
+
+      const next = await createNextOccurrence(task.id, null);
+      expect(next).toMatchObject({ status: "to-do", recurrence: weekly });
+      expect(
+        await db.query.labelTable.findMany({
+          where: eq(schema.labelTable.taskId, next!.id),
+        }),
+      ).toEqual([]);
+      expect(await createNextOccurrence(task.id, null)).toBeNull();
+    },
+  );
 
   it("keeps repeating when a required field has no value", async () => {
     const { project, columns } = await seedProject();

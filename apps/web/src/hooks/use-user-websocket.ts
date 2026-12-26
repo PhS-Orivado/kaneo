@@ -10,6 +10,7 @@ import {
 } from "@/lib/evict-workspace-cache";
 import { authClient } from "@/lib/auth-client";
 import { reconcileProjectAccess } from "@/lib/reconcile-project-access";
+import { refreshParentIndicators } from "@/lib/refresh-parent-indicators";
 
 export function getUserWsUrl() {
   const base = getApiUrl("ws");
@@ -46,6 +47,7 @@ export function useUserWebSocket() {
     let retryDelay = BASE_DELAY;
     let retryTimeout: ReturnType<typeof setTimeout> | null = null;
     let pingInterval: ReturnType<typeof setInterval> | null = null;
+    let hasConnected = false;
 
     function clearPing() {
       if (pingInterval !== null) {
@@ -100,6 +102,10 @@ export function useUserWebSocket() {
 
       ws.onopen = () => {
         if (disposed || activeSocket !== ws) return;
+        if (hasConnected) {
+          void queryClient.invalidateQueries({ queryKey: ["plugins"] });
+        }
+        hasConnected = true;
         retryDelay = BASE_DELAY;
         clearPing();
         pingInterval = setInterval(() => {
@@ -178,6 +184,7 @@ export function useUserWebSocket() {
             message.workspaceId
           ) {
             const { workspaceId } = message;
+            void refreshParentIndicators(queryClient, workspaceId);
             for (const queryKey of [
               ["projects", workspaceId],
               ["assigned-tasks", workspaceId],
@@ -190,8 +197,31 @@ export function useUserWebSocket() {
               void queryClient.invalidateQueries({ queryKey });
             reconcileProjectAccess(queryClient, workspaceId, () => !disposed);
           }
+          if (
+            message.type === "WORKSPACE_LABELS_UPDATED" &&
+            typeof message.workspaceId === "string" &&
+            message.workspaceId
+          ) {
+            const queryKey = ["labels", message.workspaceId];
+            // Calendar pickers share the workspace prefix. Invalidation alone
+            // would reuse initial requests started before the label changed.
+            void queryClient.resetQueries({
+              queryKey,
+              predicate: ({ state }) =>
+                state.fetchStatus === "fetching" && state.data === undefined,
+            });
+            void queryClient.invalidateQueries({ queryKey });
+          }
           if (message.type === "NOTIFICATION_CREATED") {
             queryClient.invalidateQueries({ queryKey: ["notifications"] });
+          }
+          if (
+            message.type === "WORKSPACE_PLUGIN_UPDATED" &&
+            message.workspaceId
+          ) {
+            void queryClient.invalidateQueries({
+              queryKey: ["plugins", message.workspaceId],
+            });
           }
         } catch {
           // Ignore malformed messages

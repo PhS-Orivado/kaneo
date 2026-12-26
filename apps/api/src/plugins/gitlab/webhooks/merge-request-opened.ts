@@ -20,6 +20,7 @@ import { findAllIntegrationsByGitlabProject } from "../services/integration-look
 import { resolveMergeRequestTask } from "../services/resolve-merge-request-task";
 import type { GitlabWebhookProject, GitlabWebhookUser } from "../utils/payload";
 import { resolveTargetStatus } from "../utils/resolve-column";
+import { gitlabActor } from "../utils/webhook-actor";
 import { baseUrlFromProjectWebUrl } from "../utils/webhook-project";
 
 type MergeRequestOpenedPayload = {
@@ -177,7 +178,7 @@ export async function handleGitlabMergeRequestOpened(
       const targetStatus = await resolveTargetStatus(
         integration.projectId,
         "pr_opened",
-        config.statusTransitions?.onPROpen || "in-review",
+        null,
         database,
         integration,
       );
@@ -192,11 +193,12 @@ export async function handleGitlabMergeRequestOpened(
         wasDraft ||
         !(await isTaskInFinalState(currentTask, database));
 
-      if (currentTask.status !== targetStatus && canMove) {
+      if (targetStatus && currentTask.status !== targetStatus && canMove) {
         const statusResult = await updateTaskStatus(
           task.id,
           targetStatus,
           database,
+          gitlabActor(payload.user),
         );
         if (
           statusResult.applied &&
@@ -204,6 +206,7 @@ export async function handleGitlabMergeRequestOpened(
         ) {
           afterCommit(() =>
             publishEvent("task.status_changed", {
+              workspaceId: integration.project?.workspaceId,
               taskId: statusResult.after.id,
               projectId: statusResult.after.projectId,
               userId: null,

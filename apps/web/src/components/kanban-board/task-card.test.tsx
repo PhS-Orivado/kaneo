@@ -16,7 +16,7 @@ vi.mock("react-i18next", () => ({
   }),
   initReactI18next: { type: "3rdParty", init: vi.fn() },
 }));
-vi.mock("@/store/project", () => {
+vi.mock("@/hooks/queries/task/use-cached-project", () => {
   const state = {
     project: {
       id: "project",
@@ -28,11 +28,8 @@ vi.mock("@/store/project", () => {
     },
   };
   return {
-    default: Object.assign(
-      (selector?: (value: typeof state) => unknown) =>
-        selector ? selector(state) : state,
-      { getState: () => state },
-    ),
+    useCachedProject: (select?: (project: typeof state.project) => unknown) =>
+      select ? select(state.project) : state.project,
   };
 });
 vi.mock("@/store/user-preferences", () => ({
@@ -131,6 +128,13 @@ const task: Task = {
   labels: [{ id: "label", name: "Regression label", color: "red" }],
 };
 
+it("does not add a transform transition when sortable disables it", () => {
+  const view = render(<TaskCard task={task} />, { wrapper });
+  const card = view.container.querySelector<HTMLElement>("[data-task-id]");
+  expect(card).not.toBeNull();
+  expect(card?.style.transition).toBe("");
+});
+
 it("starts a drag when the card body is held", async () => {
   render(<TaskCard task={task} isFinalColumn={false} />, { wrapper });
   const title = screen.getByText("Open work");
@@ -201,4 +205,28 @@ it("keeps details in the rendered open column despite a final column sharing its
   view.rerender(<TaskCard task={task} isFinalColumn />);
   expect(screen.queryByText("Regression label")).not.toBeInTheDocument();
   expect(screen.getByText("Open work")).toBeVisible();
+});
+
+it("places parent and subtask indicators together on the card", () => {
+  render(
+    <TaskCard
+      task={{
+        ...task,
+        subtaskParents: [
+          { id: "parent", title: "Parent", projectId: "project" },
+        ],
+        subtaskCounts: { completed: 0, total: 1 },
+      }}
+      isFinalColumn={false}
+    />,
+    { wrapper },
+  );
+  const parent = screen.getByRole("button", {
+    name: "tasks:subtasks.parentIndicator",
+  });
+  const children = screen.getByRole("button", {
+    name: "tasks:subtasks.progress",
+  });
+  expect(parent.nextElementSibling).toBe(children);
+  expect(parent.parentElement).toHaveClass("flex", "flex-wrap");
 });

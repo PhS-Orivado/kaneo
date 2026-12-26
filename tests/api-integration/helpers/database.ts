@@ -4,6 +4,7 @@ import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Client } from "pg";
 import db from "../../../apps/api/src/database";
+import { drainEventWork } from "../../../apps/api/src/events/pending";
 
 const currentDir = dirname(fileURLToPath(import.meta.url));
 const migrationsFolder = resolve(currentDir, "../../../apps/api/drizzle");
@@ -96,6 +97,9 @@ async function listPublicTableNames(): Promise<string[]> {
 }
 
 export async function resetTestDatabase() {
+  // Notification handlers can still be reading several tables after a request
+  // returns. Let them finish before TRUNCATE takes exclusive locks.
+  await drainEventWork();
   await ensureTestDatabaseMigrated();
 
   const tableNames = await listPublicTableNames();
@@ -106,9 +110,25 @@ export async function resetTestDatabase() {
     );
   }
 
-  const formattedTableNames = tableNames.map(quoteIdentifier).join(", ");
+  const quotedTableNames = tableNames.map(quoteIdentifier);
 
-  await db.execute(
-    sql.raw(`TRUNCATE TABLE ${formattedTableNames} RESTART IDENTITY CASCADE`),
-  );
+  // TRUNCATE rewrites every table's files, about 70 ms per test, while deleting
+  // the few rows a test leaves takes about 1 ms. Lock first, as TRUNCATE does, so
+  // a write still in flight from the previous test cannot survive the reset. The
+  // replica role skips foreign keys, so order does not matter (needs superuser).
+  await db.transaction(async (tx) => {
+    await tx.execute(
+      sql.raw(
+        `LOCK TABLE ${quotedTableNames.join(", ")} IN ACCESS EXCLUSIVE MODE`,
+      ),
+    );
+    await tx.execute(
+      sql.raw(
+        [
+          "SET LOCAL session_replication_role = replica",
+          ...quotedTableNames.map((name) => `DELETE FROM ${name}`),
+        ].join("; "),
+      ),
+    );
+  });
 }

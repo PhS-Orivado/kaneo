@@ -57,6 +57,13 @@ const press = (
 };
 
 describe("shortcut registry", () => {
+  it("does not run global commands on Safari's composition-confirming keydown", () => {
+    const { handler } = add("c");
+    const event = press("c", "KeyC", { keyCode: 229 });
+    expect(handler).not.toHaveBeenCalled();
+    expect(event.defaultPrevented).toBe(false);
+  });
+
   it("runs single keys and prevents the default action", () => {
     const { handler } = add("c");
     const event = press("c", "KeyC");
@@ -193,5 +200,40 @@ describe("shortcut registry", () => {
       ["switchWorkspace", "w"],
       ["openProject", "p"],
     ]);
+  });
+
+  it("lists labelled shortcuts while they are registered", () => {
+    const notified = vi.fn();
+    registry.subscribe(notified);
+    const unregister = registry.register({
+      id: "plugin:gantt:timeline",
+      bindings: [parseBinding("v g")],
+      scope: "view",
+      listing: { label: "Timeline", keys: ["v g"], category: "views" },
+      handler: vi.fn(),
+    });
+    add("v x");
+
+    expect(registry.getListed()).toEqual([
+      {
+        id: "plugin:gantt:timeline",
+        label: "Timeline",
+        keys: ["v g"],
+        category: "views",
+      },
+    ]);
+    expect(notified).toHaveBeenCalled();
+
+    press("v", "KeyV");
+    expect(registry.getContinuations()).toEqual([
+      {
+        id: "plugin:gantt:timeline",
+        next: expect.objectContaining({ key: "g" }),
+        label: "Timeline",
+      },
+    ]);
+
+    unregister();
+    expect(registry.getListed()).toEqual([]);
   });
 });
