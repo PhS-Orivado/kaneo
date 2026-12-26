@@ -2982,7 +2982,8 @@
 			"home": "首頁",
 			"inbox": "收件匣",
 			"myTasks": "我的任務",
-			"invitePeople": "邀請成員"
+			"invitePeople": "邀請成員",
+			"tasks": "Tasks"
 		},
 		"projectList": {
 			"viewProject": "檢視專案",
@@ -3140,7 +3141,8 @@
 				"editorNumberedList": "編號清單",
 				"editorCodeBlock": "程式碼區塊",
 				"editorUndo": "復原",
-				"editorRedo": "重做"
+				"editorRedo": "重做",
+				"goToWorkspaceTasks": "Go to workspace tasks"
 			},
 			"title": "鍵盤快速鍵",
 			"searchPlaceholder": "依動作或按鍵搜尋",
@@ -3373,7 +3375,11 @@
 			"deleteTitle": "要刪除留言嗎？",
 			"failedToDelete": "刪除留言失敗"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "將「{{field}}」設為「{{to}}」",
+		"changedCustomField": "將「{{field}}」從「{{from}}」改為「{{to}}」",
+		"clearedCustomField": "清除了「{{field}}」的值（原為「{{from}}」）",
+		"updatedCustomField": "更新了自訂欄位"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3540,6 +3546,10 @@
 				"saving": "儲存中…",
 				"saveFailed": "無法儲存變更",
 				"retrySave": "重試"
+			},
+			"description": {
+				"collapse": "收合",
+				"showMore": "顯示更多"
 			}
 		},
 		"entity": {
@@ -3729,7 +3739,8 @@
 				"assignee": "負責人",
 				"dueDate": "截止日期",
 				"labels": "標籤",
-				"sprint": "衝刺"
+				"sprint": "衝刺",
+				"project": "Project"
 			},
 			"operators": {
 				"isAnyOf": "為以下任一",
@@ -3743,7 +3754,10 @@
 			"allCustomFieldValues": "所有值",
 			"noCustomFieldValues": "沒有自訂欄位值",
 			"noValuesUsedYet": "尚未使用任何值",
-			"allSprints": "所有衝刺"
+			"allSprints": "所有衝刺",
+			"moreMembers_other": "{{count}} more people",
+			"quickFilterLabel": "Filter by assignee",
+			"unassigned": "Unassigned"
 		},
 		"calendar": {
 			"wrapTaskTitles": "Wrap task titles",
@@ -4218,6 +4232,19 @@
 			"manage": "Manage workspaces",
 			"otherWorkspaces": "Go to workspaces",
 			"title": "Workspace archived"
+		},
+		"tasks": {
+			"empty": "No open tasks",
+			"emptyDescription": "Tasks from every project you can see in this workspace show up here.",
+			"emptyFiltered": "No tasks match the current filters.",
+			"loadError": "Tasks couldn't be loaded.",
+			"moveFailed": "The task could not be moved.",
+			"moveNotAvailable": "{{project}} has no \"{{column}}\" column. Open the task to change its status.",
+			"pageTitle": "Tasks",
+			"retry": "Retry",
+			"showCompleted": "Show completed tasks",
+			"allWorkspaces": "All workspaces",
+			"truncated": "Showing {{shown}} of {{total}} tasks. Narrow the filters to see the rest."
 		}
 	},
 	"team": {
@@ -4993,7 +5020,11 @@
 				"statusChanged": "將任務從 {{from}} 移至 {{to}}",
 				"taskUpdated": "更新了任務",
 				"titleChanged": "變更了標題",
-				"unassigned": "移除了負責人"
+				"unassigned": "移除了負責人",
+				"customFieldSet": "將「{{field}}」設為「{{to}}」",
+				"customFieldChanged": "將「{{field}}」從「{{from}}」改為「{{to}}」",
+				"customFieldCleared": "清除了「{{field}}」的值（原為「{{from}}」）",
+				"customFieldUpdated": "更新了自訂欄位"
 			},
 			"assignedByActor": "{{actor}} 指派了任務給你",
 			"assignedToTask": "你被指派了「{{title}}」",
