@@ -10,6 +10,7 @@ export function countActiveFilters(filters: BoardFilters) {
       "startDate",
       "sprint",
       "labels",
+      "project",
     ] as const
   ).filter((key) => (filters[key]?.length ?? 0) > 0).length;
   const customFieldCount = Object.values(filters.customFields ?? {}).filter(

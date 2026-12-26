@@ -8,5 +8,6 @@ export type BoardFilters = {
   labels: string[] | null;
   sprint: string[] | null;
   customFields: Record<string, string[]> | null;
+  project: string[] | null;
   negated?: string[] | null;
 };

@@ -4,6 +4,7 @@ import reorderTasks, { type TaskReorder } from "@/fetchers/task/reorder-tasks";
 import { rollbackBoardReorder } from "@/components/kanban-board/apply-reorder";
 import { invalidateMyWork } from "@/lib/invalidate-my-work";
 import { toast } from "@/lib/toast";
+import { WORKSPACE_BOARD_KEY } from "@/lib/workspace-board/update-active-workspace-boards";
 import type { ProjectWithTasks } from "@/types/project";
 
 export function useReorderTasks() {
@@ -19,6 +20,7 @@ export function useReorderTasks() {
       if (variables.tasks.some((task) => task.status !== undefined)) {
         invalidateMyWork(queryClient);
         void queryClient.invalidateQueries({ queryKey: ["projects"] });
+        void queryClient.invalidateQueries({ queryKey: WORKSPACE_BOARD_KEY });
       }
       for (const task of variables.tasks) {
         void queryClient.invalidateQueries({ queryKey: ["task", task.id] });

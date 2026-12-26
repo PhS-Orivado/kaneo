@@ -27,6 +27,7 @@ const DEFAULT_FILTERS: BoardFilters = {
   sprint: null,
   labels: null,
   customFields: null,
+  project: null,
   negated: null,
 };
 
@@ -41,6 +42,7 @@ const FILTER_KEYS: Array<Exclude<keyof BoardFilters, "multiselectVersion">> = [
   "sprint",
   "labels",
   "customFields",
+  "project",
   "negated",
 ];
 
@@ -89,6 +91,11 @@ export function useTaskFiltersWithLabelsSupport(
   textQuery?: string,
   descriptionMatches?: ReadonlySet<string>,
   ignore: ReadonlyArray<keyof BoardFilters> = NO_IGNORED_FILTERS,
+  /**
+   * Cross-project views have no project to take labels from; they pass the
+   * labels of every workspace they cover.
+   */
+  crossProjectLabels?: readonly FilterLabel[],
 ) {
   const [includeSubtasksOverride, setIncludeSubtasks] = useStoredState<
     boolean | null
@@ -105,9 +112,10 @@ export function useTaskFiltersWithLabelsSupport(
     normalizeFilters,
     DEFAULT_FILTERS,
   );
-  const { data: workspaceLabels } = useGetLabelsByWorkspace(
+  const { data: projectLabels } = useGetLabelsByWorkspace(
     project?.workspaceId ?? "",
   );
+  const workspaceLabels = crossProjectLabels ?? projectLabels;
   const labels = useMemo(() => {
     if (!filters.labels?.length) return [];
     const byId = new Map<string, FilterLabel>(
@@ -242,7 +250,8 @@ export function useTaskFiltersWithLabelsSupport(
       | "dueDate"
       | "startDate"
       | "sprint"
-      | "labels",
+      | "labels"
+      | "project",
     value: string,
   ) => {
     setFilters((prev) => {
