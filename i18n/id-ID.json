@@ -2982,7 +2982,8 @@
 			"home": "Home",
 			"inbox": "Inbox",
 			"invitePeople": "Invite people",
-			"myTasks": "My tasks"
+			"myTasks": "My tasks",
+			"tasks": "Tasks"
 		},
 		"projectList": {
 			"viewProject": "Lihat Proyek",
@@ -3140,7 +3141,8 @@
 				"editorNumberedList": "Daftar bernomor",
 				"editorCodeBlock": "Blok kode",
 				"editorUndo": "Urungkan",
-				"editorRedo": "Ulangi"
+				"editorRedo": "Ulangi",
+				"goToWorkspaceTasks": "Go to workspace tasks"
 			},
 			"title": "Pintasan Keyboard",
 			"searchPlaceholder": "Cari berdasarkan aksi atau tombol",
@@ -3373,7 +3375,11 @@
 			"deleteTitle": "Hapus komentar?",
 			"failedToDelete": "Gagal menghapus komentar"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "menetapkan “{{field}}” menjadi “{{to}}”",
+		"changedCustomField": "mengubah “{{field}}” dari “{{from}}” menjadi “{{to}}”",
+		"clearedCustomField": "mengosongkan “{{field}}” (sebelumnya “{{from}}”)",
+		"updatedCustomField": "memperbarui bidang kustom"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3540,6 +3546,10 @@
 				"saving": "Saving…",
 				"saveFailed": "Changes could not be saved",
 				"retrySave": "Retry"
+			},
+			"description": {
+				"collapse": "Ciutkan",
+				"showMore": "Tampilkan lebih banyak"
 			}
 		},
 		"entity": {
@@ -3729,7 +3739,8 @@
 				"assignee": "Penanggung jawab",
 				"dueDate": "Tenggat",
 				"labels": "Label",
-				"sprint": "Sprint"
+				"sprint": "Sprint",
+				"project": "Project"
 			},
 			"operators": {
 				"isAnyOf": "adalah salah satu dari",
@@ -3743,7 +3754,10 @@
 			"allCustomFieldValues": "All values",
 			"noCustomFieldValues": "No custom field values",
 			"noValuesUsedYet": "No values used yet",
-			"allSprints": "Semua sprint"
+			"allSprints": "Semua sprint",
+			"moreMembers_other": "{{count}} more people",
+			"quickFilterLabel": "Filter by assignee",
+			"unassigned": "Unassigned"
 		},
 		"gantt": {
 			"searchPlaceholder": "Cari tiket terjadwal...",
@@ -4218,6 +4232,19 @@
 			"manage": "Manage workspaces",
 			"otherWorkspaces": "Go to workspaces",
 			"title": "Workspace archived"
+		},
+		"tasks": {
+			"empty": "No open tasks",
+			"emptyDescription": "Tasks from every project you can see in this workspace show up here.",
+			"emptyFiltered": "No tasks match the current filters.",
+			"loadError": "Tasks couldn't be loaded.",
+			"moveFailed": "The task could not be moved.",
+			"moveNotAvailable": "{{project}} has no \"{{column}}\" column. Open the task to change its status.",
+			"pageTitle": "Tasks",
+			"retry": "Retry",
+			"showCompleted": "Show completed tasks",
+			"allWorkspaces": "All workspaces",
+			"truncated": "Showing {{shown}} of {{total}} tasks. Narrow the filters to see the rest."
 		}
 	},
 	"team": {
@@ -5073,7 +5100,11 @@
 				"renamed": "mengganti nama menjadi “{{title}}”",
 				"titleChanged": "mengubah judul",
 				"descriptionChanged": "memperbarui deskripsi",
-				"taskUpdated": "memperbarui tugas"
+				"taskUpdated": "memperbarui tugas",
+				"customFieldSet": "menetapkan “{{field}}” menjadi “{{to}}”",
+				"customFieldChanged": "mengubah “{{field}}” dari “{{from}}” menjadi “{{to}}”",
+				"customFieldCleared": "mengosongkan “{{field}}” (sebelumnya “{{from}}”)",
+				"customFieldUpdated": "memperbarui bidang kustom"
 			},
 			"taskCreated": "Tugas baru ditugaskan kepada Anda",
 			"assignedByActor": "{{actor}} menugaskan tugas kepada Anda",
