@@ -622,7 +622,8 @@
 			"home": "Home",
 			"inbox": "Inbox",
 			"invitePeople": "Invite people",
-			"myTasks": "My tasks"
+			"myTasks": "My tasks",
+			"tasks": "Tasks"
 		},
 		"projectList": {
 			"viewProject": "Zobacz projekt",
@@ -780,7 +781,8 @@
 				"editorNumberedList": "Lista numerowana",
 				"editorCodeBlock": "Blok kodu",
 				"editorUndo": "Cofnij",
-				"editorRedo": "Ponów"
+				"editorRedo": "Ponów",
+				"goToWorkspaceTasks": "Go to workspace tasks"
 			},
 			"title": "Skróty klawiszowe",
 			"searchPlaceholder": "Szukaj po akcji lub klawiszu",
@@ -1042,6 +1044,19 @@
 			"manage": "Manage workspaces",
 			"otherWorkspaces": "Go to workspaces",
 			"title": "Workspace archived"
+		},
+		"tasks": {
+			"empty": "No open tasks",
+			"emptyDescription": "Tasks from every project you can see in this workspace show up here.",
+			"emptyFiltered": "No tasks match the current filters.",
+			"loadError": "Tasks couldn't be loaded.",
+			"moveFailed": "The task could not be moved.",
+			"moveNotAvailable": "{{project}} has no \"{{column}}\" column. Open the task to change its status.",
+			"pageTitle": "Tasks",
+			"retry": "Retry",
+			"showCompleted": "Show completed tasks",
+			"allWorkspaces": "All workspaces",
+			"truncated": "Showing {{shown}} of {{total}} tasks. Narrow the filters to see the rest."
 		}
 	},
 	"team": {
@@ -1316,7 +1331,11 @@
 		"moved": "przeniósł(ęła) zadanie z \"{{from}}\" do \"{{to}}\"",
 		"setDueDate": "ustawił(a) termin na {{date}}",
 		"unassigned": "usunął(ęła) przypisanie zadania",
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "ustawił(a) pole „{{field}}” na „{{to}}”",
+		"changedCustomField": "zmienił(a) wartość pola „{{field}}” z „{{from}}” na „{{to}}”",
+		"clearedCustomField": "wyczyścił(a) pole „{{field}}” (wcześniej „{{from}}”)",
+		"updatedCustomField": "zaktualizował(a) pole niestandardowe"
 	},
 	"settings": {
 		"advancedSettings": "Ustawienia zaawansowane",
@@ -3905,12 +3924,19 @@
 				"labels": "Etykiety",
 				"priority": "Priorytet",
 				"status": "Status",
-				"sprint": "Sprint"
+				"sprint": "Sprint",
+				"project": "Project"
 			},
 			"allCustomFieldValues": "All values",
 			"noCustomFieldValues": "No custom field values",
 			"noValuesUsedYet": "No values used yet",
-			"allSprints": "Wszystkie sprinty"
+			"allSprints": "Wszystkie sprinty",
+			"moreMembers_few": "{{count}} more people",
+			"moreMembers_many": "{{count}} more people",
+			"moreMembers_one": "{{count}} more person",
+			"moreMembers_other": "{{count}} more people",
+			"quickFilterLabel": "Filter by assignee",
+			"unassigned": "Unassigned"
 		},
 		"bulk": {
 			"actions": "Akcje",
@@ -4092,7 +4118,11 @@
 			"noActivity": "Nie znaleziono aktywności",
 			"openInFullPage": "Otwórz na pełnej stronie",
 			"subtaskOf": "Podzadanie zadania",
-			"titlePlaceholder": "Kliknij, aby dodać tytuł"
+			"titlePlaceholder": "Kliknij, aby dodać tytuł",
+			"description": {
+				"collapse": "Zwiń",
+				"showMore": "Pokaż więcej"
+			}
 		},
 		"dueDate": {
 			"clear": "Wyczyść datę",
@@ -5329,7 +5359,11 @@
 				"renamed": "zmienił(a) nazwę na „{{title}}”",
 				"titleChanged": "zmienił(a) tytuł",
 				"descriptionChanged": "zaktualizował(a) opis",
-				"taskUpdated": "zaktualizował(a) zadanie"
+				"taskUpdated": "zaktualizował(a) zadanie",
+				"customFieldSet": "ustawił(a) pole „{{field}}” na „{{to}}”",
+				"customFieldChanged": "zmienił(a) wartość pola „{{field}}” z „{{from}}” na „{{to}}”",
+				"customFieldCleared": "wyczyścił(a) pole „{{field}}” (wcześniej „{{from}}”)",
+				"customFieldUpdated": "zaktualizował(a) pole niestandardowe"
 			},
 			"taskCreated": "Przypisano Ci nowe zadanie",
 			"assignedByActor": "{{actor}} przypisał(a) Ci zadanie",
