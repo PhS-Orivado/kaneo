@@ -4191,6 +4191,7 @@
 								"roleUpdated",
 								"roleDeleted",
 								"instanceSettingsUpdated",
+								"pluginDataPurged",
 								"webhookCreated",
 								"webhookUpdated",
 								"webhookDeleted",
@@ -7383,15 +7384,7 @@
 								"membersNote",
 								"membersNoteTrello",
 								"membersNoteJira",
-								"inviteMembers",
-								"sprintsDescription",
-								"sprintsLabel",
-								"usersCreateDescription",
-								"usersCreateLabel",
-								"usersDescription",
-								"usersInviteDescription",
-								"usersInviteLabel",
-								"usersLabel"
+								"inviteMembers"
 							]
 						},
 						"units": {
@@ -8189,8 +8182,7 @@
 						"counts",
 						"run",
 						"toast",
-						"entry",
-						"stages"
+						"entry"
 					]
 				},
 				"projectGeneral": {
@@ -11551,8 +11543,7 @@
 						"tokenTitle",
 						"webhookSecret",
 						"webhookSection",
-						"webhookUrl",
-						"addAnotherRepository"
+						"webhookUrl"
 					]
 				},
 				"shared": {
@@ -13007,6 +12998,9 @@
 						},
 						"invitePeople": {
 							"type": "string"
+						},
+						"tasks": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -13018,7 +13012,8 @@
 						"home",
 						"inbox",
 						"myTasks",
-						"invitePeople"
+						"invitePeople",
+						"tasks"
 					]
 				},
 				"projectList": {
@@ -13555,6 +13550,9 @@
 								},
 								"editorRedo": {
 									"type": "string"
+								},
+								"goToWorkspaceTasks": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -13571,6 +13569,7 @@
 								"goToHome",
 								"goToInbox",
 								"goToMyTasks",
+								"goToWorkspaceTasks",
 								"goToProjects",
 								"goToSettings",
 								"goToTasks",
@@ -14668,6 +14667,18 @@
 						"importedFrom",
 						"importedBy"
 					]
+				},
+				"setCustomField": {
+					"type": "string"
+				},
+				"changedCustomField": {
+					"type": "string"
+				},
+				"clearedCustomField": {
+					"type": "string"
+				},
+				"updatedCustomField": {
+					"type": "string"
 				}
 			},
 			"required": [
@@ -14679,6 +14690,10 @@
 				"clearedDueDate",
 				"setDueDate",
 				"changedDueDate",
+				"setCustomField",
+				"changedCustomField",
+				"clearedCustomField",
+				"updatedCustomField",
 				"changedTitle",
 				"moved",
 				"movedFromOtherProject",
@@ -14793,8 +14808,7 @@
 						"list",
 						"backlog",
 						"gantt",
-						"heading",
-						"sprints"
+						"heading"
 					]
 				},
 				"common": {
@@ -16188,6 +16202,9 @@
 								},
 								"sprint": {
 									"type": "string"
+								},
+								"project": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -16196,7 +16213,7 @@
 								"assignee",
 								"dueDate",
 								"labels",
-								"sprint"
+								"project"
 							]
 						},
 						"operators": {
@@ -16237,6 +16254,30 @@
 						},
 						"allSprints": {
 							"type": "string"
+						},
+						"unassigned": {
+							"type": "string"
+						},
+						"quickFilterLabel": {
+							"type": "string"
+						},
+						"moreMembers_one": {
+							"type": "string"
+						},
+						"moreMembers_zero": {
+							"type": "string"
+						},
+						"moreMembers_two": {
+							"type": "string"
+						},
+						"moreMembers_few": {
+							"type": "string"
+						},
+						"moreMembers_many": {
+							"type": "string"
+						},
+						"moreMembers_other": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -16244,6 +16285,8 @@
 						"noCustomFieldValues",
 						"allCustomFieldValues",
 						"subjects",
+						"unassigned",
+						"quickFilterLabel",
 						"operators"
 					]
 				},
@@ -17376,7 +17419,9 @@
 						"showOnRows",
 						"checklistProgress",
 						"projectBackground",
-						"layout"
+						"layout",
+						"includeSubtasks",
+						"useProjectDefault"
 					]
 				},
 				"filterBar": {
@@ -18769,6 +18814,58 @@
 						"otherWorkspaces",
 						"manage"
 					]
+				},
+				"tasks": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"pageTitle": {
+							"type": "string"
+						},
+						"showCompleted": {
+							"type": "string"
+						},
+						"allWorkspaces": {
+							"type": "string"
+						},
+						"empty": {
+							"type": "string"
+						},
+						"emptyDescription": {
+							"type": "string"
+						},
+						"emptyFiltered": {
+							"type": "string"
+						},
+						"loadError": {
+							"type": "string"
+						},
+						"retry": {
+							"type": "string"
+						},
+						"moveNotAvailable": {
+							"type": "string"
+						},
+						"moveFailed": {
+							"type": "string"
+						},
+						"truncated": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"pageTitle",
+						"showCompleted",
+						"allWorkspaces",
+						"empty",
+						"emptyDescription",
+						"emptyFiltered",
+						"loadError",
+						"retry",
+						"moveNotAvailable",
+						"moveFailed",
+						"truncated"
+					]
 				}
 			},
 			"required": [
@@ -18778,7 +18875,8 @@
 				"home",
 				"myWork",
 				"myTasks",
-				"archived"
+				"archived",
+				"tasks"
 			]
 		},
 		"team": {
@@ -22424,6 +22522,18 @@
 								},
 								"taskUpdated": {
 									"type": "string"
+								},
+								"customFieldSet": {
+									"type": "string"
+								},
+								"customFieldChanged": {
+									"type": "string"
+								},
+								"customFieldCleared": {
+									"type": "string"
+								},
+								"customFieldUpdated": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -22437,6 +22547,10 @@
 								"unassigned",
 								"dueDateSet",
 								"dueDateRemoved",
+								"customFieldSet",
+								"customFieldChanged",
+								"customFieldCleared",
+								"customFieldUpdated",
 								"renamed",
 								"titleChanged",
 								"descriptionChanged",
