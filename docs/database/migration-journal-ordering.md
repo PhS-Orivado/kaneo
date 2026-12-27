@@ -210,3 +210,25 @@ was verified to link unbroken: `0085`'s `prevId`
 `0084_reconcile_253_maintenance` (`1797178246224`), so journal monotonicity
 is preserved and existing databases apply the migration on the next API
 startup.
+
+## Upstream Sync Renumbering (2026-12-27)
+
+Upstream `usekaneo/kaneo` added a migration at journal index 83
+(`0083_calendar_due_dates`). This fork already owns indexes 77-85
+(the renumbered upstream migrations from 2026-11-29, 2026-11-30,
+2026-12-11, 2026-12-14 and 2026-12-26), so the new upstream migration was
+renumbered rather than taking the upstream numbering:
+
+| upstream tag | fork idx | fork tag | `when` (unchanged) |
+| --- | --- | --- | --- |
+| `0083_calendar_due_dates` | 86 | `0086_calendar_due_dates` | `1798256298200` |
+
+The SQL file and `meta/` snapshot were renamed to match
+(`apps/api/drizzle/0086_calendar_due_dates.sql`,
+`apps/api/drizzle/meta/0086_snapshot.json`), and the snapshot `prevId` chain
+was verified to link unbroken: `0086`'s `prevId`
+(`6e4c6458-f1c4-4dbf-a809-03d33563fbdf`) matches the fork's `0085` snapshot
+`id`. The `when` value (`1798256298200`) is higher than
+`0085_task_description_notifications` (`1798255257174`), so journal
+monotonicity is preserved and existing databases apply the migration on the
+next API startup.
