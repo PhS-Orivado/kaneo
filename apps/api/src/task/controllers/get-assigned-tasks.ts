@@ -21,7 +21,7 @@ import { priorityRank } from "../priority-rank";
 import { taskInFinalColumn } from "../task-in-final-column";
 
 // Home and My tasks render this list whole, so it stays one bounded page.
-export const ASSIGNED_TASKS_LIMIT = 100;
+const ASSIGNED_TASKS_LIMIT = 100;
 
 async function getAssignedTasks(
   workspaceId: string,
@@ -80,6 +80,7 @@ async function getAssignedTasks(
         statusIcon: statusColumn.icon,
         priority: taskTable.priority,
         dueDate: taskTable.dueDate,
+        dueDateTimeZone: taskTable.dueDateTimeZone,
         projectName: projectTable.name,
         projectSlug: projectTable.slug,
         projectIcon: projectTable.icon,
