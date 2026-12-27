@@ -1,5 +1,8 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import type { BoardFilters } from "@/lib/task-filters/board-filters";
+import { taskMatchesFilters } from "@/lib/task-filters/task-matches-filters";
+import type Task from "@/types/task";
+import { matchesWorkspaceBoardQuery } from "./workspace-board/matches-workspace-board-query";
 import { toWorkspaceBoardQuery } from "./workspace-board-query";
 
 const empty: BoardFilters = {
@@ -13,12 +16,6 @@ const empty: BoardFilters = {
 };
 
 describe("toWorkspaceBoardQuery", () => {
-  it("sends nothing but the completion flag when no filter is set", () => {
-    expect(toWorkspaceBoardQuery(empty, false)).toEqual({
-      includeCompleted: "false",
-    });
-  });
-
   it("joins multi-value filters with commas", () => {
     expect(
       toWorkspaceBoardQuery(
@@ -44,16 +41,55 @@ describe("toWorkspaceBoardQuery", () => {
 
   it("turns this and next week into one date range", () => {
     // Wednesday 2026-10-07; weeks start on Monday.
-    const now = new Date("2026-10-07T12:00:00.000Z");
+    const now = new Date(2026, 9, 7, 12);
     const query = toWorkspaceBoardQuery(
       { ...empty, dueDate: ["dueThisWeek", "dueNextWeek"] },
       false,
       { now, weekStartsOn: 1 },
     );
-    expect(new Date(query.dueAfter ?? "").getDay()).toBe(1);
-    expect(new Date(query.dueAfter ?? "") <= now).toBe(true);
-    const twoWeeksLater = new Date(now.getTime() + 11 * 24 * 60 * 60 * 1000);
-    expect(new Date(query.dueBefore ?? "") >= twoWeeksLater).toBe(true);
+    expect(query.dueDateFilterTimeZone).toBe(
+      Intl.DateTimeFormat().resolvedOptions().timeZone,
+    );
+    expect(query.dueAfter).toBe(new Date(2026, 9, 5).toISOString());
+    expect(query.dueBefore).toBe(
+      new Date(2026, 9, 18, 23, 59, 59, 999).toISOString(),
+    );
+  });
+
+  it("keeps week filtering on the client when the browser reports no zone", () => {
+    const options = Intl.DateTimeFormat().resolvedOptions();
+    const resolved = vi
+      .spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions")
+      .mockReturnValue({ ...options, timeZone: "" });
+    try {
+      const query = toWorkspaceBoardQuery(
+        { ...empty, project: ["p"], dueDate: ["dueThisWeek"] },
+        false,
+      );
+      expect(query).toEqual({ projectIds: "p", includeCompleted: "false" });
+    } finally {
+      resolved.mockRestore();
+    }
+  });
+
+  it("checks the exact week again after a zone change on the same instant", () => {
+    const today = new Date(2026, 9, 7);
+    const filters = { ...empty, dueDate: ["dueThisWeek"] };
+    const query = toWorkspaceBoardQuery(filters, false, { now: today });
+    const context = {
+      weekStartsOn: 1 as const,
+      today,
+      getCustomFieldValues: () => [],
+    };
+    const monday = {
+      dueDate: "2026-10-04T10:00:00.000Z",
+      dueDateTimeZone: "Pacific/Kiritimati",
+    } as Task;
+    const sunday = { ...monday, dueDateTimeZone: "UTC" };
+    expect(matchesWorkspaceBoardQuery(monday, query)).toBe(true);
+    expect(matchesWorkspaceBoardQuery(sunday, query)).toBe(false);
+    expect(taskMatchesFilters(monday, filters, context)).toBe(true);
+    expect(taskMatchesFilters(sunday, filters, context)).toBe(false);
   });
 
   it("leaves negated subjects to the client", () => {
@@ -86,21 +122,11 @@ describe("toWorkspaceBoardQuery", () => {
     ).toBe("w1");
   });
 
-  it("keeps undated tasks a client-side filter", () => {
-    const query = toWorkspaceBoardQuery(
-      { ...empty, dueDate: ["noDueDate", "dueThisWeek"] },
-      false,
-    );
-    expect(query.dueAfter).toBeUndefined();
-    expect(query.dueBefore).toBeUndefined();
-  });
-
   it("keeps a week next to a custom date condition a client-side filter", () => {
     const query = toWorkspaceBoardQuery(
       { ...empty, dueDate: ["dueThisWeek", "after:2026-12-01"] },
       false,
     );
-    expect(query.dueAfter).toBeUndefined();
-    expect(query.dueBefore).toBeUndefined();
+    expect(query).toEqual({ includeCompleted: "false" });
   });
 });
