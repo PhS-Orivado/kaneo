@@ -54,15 +54,19 @@ function board() {
   } as unknown as WorkspaceBoard;
 }
 
-function setup(cached: boolean) {
+function setup(cached: boolean, serverQuery = query) {
   const client = new QueryClient();
-  if (cached) client.setQueryData(key, board());
+  if (cached)
+    client.setQueryData(workspaceBoardQueryKey("w", serverQuery), board());
   const shown = board();
-  const { result } = renderHook(() => useWorkspaceTaskMove("w", query, shown), {
-    wrapper: ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={client}>{children}</QueryClientProvider>
-    ),
-  });
+  const { result } = renderHook(
+    () => useWorkspaceTaskMove("w", serverQuery, shown),
+    {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    },
+  );
   const task = shown.columns[0].tasks[0];
   const column = (slug: string) =>
     shown.columns.find(
@@ -81,15 +85,59 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-it("moves the card at once and sends the new status", () => {
-  const { client, move, task, column } = setup(true);
+it("moves the card at once and rolls it back if the new status is rejected", () => {
+  const { client, move, task, column } = setup(false);
+  const initial = board();
+  initial.columns[0].tasks = [{ ...task, dueDate: "2026-10-10" }];
+  initial.columns[1].tasks = [
+    { ...task, id: "b", status: "doing", dueDate: "2026-10-01" },
+    { ...task, id: "c", status: "doing", dueDate: null },
+  ];
+  client.setQueryData(key, initial);
   // Synchronously, so the drop animation measures the card's new place.
-  move(task, column("doing"));
-  expect(idsIn(client, "doing")).toEqual(["a"]);
+  move(initial.columns[0].tasks[0], column("doing"));
+  expect(idsIn(client, "todo")).toEqual([]);
+  expect(idsIn(client, "doing")).toEqual(["b", "a", "c"]);
+  const next = client.getQueryData<WorkspaceBoard>(key)!;
+  expect(next.columns[1].tasks[1].status).toBe("doing");
+  expect(initial.columns[0].tasks).toHaveLength(1);
   expect(m.mutate).toHaveBeenCalledWith(
     expect.objectContaining({ id: "a", status: "doing" }),
     expect.anything(),
   );
+
+  const { onError } = m.mutate.mock.calls[0][1] as { onError: () => void };
+  act(() => onError());
+  expect(idsIn(client, "todo")).toEqual(["a"]);
+  expect(idsIn(client, "doing")).toEqual(["b", "c"]);
+  expect(m.toastError).toHaveBeenCalledWith("workspace:tasks.moveFailed");
+});
+
+it("keeps the filtered board's due-day order while a move is pending", () => {
+  const filtered = {
+    ...query,
+    dueAfter: "2026-10-05T07:00:00Z",
+    dueDateFilterTimeZone: "America/Los_Angeles",
+  };
+  const filteredKey = workspaceBoardQueryKey("w", filtered);
+  const { client, move, task, column } = setup(false, filtered);
+  const initial = board();
+  const moved = {
+    ...task,
+    dueDate: "2026-10-06T03:00:00Z",
+    dueDateTimeZone: "America/Los_Angeles",
+  };
+  initial.columns[0].tasks = [moved];
+  initial.columns[1].tasks = [
+    { ...task, id: "b", status: "doing", dueDate: "2026-10-05T13:00:00Z" },
+  ];
+  client.setQueryData(filteredKey, initial);
+  move(moved, column("doing"));
+  expect(
+    client
+      .getQueryData<WorkspaceBoard>(filteredKey)
+      ?.columns[1].tasks.map((t) => t.id),
+  ).toEqual(["a", "b"]);
 });
 
 it("still sends the move while the board has no cached data", async () => {
@@ -107,14 +155,4 @@ it("refuses columns the task's project does not have", async () => {
   await act(() => move(task, column("qa")));
   expect(m.mutate).not.toHaveBeenCalled();
   expect(m.toastError).toHaveBeenCalledWith("workspace:tasks.moveNotAvailable");
-});
-
-it("puts the card back when the server refuses the move", async () => {
-  const { client, move, task, column } = setup(true);
-  await act(() => move(task, column("doing")));
-  const { onError } = m.mutate.mock.calls[0][1] as { onError: () => void };
-  act(() => onError());
-  expect(idsIn(client, "todo")).toEqual(["a"]);
-  expect(idsIn(client, "doing")).toEqual([]);
-  expect(m.toastError).toHaveBeenCalledWith("workspace:tasks.moveFailed");
 });
