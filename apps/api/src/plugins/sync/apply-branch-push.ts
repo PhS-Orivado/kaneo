@@ -82,6 +82,7 @@ export async function applyBranchPush(
         "branch_push",
         null,
         database,
+        integration,
       );
       if (
         target &&

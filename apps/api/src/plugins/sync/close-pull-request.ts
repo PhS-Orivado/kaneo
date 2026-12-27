@@ -100,6 +100,7 @@ export async function closePullRequest(
           "pr_merged",
           null,
           db,
+          integration,
         );
         if (!target) return;
         const result = await updateTaskStatus(taskId, target, db, actor);

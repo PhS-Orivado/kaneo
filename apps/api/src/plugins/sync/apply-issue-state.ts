@@ -93,6 +93,7 @@ export async function applyIssueState(
             event,
             null,
             db,
+            integration,
           );
           if (target) {
             const result = await updateTaskStatus(task.id, target, db, actor);

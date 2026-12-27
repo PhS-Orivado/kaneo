@@ -151,6 +151,7 @@ export async function openPullRequest(
         "pr_opened",
         null,
         database,
+        integration,
       );
       if (!target || task.status === target) return;
       const result = await updateTaskStatus(taskId, target, database, actor);
