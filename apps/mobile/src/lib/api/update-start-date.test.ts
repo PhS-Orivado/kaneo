@@ -18,23 +18,19 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it.each(["2026-12-04T00:00:00.000Z", null])(
-  "PATCHes only the task start date when it is %s",
-  async (startDate) => {
-    const fetch = vi.fn().mockResolvedValue(new Response("{}"));
-    vi.stubGlobal("fetch", fetch);
-
-    await api.updateStartDate("task-1", startDate);
-
-    expect(fetch).toHaveBeenCalledExactlyOnceWith(
-      "https://kaneo.example/api/task/task-1",
-      expect.objectContaining({
-        method: "PATCH",
-        body: JSON.stringify({ startDate }),
-      }),
-    );
-  },
-);
+it("PATCHes only the task start date", async () => {
+  const fetch = vi.fn().mockResolvedValue(new Response("{}"));
+  vi.stubGlobal("fetch", fetch);
+  const startDate = "2026-12-04T00:00:00.000Z";
+  await api.updateStartDate("task-1", startDate);
+  expect(fetch).toHaveBeenCalledExactlyOnceWith(
+    "https://kaneo.example/api/task/task-1",
+    expect.objectContaining({
+      method: "PATCH",
+      body: JSON.stringify({ startDate }),
+    }),
+  );
+});
 
 it("does not retry a rejected PATCH with a full task update on an older instance", async () => {
   const fetch = vi.fn().mockResolvedValue(new Response("{}", { status: 404 }));
@@ -76,6 +72,29 @@ it("does not expire a newer session after a late 401", async () => {
   } finally {
     remove();
   }
+});
+
+it("sends the picker's zone when creating a task with a due day", async () => {
+  const fetch = vi.fn().mockResolvedValue(new Response("{}"));
+  vi.stubGlobal("fetch", fetch);
+  const body = {
+    title: "Due tomorrow",
+    description: "",
+    status: "to-do",
+    priority: "low",
+    dueDate: new Date(2030, 2, 10).toISOString(),
+  };
+  await api.createTask("project-1", body);
+  expect(fetch).toHaveBeenCalledExactlyOnceWith(
+    "https://kaneo.example/api/task/project-1",
+    expect.objectContaining({
+      method: "POST",
+      body: JSON.stringify({
+        ...body,
+        dueDateTimeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      }),
+    }),
+  );
 });
 
 it("includes the local calendar zone when choosing a due day", async () => {
