@@ -31,10 +31,7 @@ import {
   hasWorkspacePermission,
   requireWorkspacePermission,
 } from "../utils/require-workspace-permission";
-import {
-  validateAndParseDate,
-  validateDateRange,
-} from "../utils/validate-dates";
+import { validateAndParseDate } from "../utils/validate-dates";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import bulkUpdateTasks from "./controllers/bulk-update-tasks";
 import createTask from "./controllers/create-task";
@@ -73,6 +70,7 @@ import {
   getDescriptionPage,
 } from "./description-pages";
 import "./recurrence/subscribe";
+import { parseDueDate } from "./parse-due-date";
 import {
   assignedTasksSchema,
   boardSchema,
@@ -170,7 +168,7 @@ const listTasksRoute = createRoute({
   tags: ["Tasks"],
   summary: "List tasks",
   description:
-    "Get a project's board: its columns, each with the tasks in it, plus the archived and planned buckets. Responses always contain at most 100 tasks (50 by default). Continue through pagination.totalPages for the whole board, and for each task page follow relatedPage through pagination.relatedTotalPages for all labels, links and column metadata. Filters and sorting apply before pagination. Descriptions larger than 64 KiB are omitted with descriptionDeferred=true; read the task detail or description pages for full text.",
+    "Get a project's board: its columns, each with the tasks in it, plus the archived and planned buckets. Responses always contain at most 100 tasks (50 by default). Continue through pagination.totalPages for the whole board, and for each task page follow relatedPage through pagination.relatedTotalPages for all labels, links and column metadata. Filters and sorting apply before pagination. Task descriptions larger than 64 KiB are always omitted. Set includeDescriptions=false to omit smaller ones too. When descriptionDeferred=true, read the task detail or description pages for the full text.",
   middleware: [
     workspaceAccess.fromProject("projectId"),
     requireWorkspacePermission({ project: ["read"], task: ["read"] }),
@@ -178,6 +176,7 @@ const listTasksRoute = createRoute({
   request: { params: projectIdParam, query: listTasksQuery },
   responses: {
     200: jsonResponse("The project board", boardSchema),
+    400: errorResponse("Invalid pagination, filters, or description option"),
     503: errorResponse("Task list request timed out"),
     403: errorResponse("No access to the project, or missing read permission"),
     404: errorResponse("Project not found"),
@@ -463,7 +462,7 @@ const updateTaskRoute = createRoute({
   tags: ["Tasks"],
   summary: "Update task",
   description:
-    "Replace every field of a task. Use the single-field routes for narrower edits.",
+    "Replace every field of a task. Repeating the saved due timestamp without a time zone preserves its calendar zone. Use the single-field routes for narrower edits.",
   middleware: [
     workspaceAccess.fromTask(),
     requireWorkspacePermission({ task: ["update"] }),
@@ -693,7 +692,8 @@ const updateTaskDueDateRoute = createRoute({
   path: "/due-date/{id}",
   tags: ["Tasks"],
   summary: "Update task due date",
-  description: "Set or clear a task's due date.",
+  description:
+    "Send a date or timestamp to set the due date. Omit both date and time zone to clear it.",
   middleware: [
     workspaceAccess.fromTask(),
     requireWorkspacePermission({ task: ["update"] }),
@@ -877,7 +877,7 @@ const descriptionPageRoute = createRoute({
   tags: ["Tasks"],
   summary: "Read a description page",
   middleware: [
-    workspaceAccess.fromTaskId("id"),
+    workspaceAccess.fromTask(),
     requireWorkspacePermission({ task: ["read"] }),
   ] as const,
   request: { params: taskParam, query: descriptionPageQuery },
@@ -1027,6 +1027,7 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       description,
       startDate,
       dueDate,
+      dueDateTimeZone,
       priority,
       status,
       type,
@@ -1052,12 +1053,6 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       startDate !== undefined
         ? validateAndParseDate(startDate, "startDate")
         : undefined;
-    const parsedDueDate =
-      dueDate !== undefined
-        ? validateAndParseDate(dueDate, "dueDate")
-        : undefined;
-
-    validateDateRange(parsedStartDate, parsedDueDate);
 
     const task = await createTask({
       projectId,
@@ -1066,7 +1061,7 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       title,
       description,
       startDate: parsedStartDate,
-      dueDate: parsedDueDate,
+      ...parseDueDate(dueDate, dueDateTimeZone),
       priority,
       status,
       recurrence,
@@ -1137,6 +1132,7 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       description,
       startDate,
       dueDate,
+      dueDateTimeZone,
       priority,
       status,
       projectId,
@@ -1150,19 +1146,15 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       startDate !== undefined
         ? validateAndParseDate(startDate, "startDate")
         : undefined;
-    const parsedDueDate =
-      dueDate !== undefined
-        ? validateAndParseDate(dueDate, "dueDate")
-        : undefined;
 
-    validateDateRange(parsedStartDate, parsedDueDate);
-
+    const parsedDue = parseDueDate(dueDate, dueDateTimeZone);
     const task = await updateTask({
       id,
       title,
       status,
       startDate: parsedStartDate,
-      dueDate: parsedDueDate,
+      dueDate: parsedDue.dueDate,
+      dueDateTimeZone: parsedDue.dueDateTimeZone ?? dueDateTimeZone,
       projectId,
       description,
       priority,
@@ -1251,8 +1243,7 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
 
     const task = await updateTaskDueDate({
       id,
-      dueDateTimeZone,
-      dueDate: dueDate ? validateAndParseDate(dueDate, "dueDate") : null,
+      ...parseDueDate(dueDate || null, dueDateTimeZone),
       currentUserId,
     });
 

@@ -5,9 +5,7 @@ import {
   desc,
   eq,
   getTableColumns,
-  gte,
   inArray,
-  lte,
   type SQL,
   type SQLWrapper,
   sql,
@@ -32,6 +30,7 @@ import {
   projectDescriptionDeferred,
 } from "../description-pages";
 import { parseLinkMetadata } from "../parse-link-metadata";
+import { dueDateConditions, dueDateForQuery } from "../due-date-query";
 import { priorityRank } from "../priority-rank";
 import { subtaskIsCompleted } from "../task-is-completed";
 import { isSubtask } from "../is-subtask";
@@ -43,6 +42,8 @@ export type GetTasksOptions = {
   assigneeId?: string;
   dueAfter?: string;
   dueBefore?: string;
+  dueDateFilterTimeZone?: string;
+  includeDescriptions?: boolean;
   limit?: number;
   page?: number;
   relatedPage?: number;
@@ -58,14 +59,14 @@ export type GetTasksOptions = {
   status?: string;
 };
 
-function sortValue(sortBy: GetTasksOptions["sortBy"]): SQLWrapper {
-  switch (sortBy) {
+function sortValue(options: GetTasksOptions): SQLWrapper {
+  switch (options.sortBy) {
     case "createdAt":
       return taskTable.createdAt;
     case "priority":
       return priorityRank;
     case "dueDate":
-      return taskTable.dueDate;
+      return dueDateForQuery(options.dueDateFilterTimeZone);
     case "title":
       return taskTable.title;
     case "number":
@@ -73,12 +74,6 @@ function sortValue(sortBy: GetTasksOptions["sortBy"]): SQLWrapper {
     default:
       return taskTable.position;
   }
-}
-function buildOrderBy(
-  sortBy: GetTasksOptions["sortBy"],
-  sortOrder: GetTasksOptions["sortOrder"],
-): SQL {
-  return (sortOrder === "desc" ? desc : asc)(sortValue(sortBy));
 }
 
 function boardRevision(
@@ -129,13 +124,13 @@ async function getTasksPage(
     conditions.push(eq(taskTable.userId, options.assigneeId));
   }
 
-  if (options.dueBefore) {
-    conditions.push(lte(taskTable.dueDate, new Date(options.dueBefore)));
-  }
-
-  if (options.dueAfter) {
-    conditions.push(gte(taskTable.dueDate, new Date(options.dueAfter)));
-  }
+  conditions.push(
+    ...dueDateConditions(
+      options.dueAfter ? new Date(options.dueAfter) : undefined,
+      options.dueBefore ? new Date(options.dueBefore) : undefined,
+      options.dueDateFilterTimeZone,
+    ),
+  );
 
   const whereClause = and(...conditions);
   const page = options.page && options.page > 0 ? options.page : 1;
@@ -146,17 +141,18 @@ async function getTasksPage(
   const relatedPageSize = 100;
   const relatedOffset = (relatedPage - 1) * relatedPageSize;
 
-  const orderByClause = buildOrderBy(
-    options.sortBy ?? "position",
-    options.sortOrder ?? "asc",
-  );
+  const sort = sortValue(options);
+  const taskOrder = [
+    (options.sortOrder === "desc" ? desc : asc)(sort),
+    asc(taskTable.id),
+  ];
 
   const taskCountQuery = db
     .select({
       count: sql<number>`count(*)`,
       revision: boardRevision(options.publicOnly, [
         taskTable.id,
-        sortValue(options.sortBy),
+        sort,
         taskTable.status,
         // Row versions detect content edits without hashing large descriptions.
         sql`${taskTable}.xmin::text`,
@@ -173,6 +169,16 @@ async function getTasksPage(
   ).where(whereClause);
 
   const total = Number(taskCount?.count ?? 0);
+
+  // Keep card data out of the page sort. The joins can reorder the selected IDs.
+  const pageIds = db
+    .select({ id: taskTable.id })
+    .from(taskTable)
+    .where(whereClause)
+    .orderBy(...taskOrder)
+    .limit(pageSize)
+    .offset(offset)
+    .as("page_ids");
 
   // Legacy statuses can name more than one column. Prefer the saved link.
   // With no valid link, choose one open column before a final one.
@@ -191,6 +197,8 @@ async function getTasksPage(
       asc(columnTable.id),
     )
     .limit(1);
+  const omitDescriptions =
+    !options.publicOnly && options.includeDescriptions === false;
   const taskSelection = {
     boardColumnId: sql<string | null>`case
       when ${taskTable.status} in ('planned', 'archived') then null
@@ -199,14 +207,17 @@ async function getTasksPage(
     isSubtask: options.publicOnly ? sql<boolean>`false` : isSubtask,
     title: taskTable.title,
     number: taskTable.number,
-    description: boardDescription,
-    descriptionDeferred,
+    description: omitDescriptions ? sql<null>`null::text` : boardDescription,
+    descriptionDeferred: omitDescriptions
+      ? sql<boolean>`coalesce(octet_length(${taskTable.description}) > 0, false)`
+      : descriptionDeferred,
     status: taskTable.status,
     priority: taskTable.priority,
     sprintId: taskTable.sprintId,
     type: taskTable.type,
     startDate: taskTable.startDate,
     dueDate: taskTable.dueDate,
+    dueDateTimeZone: taskTable.dueDateTimeZone,
     recurrence: taskTable.recurrence,
     position: taskTable.position,
     createdAt: taskTable.createdAt,
@@ -217,9 +228,13 @@ async function getTasksPage(
     projectId: taskTable.projectId,
   };
 
-  const query = db
-    .select(taskSelection)
-    .from(taskTable)
+  const query = db.select(taskSelection).from(taskTable);
+  // When every match fits, avoid looking up the same tasks a second time.
+  const paginatedTasks = await (
+    total <= pageSize
+      ? query.where(whereClause).limit(pageSize).offset(offset)
+      : query.innerJoin(pageIds, eq(taskTable.id, pageIds.id))
+  )
     .leftJoin(
       columnTable,
       and(
@@ -229,11 +244,7 @@ async function getTasksPage(
       ),
     )
     .leftJoin(userTable, eq(taskTable.userId, userTable.id))
-    .leftJoin(projectTable, eq(taskTable.projectId, projectTable.id))
-    .where(whereClause)
-    .orderBy(orderByClause, asc(taskTable.id));
-
-  const paginatedTasks = await query.limit(pageSize).offset(offset);
+    .orderBy(...taskOrder);
 
   const taskIds = paginatedTasks.map((task) => task.id);
 
