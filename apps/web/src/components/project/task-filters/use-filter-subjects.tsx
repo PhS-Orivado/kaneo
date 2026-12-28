@@ -20,7 +20,6 @@ import { DUE_DATE_OPTIONS } from "@/lib/task-filters/due-date-options";
 import { customFieldSubjectId } from "@/lib/task-filters/filter-subject-id";
 import {
   groupLabels,
-  isLabelGroupSelected,
   labelGroupKey,
   toggleLabelGroup,
 } from "@/lib/task-filters/label-groups";
@@ -122,10 +121,11 @@ export function useFilterSubjects({
     });
   };
 
-  const labelGroups = groupLabels(options.labels);
-  const groupIdByLabel = new Map(
-    labelGroups.map((group) => [labelGroupKey(group), group.id]),
+  const { groupsByKey, selectedGroupIds } = groupLabels(
+    options.labels,
+    filters.labels,
   );
+  const labelGroups = [...groupsByKey.values()];
   const counts = {
     status: countValues(tasks, (task) => [task.status]),
     assignee: countValues(tasks, (task) => [
@@ -134,8 +134,8 @@ export function useFilterSubjects({
     project: countValues(tasks, (task) => [task.projectId]),
     priority: countValues(tasks, (task) => [task.priority]),
     labels: countValues(tasks, (task) =>
-      (task.labels ?? []).map((label) =>
-        groupIdByLabel.get(labelGroupKey(label)),
+      (task.labels ?? []).map(
+        (label) => groupsByKey.get(labelGroupKey(label))?.id,
       ),
     ),
     sprint: countValues(tasks, (task) => [task.sprintId]),
@@ -213,11 +213,7 @@ export function useFilterSubjects({
           icon: <LabelFilterDot color={group.color} />,
           count: counts.labels[group.id],
         })),
-        selected: labelGroups
-          .filter((group) =>
-            isLabelGroupSelected(options.labels, group, filters.labels),
-          )
-          .map((group) => group.id),
+        selected: selectedGroupIds,
         onToggle: (value) => {
           const group = labelGroups.find((item) => item.id === value);
           if (!group) return;

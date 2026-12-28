@@ -22,10 +22,10 @@ export function LabelsSettings() {
   const canUpdate = canUpdateLabels();
   const canDelete = canDeleteLabels();
   const workspaceId = workspace?.id ?? "";
-  const labelsQuery = useGetLabelsByWorkspace(workspaceId);
-  const workspaceLabels = (labelsQuery.data ?? []).filter(
-    (label) => !label.taskId,
-  );
+  const labelsQuery = useGetLabelsByWorkspace(workspaceId, {
+    definitionsOnly: true,
+  });
+  const workspaceLabels = labelsQuery.data ?? [];
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingLabel, setEditingLabel] = useState<WorkspaceLabel | null>(null);
