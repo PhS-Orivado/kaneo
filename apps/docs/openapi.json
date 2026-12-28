@@ -219,7 +219,7 @@
           },
           "descriptionDeferred": {
             "type": "boolean",
-            "description": "True when the list omits a large description; load the task detail or description pages to read it. Do not replace stored text with this null summary."
+            "description": "True when the board omits nonempty text. Read the task detail or description pages for the full text. Do not replace stored text with this null summary."
           },
           "status": {
             "type": "string"
@@ -241,6 +241,13 @@
               "null"
             ],
             "format": "date-time"
+          },
+          "dueDateTimeZone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Time zone of the selected due day. Read dueDate in this zone to display the calendar date. Null for timestamps with no recorded zone."
           },
           "recurrence": {
             "anyOf": [
@@ -415,7 +422,7 @@
           },
           "timeZone": {
             "type": "string",
-            "description": "IANA time zone used to keep the next due date on the same local day and time."
+            "description": "IANA fallback time zone for tasks without a recorded due day zone. Otherwise the next date follows the selected due date's zone."
           }
         },
         "required": [
@@ -1041,7 +1048,14 @@
               "null"
             ],
             "format": "date-time",
-            "description": "The soonest due date among the project's open tasks."
+            "description": "The soonest due date among the project's tasks."
+          },
+          "dueDateTimeZone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Time zone of the selected due day. Read dueDate in this zone to display the calendar date. Null for timestamps with no recorded zone."
           }
         },
         "required": [
@@ -1207,6 +1221,13 @@
               "null"
             ],
             "format": "date-time"
+          },
+          "dueDateTimeZone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Time zone of the selected due day. Read dueDate in this zone to display the calendar date. Null for timestamps with no recorded zone."
           },
           "projectName": {
             "type": "string"
@@ -1617,6 +1638,13 @@
             ],
             "format": "date-time"
           },
+          "dueDateTimeZone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Time zone of the selected due day. Read dueDate in this zone to display the calendar date. Null for timestamps with no recorded zone."
+          },
           "recurrence": {
             "anyOf": [
               {
@@ -1888,6 +1916,13 @@
               "null"
             ],
             "format": "date-time"
+          },
+          "dueDateTimeZone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Time zone of the selected due day. Read dueDate in this zone to display the calendar date. Null for timestamps with no recorded zone."
           },
           "startDate": {
             "type": [
@@ -8107,6 +8142,17 @@
             "required": false,
             "name": "dueAfter",
             "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "description": "IANA viewer time zone. When set, filters and sorting compare calendar due dates at midnight in this zone. Timestamps without a recorded zone keep their exact instant."
+            },
+            "required": false,
+            "description": "IANA viewer time zone. When set, filters and sorting compare calendar due dates at midnight in this zone. Timestamps without a recorded zone keep their exact instant.",
+            "name": "dueDateFilterTimeZone",
+            "in": "query"
           }
         ],
         "responses": {
@@ -13444,6 +13490,17 @@
           {
             "schema": {
               "type": "string",
+              "maxLength": 100,
+              "description": "IANA viewer time zone. When set, filters and sorting compare calendar due dates at midnight in this zone. Timestamps without a recorded zone keep their exact instant."
+            },
+            "required": false,
+            "description": "IANA viewer time zone. When set, filters and sorting compare calendar due dates at midnight in this zone. Timestamps without a recorded zone keep their exact instant.",
+            "name": "dueDateFilterTimeZone",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
               "enum": [
                 "true",
                 "false"
@@ -13550,7 +13607,7 @@
           "Tasks"
         ],
         "summary": "List tasks",
-        "description": "Get a project's board: its columns, each with the tasks in it, plus the archived and planned buckets. Responses always contain at most 100 tasks (50 by default). Continue through pagination.totalPages for the whole board, and for each task page follow relatedPage through pagination.relatedTotalPages for all labels, links and column metadata. Filters and sorting apply before pagination. Descriptions larger than 64 KiB are omitted with descriptionDeferred=true; read the task detail or description pages for full text.",
+        "description": "Get a project's board: its columns, each with the tasks in it, plus the archived and planned buckets. Responses always contain at most 100 tasks (50 by default). Continue through pagination.totalPages for the whole board, and for each task page follow relatedPage through pagination.relatedTotalPages for all labels, links and column metadata. Filters and sorting apply before pagination. Task descriptions larger than 64 KiB are always omitted. Set includeDescriptions=false to omit smaller ones too. When descriptionDeferred=true, read the task detail or description pages for the full text.",
         "parameters": [
           {
             "schema": {
@@ -13657,6 +13714,32 @@
             "required": false,
             "name": "dueAfter",
             "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "description": "IANA viewer time zone. When set, filters and sorting compare calendar due dates at midnight in this zone. Timestamps without a recorded zone keep their exact instant."
+            },
+            "required": false,
+            "description": "IANA viewer time zone. When set, filters and sorting compare calendar due dates at midnight in this zone. Timestamps without a recorded zone keep their exact instant.",
+            "name": "dueDateFilterTimeZone",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "default": "true",
+              "description": "Set to false to return null for all task descriptions and mark nonempty ones with descriptionDeferred=true. The project description is unchanged."
+            },
+            "required": false,
+            "description": "Set to false to return null for all task descriptions and mark nonempty ones with descriptionDeferred=true. The project description is unchanged.",
+            "name": "includeDescriptions",
+            "in": "query"
           }
         ],
         "responses": {
@@ -13666,6 +13749,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BoardResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid pagination, filters, or description option",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -13734,7 +13827,7 @@
                   "dueDateTimeZone": {
                     "type": "string",
                     "maxLength": 100,
-                    "description": "For calendar-day due date edits, send the picker's time zone alongside its timestamp. A same-day selection before the start time uses the start time. Omit for exact instants."
+                    "description": "IANA time zone for the selected due day. Send with dueDate (value for bulk edits). The day expires at the next local midnight. A same-day selection before the start time uses the start time. Without a zone, YYYY-MM-DD uses UTC and timestamps retain their instant and 24-hour duration."
                   },
                   "taskIds": {
                     "type": "array",
@@ -14370,6 +14463,14 @@
                   "dueDate": {
                     "type": "string"
                   },
+                  "dueDateTimeZone": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 100,
+                    "description": "IANA time zone for the selected due day. Send with dueDate (value for bulk edits). The day expires at the next local midnight. A same-day selection before the start time uses the start time. Without a zone, YYYY-MM-DD uses UTC and timestamps retain their instant and 24-hour duration."
+                  },
                   "priority": {
                     "type": "string",
                     "enum": [
@@ -14827,7 +14928,7 @@
           "Tasks"
         ],
         "summary": "Update task",
-        "description": "Replace every field of a task. Use the single-field routes for narrower edits.",
+        "description": "Replace every field of a task. Repeating the saved due timestamp without a time zone preserves its calendar zone. Use the single-field routes for narrower edits.",
         "parameters": [
           {
             "schema": {
@@ -14857,6 +14958,14 @@
                   },
                   "dueDate": {
                     "type": "string"
+                  },
+                  "dueDateTimeZone": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 100,
+                    "description": "IANA time zone for the selected due day. Send with dueDate (value for bulk edits). The day expires at the next local midnight. A same-day selection before the start time uses the start time. Without a zone, YYYY-MM-DD uses UTC and timestamps retain their instant and 24-hour duration."
                   },
                   "priority": {
                     "type": "string",
@@ -15017,6 +15126,11 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "dueDateTimeZone": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "description": "IANA time zone for the selected due day. Send with dueDate (value for bulk edits). The day expires at the next local midnight. A same-day selection before the start time uses the start time. Without a zone, YYYY-MM-DD uses UTC and timestamps retain their instant and 24-hour duration."
                   },
                   "userId": {
                     "type": [
@@ -15395,6 +15509,14 @@
                             "string",
                             "null"
                           ]
+                        },
+                        "dueDateTimeZone": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "maxLength": 100,
+                          "description": "IANA time zone for the selected due day. Send with dueDate (value for bulk edits). The day expires at the next local midnight. A same-day selection before the start time uses the start time. Without a zone, YYYY-MM-DD uses UTC and timestamps retain their instant and 24-hour duration."
                         },
                         "userId": {
                           "type": [
@@ -15782,7 +15904,7 @@
           "Tasks"
         ],
         "summary": "Update task due date",
-        "description": "Set or clear a task's due date.",
+        "description": "Send a date or timestamp to set the due date. Omit both date and time zone to clear it.",
         "parameters": [
           {
             "schema": {
@@ -15806,7 +15928,7 @@
                   "dueDateTimeZone": {
                     "type": "string",
                     "maxLength": 100,
-                    "description": "For calendar-day due date edits, send the picker's time zone alongside its timestamp. A same-day selection before the start time uses the start time. Omit for exact instants."
+                    "description": "IANA time zone for the selected due day. Send with dueDate (value for bulk edits). The day expires at the next local midnight. A same-day selection before the start time uses the start time. Without a zone, YYYY-MM-DD uses UTC and timestamps retain their instant and 24-hour duration."
                   }
                 }
               }
@@ -18121,7 +18243,7 @@
           "Labels"
         ],
         "summary": "Get workspace labels",
-        "description": "Get all labels for a specific workspace",
+        "description": "List workspace label definitions and visible task assignments.",
         "parameters": [
           {
             "schema": {
@@ -18130,6 +18252,20 @@
             "required": true,
             "name": "workspaceId",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "description": "Return only workspace label definitions, including those pending deletion. By default, visible task assignments are also included."
+            },
+            "required": false,
+            "description": "Return only workspace label definitions, including those pending deletion. By default, visible task assignments are also included.",
+            "name": "definitionsOnly",
+            "in": "query"
           }
         ],
         "responses": {
@@ -18142,6 +18278,16 @@
                   "items": {
                     "$ref": "#/components/schemas/Label"
                   }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -19320,6 +19466,16 @@
           },
           "401": {
             "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A notification channel changed during validation",
             "content": {
               "application/json": {
                 "schema": {
@@ -23439,6 +23595,16 @@
               }
             }
           },
+          "409": {
+            "description": "Integration settings changed during validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "$ref": "#/components/responses/ApiKeyRateLimited"
           }
@@ -23805,6 +23971,16 @@
           },
           "404": {
             "description": "Project or Discord integration not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Integration settings changed during validation",
             "content": {
               "application/json": {
                 "schema": {
@@ -24187,6 +24363,16 @@
               }
             }
           },
+          "409": {
+            "description": "Integration settings changed during validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "$ref": "#/components/responses/ApiKeyRateLimited"
           }
@@ -24553,6 +24739,16 @@
           },
           "404": {
             "description": "Project or Slack integration not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Integration settings changed during validation",
             "content": {
               "application/json": {
                 "schema": {
