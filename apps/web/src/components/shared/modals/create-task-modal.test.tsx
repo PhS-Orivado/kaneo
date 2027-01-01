@@ -465,6 +465,34 @@ describe("CreateTaskModal", () => {
     expect(createTask).not.toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();
   });
+
+  it("creates a label with a custom color without submitting the task", async () => {
+    showModal({ projectId: "project-1", status: "to-do" });
+    enterTitle();
+    fireEvent.click(screen.getByText("common:modals.createTask.labels"));
+    fireEvent.change(
+      await screen.findByPlaceholderText(
+        "common:modals.createTask.searchLabels",
+      ),
+      { target: { value: "design" } },
+    );
+    fireEvent.click(screen.getByText("common:modals.createTask.createLabel"));
+    fireEvent.change(
+      screen.getByLabelText("settings:workspaceLabels.customColor"),
+      { target: { value: "#1d4ed8" } },
+    );
+    fireEvent.click(screen.getByText("settings:workspaceLabels.useColor"));
+
+    await vi.waitFor(() =>
+      expect(assignLabel).toHaveBeenCalledWith({
+        name: "design",
+        color: "#1d4ed8",
+        workspaceId: "workspace-1",
+      }),
+    );
+    expect(createTask).not.toHaveBeenCalled();
+  });
+
   it("stops offering recurrence when the target changes to a final column", async () => {
     projectColumns = [
       { id: "todo", slug: "to-do", name: "To Do", isFinal: false },
