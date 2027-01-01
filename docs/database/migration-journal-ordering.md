@@ -232,3 +232,30 @@ was verified to link unbroken: `0086`'s `prevId`
 `0085_task_description_notifications` (`1798255257174`), so journal
 monotonicity is preserved and existing databases apply the migration on the
 next API startup.
+
+## 2027-01-01 upstream sync
+
+Upstream `usekaneo/kaneo` added two migrations at journal indexes 84 and 85
+(`0084_luxuriant_deadpool` and `0085_deferred_label_fields_index`). This fork
+already owns indexes 77-86 (the renumbered upstream migrations from
+2026-11-29 through the `0086_calendar_due_dates` renumbering), so both new
+upstream migrations were renumbered rather than taking the upstream
+numbering:
+
+| upstream tag | fork idx | fork tag | `when` (unchanged) |
+| --- | --- | --- | --- |
+| `0084_luxuriant_deadpool` | 87 | `0087_luxuriant_deadpool` | `1798425086518` |
+| `0085_deferred_label_fields_index` | 88 | `0088_deferred_label_fields_index` | `1798719586506` |
+
+The SQL files and `meta/` snapshots were renamed to match
+(`apps/api/drizzle/0087_luxuriant_deadpool.sql`,
+`apps/api/drizzle/0088_deferred_label_fields_index.sql`,
+`apps/api/drizzle/meta/0087_snapshot.json`,
+`apps/api/drizzle/meta/0088_snapshot.json`), and the snapshot `prevId` chain
+was verified to link unbroken: `0087`'s `prevId`
+(`8e27e949-012f-4a9c-bc15-4aa561321710`) matches the fork's `0086` snapshot
+`id`, and `0088`'s `prevId` (`b380cd26-65d0-4bec-8d5f-ec6a8f5cd698`) matches
+`0087`'s snapshot `id`. The `when` values are higher than
+`0086_calendar_due_dates` (`1798256298200`), so journal monotonicity is
+preserved and existing databases apply the migrations on the next API
+startup.
