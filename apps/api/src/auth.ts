@@ -8,9 +8,9 @@ import {
 } from "./ws";
 import { apiKey } from "@better-auth/api-key";
 import {
-  isSmtpConfigured,
   OTP_EXPIRY_SECONDS,
   setBrandNameResolver,
+  setSavedSmtpResolver,
   sendMagicLinkEmail,
   sendOtpEmail,
   sendPasswordResetEmail,
@@ -45,7 +45,7 @@ import {
 import type { AccessControl } from "better-auth/plugins/access";
 import type { UserWithAnonymous } from "better-auth/plugins/anonymous";
 import { config } from "dotenv-mono";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import {
   assertBackchannelLogoutEnv,
   resolveBackchannelLogoutConfig,
@@ -60,6 +60,13 @@ import {
   emailVerificationContext,
   signUpNeedsVerification,
 } from "./instance-settings/email-verification-gate";
+import {
+  assertEmailSignInAvailable,
+  isEmailSignInRequest,
+} from "./instance-email/assert-email-sign-in-available";
+import { getEmailStatus } from "./instance-email/get-email-status";
+import { isEmailConfigured } from "./instance-email/is-email-configured";
+import { resolveSavedDelivery } from "./instance-email/resolve-saved-delivery";
 import { getInstanceSettings } from "./instance-settings/get-instance-settings";
 import { readStoredSettings } from "./instance-settings/read-stored-settings";
 import { lockedSessionRevocation } from "./utils/locked-session-revocation";
@@ -98,6 +105,7 @@ import clearEmailVerificationOnAdminChange from "./user/controllers/clear-email-
 import deleteAccountData from "./user/controllers/delete-account-data";
 import prepareAdminUserRemoval from "./user/controllers/prepare-admin-user-removal";
 import refreshManagedProfile from "./user/controllers/refresh-managed-profile";
+import { getAuthEmailSubjects } from "./utils/auth-email-subjects";
 import { resolveAuthSecret } from "./utils/auth-secret";
 import {
   canSendSignInEmail,
@@ -105,11 +113,16 @@ import {
   userExistsByEmail,
 } from "./utils/check-registration-allowed";
 import { checkWorkspaceName } from "./utils/check-workspace-name";
+import { checkWorkspaceRoleName } from "./utils/check-workspace-role-name";
 import {
   assertCustomOAuthEnv,
+  parseEmailVerifiedClaim,
   parseManagedProfileFields,
 } from "./utils/custom-oauth-env";
-import { mapCustomOAuthProfileToUser } from "./utils/custom-oauth-profile";
+import {
+  isCustomOAuthEmailVerified,
+  mapCustomOAuthProfileToUser,
+} from "./utils/custom-oauth-profile";
 import {
   isCustomOAuthCallback,
   rememberCustomOAuthProfile,
@@ -146,6 +159,7 @@ import { authCaptchaPaths, verifyTurnstile } from "./utils/verify-turnstile";
 config();
 
 setBrandNameResolver(async () => (await getInstanceSettings()).instanceName);
+setSavedSmtpResolver(resolveSavedDelivery);
 
 const githubSso = getGithubSsoOAuthCredentials();
 
@@ -160,23 +174,12 @@ const isEmailOtpSignInDisabled =
 const apiUrl = process.env.KANEO_API_URL || "http://localhost:1337";
 const clientUrl = process.env.KANEO_CLIENT_URL || "http://localhost:5173";
 
-const trustedOrigins = [clientUrl];
-try {
-  const apiOrigin = new URL(apiUrl);
-  const apiOriginString = `${apiOrigin.protocol}//${apiOrigin.host}`;
-  if (!trustedOrigins.includes(apiOriginString)) {
-    trustedOrigins.push(apiOriginString);
-  }
-} catch {}
-
-const baseURLWithoutPath = (() => {
-  try {
-    const url = new URL(apiUrl);
-    return `${url.protocol}//${url.host}`;
-  } catch {
-    return apiUrl.split("/").slice(0, 3).join("/"); // Get protocol://host
-  }
-})();
+const parsedApiUrl = URL.parse(apiUrl);
+const apiOrigin =
+  parsedApiUrl && `${parsedApiUrl.protocol}//${parsedApiUrl.host}`;
+const baseURLWithoutPath = apiOrigin ?? apiUrl.split("/").slice(0, 3).join("/");
+const trustedOrigins =
+  apiOrigin && apiOrigin !== clientUrl ? [clientUrl, apiOrigin] : [clientUrl];
 
 const authSecret = (() => {
   try {
@@ -196,28 +199,34 @@ try {
 }
 
 async function getUserLocale(email: string) {
+  const address = email.trim();
+  if (!address) return null;
+
   const [user] = await db
     .select({ locale: schema.userTable.locale })
     .from(schema.userTable)
-    .where(eq(schema.userTable.email, email))
+    .where(eq(schema.userTable.email, address))
     .limit(1);
+  if (user) return user.locale ?? null;
 
-  return user?.locale ?? null;
+  const matches = await db
+    .select({ locale: schema.userTable.locale })
+    .from(schema.userTable)
+    .where(
+      eq(
+        sql`lower(${schema.userTable.email} COLLATE "C")`,
+        sql`lower(${address} COLLATE "C")`,
+      ),
+    )
+    .limit(2);
+
+  return matches.length === 1 ? (matches[0]?.locale ?? null) : null;
 }
 
-function getLocaleKey(locale?: string | null) {
-  const normalized = locale?.toLowerCase();
-  if (normalized?.startsWith("de")) return "de";
-  if (normalized?.startsWith("vi")) return "vi";
-  if (normalized?.startsWith("ja")) return "ja";
-  if (normalized === "zh-tw") return "zh-tw";
-  return "en";
-}
-
-function isEmailCodeSignInAvailable() {
-  return (
-    isSmtpConfigured() && !isEmailOtpSignInDisabled && !isLoginFormDisabled
-  );
+async function isEmailCodeSignInAvailable() {
+  if (isEmailOtpSignInDisabled || isLoginFormDisabled) return false;
+  const { configured, codeSignIn } = await getEmailStatus();
+  return configured && codeSignIn;
 }
 
 // Reads settings at call time (not module scope) so tests can change them.
@@ -235,50 +244,6 @@ async function shouldDeliverSignInEmail(email: string) {
     return canSendSignInEmail(email);
   }
   return true;
-}
-
-function getAuthEmailCopy(locale?: string | null, instanceName = "Kaneo") {
-  const localeKey = getLocaleKey(locale);
-
-  if (localeKey === "de") {
-    return {
-      magicLinkSubject: `Anmeldelink für ${instanceName}`,
-      otpSubject: (otp: string) =>
-        `${otp} ist dein ${instanceName}-Anmeldecode`,
-      passwordResetSubject: `${instanceName}-Passwort zurücksetzen`,
-    };
-  }
-
-  if (localeKey === "vi") {
-    return {
-      magicLinkSubject: `Liên kết đăng nhập ${instanceName}`,
-      otpSubject: (otp: string) =>
-        `${otp} là mã đăng nhập ${instanceName} của bạn`,
-      passwordResetSubject: `Đặt lại mật khẩu ${instanceName}`,
-    };
-  }
-
-  if (localeKey === "ja") {
-    return {
-      magicLinkSubject: `${instanceName} ログインリンク`,
-      otpSubject: (otp: string) => `${instanceName} のサインインコード: ${otp}`,
-      passwordResetSubject: `${instanceName} のパスワードをリセット`,
-    };
-  }
-
-  if (localeKey === "zh-tw") {
-    return {
-      magicLinkSubject: `${instanceName} 登入連結`,
-      otpSubject: (otp: string) => `你的 ${instanceName} 登入驗證碼：${otp}`,
-      passwordResetSubject: `重設 ${instanceName} 密碼`,
-    };
-  }
-
-  return {
-    magicLinkSubject: `Login for ${instanceName}`,
-    otpSubject: (otp: string) => `${otp} is your ${instanceName} sign-in code`,
-    passwordResetSubject: `Reset your ${instanceName} password`,
-  };
 }
 
 function getDeviceAuthClientIds(): Set<string> {
@@ -369,7 +334,7 @@ export const auth = betterAuth({
         getUserLocale(user.email).then((locale) =>
           sendPasswordResetEmail(
             user.email,
-            (name) => getAuthEmailCopy(locale, name).passwordResetSubject,
+            (name) => getAuthEmailSubjects(locale, name).passwordResetSubject,
             {
               resetLink: url,
               userName: user.name,
@@ -428,7 +393,7 @@ export const auth = betterAuth({
           const locale = await getUserLocale(email);
           await sendMagicLinkEmail(
             email,
-            (name) => getAuthEmailCopy(locale, name).magicLinkSubject,
+            (name) => getAuthEmailSubjects(locale, name).magicLinkSubject,
             {
               magicLink: url,
               locale,
@@ -456,7 +421,8 @@ export const auth = betterAuth({
                   const locale = await getUserLocale(email);
                   await sendOtpEmail(
                     email,
-                    (name) => getAuthEmailCopy(locale, name).otpSubject(otp),
+                    (name) =>
+                      getAuthEmailSubjects(locale, name).otpSubject(otp),
                     {
                       otp,
                       locale,
@@ -606,7 +572,10 @@ export const auth = betterAuth({
               updatedAt: now,
             }));
             if (rows.length > 0) {
-              await db.insert(schema.workspaceRoleTable).values(rows);
+              await db
+                .insert(schema.workspaceRoleTable)
+                .values(rows)
+                .onConflictDoNothing();
             }
           } catch (error) {
             console.error(
@@ -727,10 +696,21 @@ export const auth = betterAuth({
           pkce: process.env.CUSTOM_AUTH_PKCE !== "false",
           mapProfileToUser: (profile) => {
             rememberCustomOAuthProfile(profile);
-            return mapCustomOAuthProfileToUser(
-              profile,
-              parseManagedProfileFields(),
-            );
+            const verifiedClaim = parseEmailVerifiedClaim();
+            return {
+              ...mapCustomOAuthProfileToUser(
+                profile,
+                parseManagedProfileFields(),
+              ),
+              ...(verifiedClaim
+                ? {
+                    emailVerified: isCustomOAuthEmailVerified(
+                      profile,
+                      verifiedClaim,
+                    ),
+                  }
+                : {}),
+            };
           },
         },
       ],
@@ -943,6 +923,31 @@ export const auth = betterAuth({
         }
 
         if (
+          ctx.path === "/organization/create-role" &&
+          typeof ctx.body?.role === "string"
+        ) {
+          const check = checkWorkspaceRoleName(ctx.body.role);
+          if (!check.ok) {
+            throw new APIError("BAD_REQUEST", {
+              code: "INVALID_ROLE_NAME",
+              message: check.reason,
+            });
+          }
+        }
+        if (
+          ctx.path === "/organization/update-role" &&
+          typeof ctx.body?.data?.roleName === "string"
+        ) {
+          const check = checkWorkspaceRoleName(ctx.body.data.roleName);
+          if (!check.ok) {
+            throw new APIError("BAD_REQUEST", {
+              code: "INVALID_ROLE_NAME",
+              message: check.reason,
+            });
+          }
+        }
+
+        if (
           ctx.path === "/organization/invite-member" ||
           ctx.path === "/organization/remove-member"
         ) {
@@ -1000,7 +1005,10 @@ export const auth = betterAuth({
           });
         }
 
-        if (ctx.path === "/request-password-reset" && !isSmtpConfigured()) {
+        if (
+          ctx.path === "/request-password-reset" &&
+          !(await isEmailConfigured())
+        ) {
           throw new APIError("FORBIDDEN", {
             code: "EMAIL_DELIVERY_NOT_CONFIGURED",
             message: "Password reset requires email delivery to be configured.",
@@ -1034,6 +1042,9 @@ export const auth = betterAuth({
             });
         }
 
+        if (isEmailSignInRequest(ctx.path, ctx.body?.type)) {
+          await assertEmailSignInAvailable();
+        }
         if (
           (ctx.path === "/email-otp/send-verification-otp" &&
             ctx.body?.type === "sign-in") ||
@@ -1098,7 +1109,7 @@ export const auth = betterAuth({
           if (
             isCloud() &&
             !isInstanceAdminSetup &&
-            isEmailCodeSignInAvailable()
+            (await isEmailCodeSignInAvailable())
           ) {
             throw new APIError("FORBIDDEN", {
               code: "EMAIL_CODE_REGISTRATION_REQUIRED",

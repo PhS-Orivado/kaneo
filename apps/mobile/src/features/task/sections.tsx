@@ -1,3 +1,4 @@
+import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
 import { CornerLeftUp, Link2, Play, Plus, X } from "lucide-react-native";
 import { useQuery } from "@tanstack/react-query";
@@ -9,19 +10,15 @@ import Svg, { Circle, Path } from "react-native-svg";
 import { Avatar } from "@/components/avatar";
 import { PriorityIcon, StatusIcon } from "@/components/icons";
 import { MarkdownText } from "@/components/markdown";
-import {
-  Calendar,
-  DatePickerSheet,
-  TextInputSheet,
-} from "@/components/pickers";
+import { Calendar, TextInputSheet } from "@/components/pickers";
 import {
   ConfirmDialog,
-  MultiSelectSheet,
   OptionSheet,
   SearchField,
   Sheet,
 } from "@/components/sheet";
 import { Txt } from "@/components/text";
+import { useToast } from "@/components/toast";
 import {
   Button,
   Checkbox,
@@ -34,8 +31,6 @@ import { api } from "@/lib/api/endpoints";
 import type {
   Activity,
   CustomFieldDefinition,
-  Json,
-  RelatedTask,
   SearchResult,
   TaskRelation,
   TimeEntry,
@@ -48,21 +43,24 @@ import {
   formatDateTime,
   formatDuration,
   relativeLong,
-  toIsoDay,
   type Day,
 } from "@/lib/format";
 import { qk, useAction } from "@/lib/query";
 import { font, useColors } from "@/theme";
 
+import { CustomFieldPicker } from "./custom-field-picker";
+import { fieldOptions } from "./field-options";
 import {
   linkCandidates,
   parentRelation,
   relationLink,
   type LinkKind,
 } from "./relation-link";
+import { isWebUrl, normalizeLinkUrl } from "./link-url";
+import { toggleSubtaskCompletion } from "./toggle-subtask-completion";
 import { entrySeconds, type TaskExtras } from "./use-task";
 
-export function SectionTitle({
+function SectionTitle({
   title,
   count,
   onAdd,
@@ -111,19 +109,6 @@ export function SectionTitle({
   );
 }
 
-function stringList(value: Json | undefined | null): string[] {
-  if (Array.isArray(value))
-    return value.filter((v): v is string => typeof v === "string");
-  if (typeof value === "string") {
-    try {
-      return stringList(JSON.parse(value) as Json);
-    } catch {
-      return [];
-    }
-  }
-  return [];
-}
-
 // --- Custom fields ---
 
 // Like the web card row: values as plain text; multi-select shows the first few, then a muted "+N".
@@ -159,7 +144,7 @@ export function CustomFields({
             />
           );
         } else if (f.type === "multiselect") {
-          const items = stringList(value);
+          const items = fieldOptions(value);
           const more = items.length - VISIBLE_OPTIONS;
           display = items.length ? (
             <Txt variant="bodySm" numberOfLines={2}>
@@ -212,43 +197,12 @@ export function CustomFields({
         );
       })}
 
-      <DatePickerSheet
-        visible={editing?.type === "date"}
-        onClose={() => setEditing(null)}
-        title={editing?.name ?? ""}
+      <CustomFieldPicker
+        field={editing}
         value={editing ? valueOf(editing.id) : null}
-        onPick={(day: Day | null) =>
-          editing && set(editing.id, day ? toIsoDay(day) : "")
-        }
-      />
-      <OptionSheet
-        visible={editing?.type === "dropdown"}
+        noneLabel={t("mobile:taskDetail.fields.none")}
         onClose={() => setEditing(null)}
-        title={editing?.name ?? ""}
-        selected={editing ? (valueOf(editing.id) ?? "") : ""}
-        options={[
-          { value: "", label: t("mobile:taskDetail.fields.none") },
-          ...stringList(editing?.options).map((o) => ({ value: o, label: o })),
-        ]}
-        onSelect={(v) => editing && set(editing.id, v)}
-      />
-      <MultiSelectSheet
-        visible={editing?.type === "multiselect"}
-        onClose={() => setEditing(null)}
-        title={editing?.name ?? ""}
-        options={stringList(editing?.options)}
-        selected={editing ? stringList(valueOf(editing.id)) : []}
-        onSave={(values) => editing && set(editing.id, JSON.stringify(values))}
-      />
-      <TextInputSheet
-        visible={!!editing && ["text", "number"].includes(editing.type)}
-        onClose={() => setEditing(null)}
-        title={editing?.name ?? ""}
-        initial={editing ? (valueOf(editing.id) ?? "") : ""}
-        multiline={editing?.type === "text"}
-        keyboardType={editing?.type === "number" ? "decimal-pad" : "default"}
-        validate={(v) => !editing?.required || v.trim().length > 0}
-        onSubmit={(v) => editing && set(editing.id, v)}
+        onChange={set}
       />
     </View>
   );
@@ -282,18 +236,6 @@ export function Subtasks({
   const parent = parentLink?.sourceTask;
   const [removingParent, setRemovingParent] = useState(false);
   const done = subtasks.filter((s) => s.isCompleted).length;
-
-  const setDone = (sub: RelatedTask, isDone: boolean) =>
-    run(async () => {
-      const columns = [...(await api.columns(sub.projectId))].sort(
-        (a, b) => (a.position ?? 0) - (b.position ?? 0),
-      );
-      const target = isDone
-        ? ([...columns].reverse().find((col) => col.isFinal) ??
-          columns[columns.length - 1])
-        : columns.find((col) => !col.isFinal);
-      if (target) await api.updateStatus(sub.id, target.slug);
-    });
 
   return (
     <View>
@@ -345,7 +287,12 @@ export function Subtasks({
         >
           <Checkbox
             checked={!!s.isCompleted}
-            onPress={() => setDone(s, !s.isCompleted)}
+            disabled={s.status === "archived"}
+            onPress={
+              s.status === "archived"
+                ? undefined
+                : () => run(() => toggleSubtaskCompletion(s))
+            }
           />
           <Txt
             variant="bodySm"
@@ -356,6 +303,11 @@ export function Subtasks({
           >
             {s.title}
           </Txt>
+          {s.status === "archived" ? (
+            <Txt variant="micro" tone="faint">
+              {t("mobile:taskDetail.status.archived")}
+            </Txt>
+          ) : null}
           {s.assigneeName ? <Avatar name={s.assigneeName} size={20} /> : null}
         </Touch>
       ))}
@@ -620,6 +572,7 @@ export function Links({
 }) {
   const { t } = useTranslation(["mobile"]);
   const c = useColors();
+  const toast = useToast();
   const { run } = useAction();
   const [adding, setAdding] = useState(false);
 
@@ -636,7 +589,14 @@ export function Links({
           return (
             <Touch
               key={l.id}
-              onPress={() => WebBrowser.openBrowserAsync(l.url)}
+              onPress={() =>
+                (isWebUrl(l.url)
+                  ? WebBrowser.openBrowserAsync(l.url)
+                  : Linking.openURL(l.url)
+                ).catch(() =>
+                  toast.show(t("mobile:taskDetail.links.openFailed"), "error"),
+                )
+              }
               style={{
                 flexDirection: "row",
                 alignItems: "center",
@@ -747,14 +707,7 @@ function AddLinkForm({
           label={t("mobile:taskDetail.links.add")}
           grow
           disabled={!url.trim()}
-          onPress={() =>
-            onAdd(
-              /^https?:\/\//i.test(url.trim())
-                ? url.trim()
-                : `https://${url.trim()}`,
-              title.trim() || null,
-            )
-          }
+          onPress={() => onAdd(normalizeLinkUrl(url), title.trim() || null)}
         />
       </View>
     </View>

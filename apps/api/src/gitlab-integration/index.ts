@@ -488,7 +488,10 @@ const gitlabIntegration = apiRouter<BaseVariables & { workspaceId: string }>()
   })
   .openapi(importIssuesRoute, async (c) => {
     const { integrationId, projectId } = c.req.valid("json");
-    const result = await importGitlabIssues({ integrationId, projectId });
+    const result = await importGitlabIssues(
+      { integrationId, projectId },
+      c.get("userId"),
+    );
     return c.json(result, 200);
   });
 

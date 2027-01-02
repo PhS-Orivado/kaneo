@@ -14,6 +14,7 @@ import { findAllIntegrationsByGitlabProject } from "../services/integration-look
 import { extractTaskNumberFromBranchGitlab } from "../utils/branch-matcher";
 import type { GitlabWebhookProject } from "../utils/payload";
 import { resolveTargetStatus } from "../utils/resolve-column";
+import { gitlabActor } from "../utils/webhook-actor";
 import { baseUrlFromProjectWebUrl } from "../utils/webhook-project";
 
 type PushPayload = {
@@ -25,6 +26,9 @@ type PushPayload = {
     timestamp?: string;
     author?: { name?: string };
   }>;
+  user_name?: string;
+  user_username?: string;
+  user_avatar?: string | null;
   project: GitlabWebhookProject;
 };
 
@@ -151,7 +155,7 @@ export async function handleGitlabPush(
         const targetStatus = await resolveTargetStatus(
           integration.projectId,
           "branch_push",
-          config.statusTransitions?.onBranchPush || "in-progress",
+          null,
           database,
           integration,
         );
@@ -159,11 +163,16 @@ export async function handleGitlabPush(
         const canMove =
           branchLink.created || !(await isTaskInFinalState(task, database));
 
-        if (task.status !== targetStatus && canMove) {
+        if (targetStatus && task.status !== targetStatus && canMove) {
           const statusResult = await updateTaskStatus(
             task.id,
             targetStatus,
             database,
+            gitlabActor({
+              name: payload.user_name,
+              username: payload.user_username,
+              avatar_url: payload.user_avatar,
+            }),
           );
           if (
             statusResult.applied &&
@@ -171,6 +180,7 @@ export async function handleGitlabPush(
           ) {
             afterCommit(() =>
               publishEvent("task.status_changed", {
+                workspaceId: integration.project?.workspaceId,
                 taskId: statusResult.after.id,
                 projectId: statusResult.after.projectId,
                 userId: null,

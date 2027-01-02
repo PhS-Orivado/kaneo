@@ -1,6 +1,7 @@
 import { isSmtpConfigured } from "@kaneo/email";
 import { config } from "dotenv-mono";
 import { isBillingEnabled } from "../billing/config";
+import type { EmailStatus } from "../instance-email/get-email-status";
 import {
   DEFAULT_STORED_SETTINGS,
   type InstanceSettings,
@@ -17,22 +18,38 @@ import { isCloud } from "./is-cloud";
 
 config();
 
+// Billing configuration must not prevent the login screen from loading.
+function isBillingAvailable() {
+  try {
+    return isBillingEnabled();
+  } catch {
+    return false;
+  }
+}
+
 function getSettings(
   instance: InstanceSettings = resolveInstanceSettings(
     DEFAULT_STORED_SETTINGS,
     process.env,
   ),
+  email: EmailStatus = {
+    configured: isSmtpConfigured(),
+    codeSignIn: true,
+    passwordFallback: false,
+  },
 ) {
   return {
     isCloud: isCloud(),
     instanceName: instance.instanceName,
     disableRegistration: !instance.registrationEnabled,
     disablePasswordRegistration: !instance.passwordRegistrationEnabled,
-    disableEmailOtpSignIn: process.env.DISABLE_EMAIL_OTP_SIGN_IN === "true",
+    disableEmailOtpSignIn:
+      process.env.DISABLE_EMAIL_OTP_SIGN_IN === "true" || !email.codeSignIn,
+    hasPasswordFallback: email.passwordFallback,
     disableWorkspaceCreation: instance.workspaceCreationRestricted,
     disabledIntegrations: instance.disabledIntegrations,
     isDemoMode: process.env.DEMO_MODE === "true",
-    hasSmtp: isSmtpConfigured(),
+    hasSmtp: email.configured,
     hasImageUploads: isStorageConfigured(),
     hasGithubSignIn: isGithubSsoConfigured(),
     hasGoogleSignIn:
@@ -56,7 +73,7 @@ function getSettings(
     customOAuthLogoutUrl: process.env.CUSTOM_OAUTH_LOGOUT_URL || null,
     customOAuthManagedProfileFields: parseManagedProfileFields(),
     customOAuthAccountUrl: parseCustomOAuthAccountUrl(),
-    billingEnabled: isBillingEnabled(),
+    billingEnabled: isBillingAvailable(),
   };
 }
 

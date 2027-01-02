@@ -4,6 +4,7 @@ import { encodeCustomFieldValue } from "../kaneo/custom-field-value.js";
 import { buildFullTaskUpdateBody } from "../kaneo/task-helpers.js";
 import { errorResult, textResult } from "../utils/mcp-result.js";
 import { getCurrentUser } from "./get-current-user.js";
+import { withTaskPagination } from "./pagination.js";
 
 export type ToolClient = {
   readonly usingApiKey?: boolean;
@@ -12,7 +13,11 @@ export type ToolClient = {
 export type ToolRegistrar = {
   registerTool(
     name: string,
-    config: { description: string; inputSchema: z.ZodObject },
+    config: {
+      description: string;
+      inputSchema: z.ZodObject;
+      annotations?: { readOnlyHint?: boolean };
+    },
     callback: (args: unknown) => Promise<CallToolResult>,
   ): unknown;
 };
@@ -38,12 +43,19 @@ const isoDateSchema = z
   .regex(/^\d{4}-\d{2}-\d{2}$/, "Expected an ISO date like 2025-01-15");
 const optionalIsoDateSchema = isoDateSchema.optional();
 const nullableOptionalIsoDateSchema = isoDateSchema.nullable().optional();
+const customFieldValueSchema = z.union([
+  z.string(),
+  z.number(),
+  z.boolean(),
+  z.array(z.string()),
+]);
 const hexColorSchema = z
   .string()
   .regex(
     /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/,
     "Expected a hex color like #FF6600",
   );
+const readOnly = { annotations: { readOnlyHint: true } } as const;
 
 function run(fn: () => Promise<unknown>): Promise<CallToolResult> {
   return fn()
@@ -72,6 +84,7 @@ export function registerTools(
   registerTool(
     "whoami",
     {
+      ...readOnly,
       description:
         "Return the current Kaneo user for the configured authentication method.",
       inputSchema: z.object({}),
@@ -82,6 +95,7 @@ export function registerTools(
   registerTool(
     "list_workspaces",
     {
+      ...readOnly,
       description:
         "List workspaces (Better Auth organizations) the signed-in user can access.",
       inputSchema: z.object({}),
@@ -93,6 +107,7 @@ export function registerTools(
   registerTool(
     "list_projects",
     {
+      ...readOnly,
       description: "List projects in a workspace.",
       inputSchema: z.object({
         workspaceId: nonEmptyString.describe("Workspace ID"),
@@ -117,6 +132,7 @@ export function registerTools(
   registerTool(
     "get_project",
     {
+      ...readOnly,
       description: "Get a single project by ID.",
       inputSchema: z.object({ id: nonEmptyString }),
     },
@@ -230,8 +246,9 @@ export function registerTools(
   registerTool(
     "list_tasks",
     {
+      ...readOnly,
       description:
-        "List a bounded page of tasks for a project (50 by default, maximum 100). Use pagination.totalPages and page to retrieve the rest; filters and sorting apply before pagination. For every task page, also follow relatedPage through pagination.relatedTotalPages for complete labels, links and column metadata. Custom field values are not included; use get_task_custom_field_values.",
+        "List a bounded page of tasks for a project (50 by default, maximum 100). Read totalPages and nextPage at the top level, alongside data and pagination. While hasMorePages is true, call list_tasks with page set to nextPage, even if the current page contains only archived or planned tasks. Filters and sorting apply before pagination. For every task page, also follow relatedPage through pagination.relatedTotalPages for complete labels, links and column metadata. Custom field values are not included; use get_task_custom_field_values.",
       inputSchema: listTasksSchema,
     },
     async (args) => {
@@ -245,13 +262,16 @@ export function registerTools(
       }
       const q = qs.toString();
       const path = `/api/task/tasks/${encodeURIComponent(projectId)}${q ? `?${q}` : ""}`;
-      return run(() => client.json(path, { method: "GET" }));
+      return run(() =>
+        client.json(path, { method: "GET" }).then(withTaskPagination),
+      );
     },
   );
 
   registerTool(
     "get_task",
     {
+      ...readOnly,
       description:
         "Get a task by ID. Custom field values are not included; use get_task_custom_field_values.",
       inputSchema: z.object({ taskId: nonEmptyString }),
@@ -267,6 +287,7 @@ export function registerTools(
   registerTool(
     "get_task_by_ticket_id",
     {
+      ...readOnly,
       description:
         "Get one task by its ticket ID (project key and number, e.g. KAN-12). If multiple accessible tasks share the ID, provide workspaceId or projectId.",
       inputSchema: z.object({
@@ -435,6 +456,7 @@ export function registerTools(
   registerTool(
     "list_task_comments",
     {
+      ...readOnly,
       description: "List comments on a task.",
       inputSchema: z.object({ taskId: nonEmptyString }),
     },
@@ -499,6 +521,7 @@ export function registerTools(
   registerTool(
     "list_workspace_labels",
     {
+      ...readOnly,
       description: "List labels defined in a workspace.",
       inputSchema: z.object({ workspaceId: nonEmptyString }),
     },
@@ -596,6 +619,7 @@ export function registerTools(
   registerTool(
     "get_task_relations",
     {
+      ...readOnly,
       description:
         "List all relations (subtask/blocks/related) involving a task.",
       inputSchema: z.object({ taskId: nonEmptyString }),
@@ -660,6 +684,7 @@ export function registerTools(
   registerTool(
     "list_workspace_members",
     {
+      ...readOnly,
       description:
         "List the members of a workspace. Use this to resolve the user ID an assignee tool expects.",
       inputSchema: z.object({ workspaceId: nonEmptyString }),
@@ -675,6 +700,7 @@ export function registerTools(
   registerTool(
     "search",
     {
+      ...readOnly,
       description:
         "Search across tasks, projects, workspaces, comments, and activities.",
       inputSchema: z.object({
@@ -714,6 +740,7 @@ export function registerTools(
   registerTool(
     "list_project_columns",
     {
+      ...readOnly,
       description:
         "List a project's columns. Their slugs are the values update_task_status and create_task accept as a status.",
       inputSchema: z.object({ projectId: nonEmptyString }),
@@ -727,6 +754,7 @@ export function registerTools(
   registerTool(
     "list_project_custom_fields",
     {
+      ...readOnly,
       description:
         "List a project's custom field definitions: id, name, type (text, number, date, dropdown, boolean, multiselect), required, options, and defaultValue.",
       inputSchema: z.object({ projectId: nonEmptyString }),
@@ -740,8 +768,147 @@ export function registerTools(
   );
 
   registerTool(
+    "create_project_custom_field",
+    {
+      description:
+        "Create a custom field on a project. Dropdown fields need at least one option and multiselect fields at least two. A required field needs a defaultValue. Existing tasks without a value get the default. Returns the field with its ID.",
+      inputSchema: z.object({
+        projectId: nonEmptyString,
+        name: nonEmptyString,
+        type: z.enum([
+          "text",
+          "number",
+          "date",
+          "dropdown",
+          "boolean",
+          "multiselect",
+        ]),
+        required: z.boolean().optional().describe("Defaults to false"),
+        options: z
+          .array(nonEmptyString)
+          .optional()
+          .describe("Choices for dropdown and multiselect, in display order"),
+        defaultValue: customFieldValueSchema
+          .optional()
+          .describe(
+            "Value new tasks start with, in the format set_task_custom_field_value takes",
+          ),
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json("/api/custom-field", {
+          method: "POST",
+          body: JSON.stringify({
+            projectId: args.projectId,
+            name: args.name,
+            type: args.type,
+            required: args.required,
+            options: args.options,
+            defaultValue:
+              args.defaultValue === undefined
+                ? undefined
+                : encodeCustomFieldValue(args.defaultValue),
+          }),
+        }),
+      ),
+  );
+
+  registerTool(
+    "update_project_custom_field",
+    {
+      description:
+        "Update a custom field. Only provided settings change. Get fieldId and the current options from list_project_custom_fields. Options that tasks still use can't be removed or renamed, only hidden. The type can't be changed here.",
+      inputSchema: z.object({
+        fieldId: nonEmptyString,
+        name: optionalNonEmptyString,
+        required: z
+          .boolean()
+          .optional()
+          .describe(
+            "Turning this on needs a default, which fills tasks without a value",
+          ),
+        options: z
+          .array(nonEmptyString)
+          .optional()
+          .describe(
+            "The full list of options in display order, replacing the current one",
+          ),
+        hiddenOptions: z
+          .array(nonEmptyString)
+          .optional()
+          .describe(
+            "The full list of options to hide: tasks keep them, but they can't be picked anymore",
+          ),
+        defaultValue: customFieldValueSchema
+          .nullable()
+          .optional()
+          .describe("New default, or null to clear it"),
+      }),
+    },
+    async (args) => {
+      const { fieldId, defaultValue, ...changes } = args;
+      return run(() =>
+        client.json(`/api/custom-field/${encodeURIComponent(fieldId)}`, {
+          method: "PUT",
+          body: JSON.stringify({
+            ...changes,
+            defaultValue:
+              defaultValue === undefined
+                ? undefined
+                : encodeCustomFieldValue(defaultValue),
+          }),
+        }),
+      );
+    },
+  );
+
+  registerTool(
+    "reorder_project_custom_fields",
+    {
+      description:
+        "Set the display order of a project's custom fields. Returns the fields in their new order.",
+      inputSchema: z.object({
+        projectId: nonEmptyString,
+        fieldIds: z
+          .array(nonEmptyString)
+          .min(1)
+          .describe("The ID of every field in the project, in the new order"),
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/custom-field/reorder/${encodeURIComponent(args.projectId)}`,
+          {
+            method: "PUT",
+            body: JSON.stringify({
+              fields: args.fieldIds.map((id, position) => ({ id, position })),
+            }),
+          },
+        ),
+      ),
+  );
+
+  registerTool(
+    "delete_project_custom_field",
+    {
+      description:
+        "Delete a custom field and its value on every task. This can't be undone.",
+      inputSchema: z.object({ fieldId: nonEmptyString }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(`/api/custom-field/${encodeURIComponent(args.fieldId)}`, {
+          method: "DELETE",
+        }),
+      ),
+  );
+
+  registerTool(
     "get_task_custom_field_values",
     {
+      ...readOnly,
       description:
         "List a task's custom field values with each field's name, type, and options. Fields without a value are omitted. Multiselect values are JSON array strings.",
       inputSchema: z.object({ taskId: nonEmptyString }),
@@ -762,8 +929,7 @@ export function registerTools(
       inputSchema: z.object({
         taskId: nonEmptyString,
         fieldId: nonEmptyString,
-        value: z
-          .union([z.string(), z.number(), z.boolean(), z.array(z.string())])
+        value: customFieldValueSchema
           .nullable()
           .describe("New value, or null to clear it"),
       }),
@@ -884,6 +1050,7 @@ export function registerTools(
   registerTool(
     "list_task_time_entries",
     {
+      ...readOnly,
       description: "List the time entries logged against a task.",
       inputSchema: z.object({ taskId: nonEmptyString }),
     },
@@ -1064,6 +1231,7 @@ export function registerTools(
   registerTool(
     "get_time_entry",
     {
+      ...readOnly,
       description: "Get a single time entry by ID.",
       inputSchema: z.object({ id: nonEmptyString }),
     },
@@ -1125,6 +1293,7 @@ export function registerTools(
   registerTool(
     "list_task_activity",
     {
+      ...readOnly,
       description: "List a task's activity history.",
       inputSchema: z.object({ taskId: nonEmptyString }),
     },
@@ -1137,6 +1306,7 @@ export function registerTools(
   registerTool(
     "list_notifications",
     {
+      ...readOnly,
       description: "List the signed-in user's notifications.",
       inputSchema: z.object({}),
     },

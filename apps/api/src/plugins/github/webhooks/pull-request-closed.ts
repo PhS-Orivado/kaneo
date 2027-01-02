@@ -12,6 +12,7 @@ import {
 } from "../services/task-service";
 import { parseLinkMetadata } from "../utils/parse-link-metadata";
 import { resolveTargetStatus } from "../utils/resolve-column";
+import { type GitHubWebhookSender, githubActor } from "../utils/webhook-actor";
 
 type PRClosedPayload = {
   action: string;
@@ -26,6 +27,7 @@ type PRClosedPayload = {
       ref: string;
     };
   };
+  sender?: GitHubWebhookSender;
   installation?: { id: number };
   repository: {
     id: number;
@@ -110,31 +112,35 @@ export async function handlePullRequestClosed(payload: PRClosedPayload) {
             const targetStatus = await resolveTargetStatus(
               integration.projectId,
               "pr_merged",
-              config.statusTransitions?.onPRMerge || "done",
+              null,
               database,
               integration,
             );
-            const statusResult = await updateTaskStatus(
-              task.id,
-              targetStatus,
-              database,
-            );
-            if (
-              statusResult.applied &&
-              statusResult.before.status !== statusResult.after.status
-            ) {
-              afterCommit(() =>
-                publishEvent("task.status_changed", {
-                  taskId: statusResult.after.id,
-                  projectId: statusResult.after.projectId,
-                  userId: null,
-                  oldStatus: statusResult.before.status,
-                  newStatus: statusResult.after.status,
-                  title: statusResult.after.title,
-                  assigneeId: statusResult.after.userId,
-                  type: "status_changed",
-                }),
+            if (targetStatus) {
+              const statusResult = await updateTaskStatus(
+                task.id,
+                targetStatus,
+                database,
+                githubActor(payload.sender),
               );
+              if (
+                statusResult.applied &&
+                statusResult.before.status !== statusResult.after.status
+              ) {
+                afterCommit(() =>
+                  publishEvent("task.status_changed", {
+                    workspaceId: integration.project?.workspaceId,
+                    taskId: statusResult.after.id,
+                    projectId: statusResult.after.projectId,
+                    userId: null,
+                    oldStatus: statusResult.before.status,
+                    newStatus: statusResult.after.status,
+                    title: statusResult.after.title,
+                    assigneeId: statusResult.after.userId,
+                    type: "status_changed",
+                  }),
+                );
+              }
             }
           }
         }

@@ -3,6 +3,11 @@ import { taskRecurrenceSchema } from "./recurrence/schema";
 
 const priorityDescription = "One of: no-priority, low, medium, high, urgent.";
 
+export const dueDateTimeZoneSchema = z.string().nullable().optional().openapi({
+  description:
+    "Time zone of the selected due day. Read dueDate in this zone to display the calendar date. Null for timestamps with no recorded zone.",
+});
+
 export const taskSchema = z
   .object({
     id: z.string(),
@@ -37,6 +42,7 @@ export const taskSchema = z
       .openapi({ description: "Task type, e.g. task or bug." }),
     startDate: nullableResponseTimestamp,
     dueDate: nullableResponseTimestamp,
+    dueDateTimeZone: dueDateTimeZoneSchema,
     recurrence: z.union([taskRecurrenceSchema, z.null()]).optional(),
     createdAt: responseTimestamp,
     customFields: z
@@ -55,9 +61,22 @@ export const taskWithAssigneeSchema = taskSchema
       description:
         "The referenced workflow column; null for virtual statuses and legacy tasks without a column reference.",
     }),
+    isSubtask: z.boolean().optional(),
     subtaskCounts: z
       .object({ completed: z.number(), total: z.number() })
       .optional(),
+    subtaskParents: z
+      .array(
+        z.object({
+          id: z.string(),
+          title: z.string(),
+          projectId: z.string(),
+        }),
+      )
+      .optional()
+      .openapi({
+        description: "Accessible parent tasks in the compact board view.",
+      }),
     parentSubtaskCounts: z
       .array(
         z.object({
@@ -110,7 +129,7 @@ export const boardTaskSchema = z
     description: z.string().nullable(),
     descriptionDeferred: z.boolean().optional().openapi({
       description:
-        "True when the list omits a large description; load the task detail or description pages to read it. Do not replace stored text with this null summary.",
+        "True when the board omits nonempty text. Read the task detail or description pages for the full text. Do not replace stored text with this null summary.",
     }),
     status: z.string(),
     priority: z.string().openapi({ description: priorityDescription }),
@@ -124,6 +143,7 @@ export const boardTaskSchema = z
       .openapi({ description: "Task type, e.g. task or bug." }),
     startDate: nullableResponseTimestamp,
     dueDate: nullableResponseTimestamp,
+    dueDateTimeZone: dueDateTimeZoneSchema,
     recurrence: z.union([taskRecurrenceSchema, z.null()]),
     position: z.number().nullable(),
     createdAt: responseTimestamp,
@@ -132,6 +152,7 @@ export const boardTaskSchema = z
     assigneeId: z.string().nullable(),
     assigneeImage: z.string().nullable(),
     projectId: z.string(),
+    isSubtask: z.boolean().optional(),
     subtaskCounts: z
       .object({
         completed: z.number().int().nonnegative(),
@@ -139,7 +160,19 @@ export const boardTaskSchema = z
       })
       .openapi({
         description:
-          "Direct subtasks in the workspace; completed means a final column in the child project. Public boards count only children in public projects.",
+          "Direct subtasks in the workspace. Completion follows the child's final columns and is preserved on archive. Public boards count only children in public projects.",
+      }),
+    subtaskParents: z
+      .array(
+        z.object({
+          id: z.string(),
+          title: z.string(),
+          projectId: z.string(),
+        }),
+      )
+      .optional()
+      .openapi({
+        description: "Accessible parent tasks; omitted from public boards.",
       }),
     labels: z.array(taskLabelSchema),
     externalLinks: z.array(taskExternalLinkSchema),
@@ -149,6 +182,14 @@ export const boardTaskSchema = z
 export const boardColumnSchema = z
   .object({
     id: z.string().openapi({ description: "The column slug, same as `slug`." }),
+    pageKey: z.string().optional().openapi({
+      description:
+        "Opaque key for matching a public board column across pages. Omitted on private responses.",
+    }),
+    columnId: z.string().optional().openapi({
+      description:
+        "Persistent column ID for board updates. Omitted on public boards.",
+    }),
     slug: z.string(),
     name: z.string(),
     icon: z.string().nullable(),
@@ -172,6 +213,7 @@ export const boardSchema = z
             "True when a project description above 64 KiB is omitted; use project detail or public project description pages for full text.",
         }),
         isPublic: z.boolean().nullable(),
+        includeSubtasks: z.boolean().optional(),
         workspaceId: z.string(),
         backgroundVersion: z.string().nullable(),
         columns: z.array(boardColumnSchema),
@@ -235,6 +277,7 @@ export const taskExportSchema = z
           status: z.string(),
           priority: z.string(),
           dueDate: z.string().nullable().openapi({ format: "date-time" }),
+          dueDateTimeZone: dueDateTimeZoneSchema,
           startDate: z.string().nullable().openapi({ format: "date-time" }),
           userId: z.string().nullable(),
           labels: z
@@ -321,6 +364,7 @@ export const assignedTasksSchema = z
           statusIcon: z.string().nullable(),
           priority: z.string().openapi({ description: priorityDescription }),
           dueDate: nullableResponseTimestamp,
+          dueDateTimeZone: dueDateTimeZoneSchema,
           projectName: z.string(),
           projectSlug: z.string(),
           projectIcon: z.string().nullable(),
@@ -334,3 +378,75 @@ export const assignedTasksSchema = z
     }),
   })
   .openapi("AssignedTasks");
+
+const workspaceBoardTaskSchema = boardTaskSchema
+  .extend({
+    projectSlug: z.string(),
+    projectName: z.string(),
+    projectIcon: z.string().nullable(),
+    workspaceId: z.string(),
+  })
+  .openapi("WorkspaceBoardTask");
+
+export const workspaceBoardSchema = z
+  .object({
+    data: z
+      .object({
+        id: z.string().openapi({
+          description: "Synthetic board id: workspace-board:{workspaceId}.",
+        }),
+        name: z.string(),
+        slug: z.string(),
+        icon: z.string().nullable(),
+        description: z.string().nullable(),
+        isPublic: z.boolean().nullable(),
+        workspaceId: z.string(),
+        backgroundVersion: z.string().nullable(),
+        columns: z.array(
+          boardColumnSchema
+            .extend({ tasks: z.array(workspaceBoardTaskSchema) })
+            .openapi("WorkspaceBoardColumn"),
+        ),
+        archivedTasks: z.array(workspaceBoardTaskSchema),
+        plannedTasks: z.array(workspaceBoardTaskSchema),
+        workspaces: z
+          .array(
+            z
+              .object({ id: z.string(), name: z.string() })
+              .openapi("WorkspaceBoardWorkspace"),
+          )
+          .openapi({
+            description:
+              "The workspaces the board covers, ordered by name: one unless scope=all.",
+          }),
+        projects: z.array(
+          z
+            .object({
+              id: z.string(),
+              name: z.string(),
+              slug: z.string(),
+              icon: z.string().nullable(),
+              workspaceId: z.string(),
+              columnSlugs: z.array(z.string()).openapi({
+                description:
+                  "Column slugs this project defines; a task can only be moved into one of them.",
+              }),
+              finalColumnSlugs: z.array(z.string()).openapi({
+                description:
+                  "Column slugs that mark a task done in this project; merged columns can differ between projects.",
+              }),
+            })
+            .openapi("WorkspaceBoardProject"),
+        ),
+      })
+      .openapi("WorkspaceBoard"),
+    pagination: z
+      .object({
+        total: z.number(),
+        page: z.number(),
+        pageSize: z.number(),
+        totalPages: z.number(),
+      })
+      .openapi("WorkspaceBoardPagination"),
+  })
+  .openapi("WorkspaceBoardResponse");

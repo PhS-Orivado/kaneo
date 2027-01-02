@@ -5,6 +5,7 @@ import { createApp } from "../../apps/api/src/index";
 import { mockAnonymousSession, mockAuthenticatedSession } from "./helpers/auth";
 import { resetTestDatabase } from "./helpers/database";
 import {
+  insertFixture,
   createProjectFixture,
   createWorkspaceMember,
 } from "./helpers/fixtures";
@@ -103,15 +104,12 @@ describe("API integration: project creation", () => {
     const member = await createWorkspaceMember();
     const outsiderId = "user-outsider";
 
-    const [outsider] = await db
-      .insert(schema.userTable)
-      .values({
-        id: outsiderId,
-        email: `${outsiderId}@example.com`,
-        emailVerified: true,
-        name: "Outsider",
-      })
-      .returning();
+    const outsider = await insertFixture(schema.userTable, {
+      id: outsiderId,
+      email: `${outsiderId}@example.com`,
+      emailVerified: true,
+      name: "Outsider",
+    });
 
     mockAuthenticatedSession(outsider);
     const { app } = createApp();
@@ -249,8 +247,56 @@ describe("API integration: project creation", () => {
 
     const conflict = await unarchive(archived.id);
     expect(conflict.status).toBe(409);
-    await expect(conflict.text()).resolves.toContain("(Kanban)");
+    const error = await readErrorBody(conflict);
+    expect(error.code).toBe("CONFLICT");
+    expect(error.message).toContain('"kan"');
+    expect(error.message).toContain("Change one of the keys");
     expect((await unarchive(archivedTwin.id)).status).toBe(409);
     expect((await unarchive(uniqueArchived.id)).status).toBe(200);
+  });
+
+  it("does not reveal a hidden project's name when restoring a conflicting key", async () => {
+    const { user, workspace } = await createWorkspaceMember({ role: "admin" });
+    const workspaceId = workspace.id;
+    const { project: hidden } = await createProjectFixture({
+      workspaceId,
+      name: "Private roadmap",
+      slug: "PLAN",
+    });
+    const { project: archived } = await createProjectFixture({
+      workspaceId,
+      slug: "plan",
+    });
+    await db
+      .update(schema.projectTable)
+      .set({ archivedAt: new Date() })
+      .where(eq(schema.projectTable.id, archived.id));
+    await db.insert(schema.workspaceMemberAccessTable).values({
+      workspaceId,
+      userId: user.id,
+      projectAccess: "selected",
+    });
+    await db.insert(schema.workspaceMemberProjectTable).values({
+      workspaceId,
+      userId: user.id,
+      projectId: archived.id,
+    });
+    mockAuthenticatedSession(user);
+    const { app } = createApp();
+    const list = await app.request(
+      `/api/project?workspaceId=${workspaceId}&includeArchived=true`,
+    );
+    expect(await list.json()).toMatchObject([{ id: archived.id }]);
+
+    const response = await app.request(
+      `/api/project/${archived.id}/unarchive`,
+      {
+        method: "PUT",
+      },
+    );
+    expect(response.status).toBe(409);
+    const body = await response.text();
+    expect(body).not.toContain(hidden.name);
+    expect(body).not.toContain(hidden.id);
   });
 });

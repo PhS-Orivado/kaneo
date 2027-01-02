@@ -86,7 +86,7 @@ const moveProjectRoute = createRoute({
     ),
     404: errorResponse("Project or destination workspace not found"),
     409: errorResponse(
-      "Project key conflict or cross-project task relationships",
+      "Project key conflict, cross-project task relationships, or pending task label deletion",
     ),
   },
 });
@@ -537,8 +537,15 @@ const project = apiRouter<BaseVariables & { workspaceId: string }>()
   })
   .openapi(updateProjectRoute, async (c) => {
     const { id } = c.req.valid("param");
-    const { name, icon, slug, description, isPublic, defaultSprintLengthDays } =
-      c.req.valid("json");
+    const {
+      name,
+      icon,
+      slug,
+      description,
+      isPublic,
+      defaultSprintLengthDays,
+      includeSubtasks,
+    } = c.req.valid("json");
     const workspaceId = c.get("workspaceId");
     const updatedProject = await updateProjectCtrl(
       id,
@@ -550,7 +557,9 @@ const project = apiRouter<BaseVariables & { workspaceId: string }>()
       workspaceId,
       await hasWorkspacePermission(c, { project: ["share"] }),
       defaultSprintLengthDays,
+      includeSubtasks,
     );
+    await publishEvent("project.updated", { projectId: id });
     return c.json(toPublicProject(updatedProject), 200);
   })
   .openapi(deleteProjectRoute, async (c) => {
@@ -563,12 +572,20 @@ const project = apiRouter<BaseVariables & { workspaceId: string }>()
     const { id } = c.req.valid("param");
     const workspaceId = c.get("workspaceId");
     const archivedProject = await archiveProjectCtrl(id, workspaceId);
+    await publishEvent("project.archive_changed", {
+      projectId: id,
+      workspaceId,
+    });
     return c.json(toPublicProject(archivedProject), 200);
   })
   .openapi(unarchiveProjectRoute, async (c) => {
     const { id } = c.req.valid("param");
     const workspaceId = c.get("workspaceId");
     const unarchivedProject = await unarchiveProjectCtrl(id, workspaceId);
+    await publishEvent("project.archive_changed", {
+      projectId: id,
+      workspaceId,
+    });
     return c.json(toPublicProject(unarchivedProject), 200);
   })
   .openapi(uploadProjectBackgroundRoute, async (c) => {

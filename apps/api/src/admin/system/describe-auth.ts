@@ -1,4 +1,5 @@
 import { isSmtpConfigured } from "@kaneo/email";
+import type { EmailStatus } from "../../instance-email/get-email-status";
 import {
   DEFAULT_STORED_SETTINGS,
   type InstanceSettings,
@@ -9,7 +10,7 @@ import { getGithubSsoOAuthCredentials } from "../../utils/github-sso-env";
 import { credentialSetStatus } from "./credential-set-status";
 import type { ServiceStatus } from "./service-status";
 
-export type AuthProvider = {
+type AuthProvider = {
   id: "github" | "google" | "discord" | "custom";
   name: string;
   status: ServiceStatus;
@@ -35,6 +36,25 @@ function customOAuthEndpoint() {
     : "";
 }
 
+function githubStatus(): ServiceStatus {
+  try {
+    const { clientId, clientSecret } = getGithubSsoOAuthCredentials();
+    if (clientId && clientSecret) return "ok";
+  } catch {
+    // An invalid secret file is a configuration warning, not a failed status page.
+  }
+  return [
+    "GITHUB_OAUTH_CLIENT_ID",
+    "GITHUB_OAUTH_CLIENT_SECRET",
+    "GITHUB_OAUTH_CLIENT_SECRET_FILE",
+    "GITHUB_CLIENT_ID",
+    "GITHUB_CLIENT_SECRET",
+    "GITHUB_CLIENT_SECRET_FILE",
+  ].some((name) => env(name))
+    ? "warning"
+    : "not_configured";
+}
+
 /**
  * Which sign-in paths this instance offers. Only booleans and display names
  * leave here: never client ids, secrets, or provider URLs.
@@ -44,17 +64,21 @@ export function describeAuth(
     DEFAULT_STORED_SETTINGS,
     process.env,
   ),
+  email: EmailStatus = {
+    configured: isSmtpConfigured(),
+    codeSignIn: true,
+    passwordFallback: false,
+  },
 ) {
   const disableLoginForm = process.env.DISABLE_LOGIN_FORM === "true";
   const disableRegistration = !instance.registrationEnabled;
   const disablePasswordRegistration = !instance.passwordRegistrationEnabled;
-  const github = getGithubSsoOAuthCredentials();
   const providers: AuthProvider[] = [
     {
       id: "github",
       name: "GitHub",
       // Same resolution as sign-in, so a mixed pair isn't shown as usable.
-      status: credentialSetStatus([github.clientId, github.clientSecret]),
+      status: githubStatus(),
     },
     {
       id: "google",
@@ -87,7 +111,8 @@ export function describeAuth(
     passwordSignIn: !disableLoginForm,
     // Mirrors isEmailCodeSignInAvailable in auth.ts.
     emailOtpSignIn:
-      isSmtpConfigured() &&
+      email.configured &&
+      email.codeSignIn &&
       process.env.DISABLE_EMAIL_OTP_SIGN_IN !== "true" &&
       !disableLoginForm,
     registration: !disableRegistration,

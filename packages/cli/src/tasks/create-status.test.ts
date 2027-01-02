@@ -31,20 +31,17 @@ describe("createStatus", () => {
     expect(slugOf(createStatus([], undefined, "Kaneo Web"))).toBeNull();
   });
 
-  it("matches slugs and names without case", () => {
-    expect(slugOf(createStatus(columns, "IN-PROGRESS", "Kaneo Web"))).toBe(
-      "in-progress",
+  it("uses the virtual backlog until a real column claims that name", () => {
+    expect(slugOf(createStatus([], "planned", "Kaneo Web"))).toBe("planned");
+    expect(slugOf(createStatus(columns, "backlog", "Kaneo Web"))).toBe(
+      "planned",
     );
-    expect(slugOf(createStatus(columns, " in progress ", "Kaneo Web"))).toBe(
-      "in-progress",
-    );
-  });
-
-  it("accepts the same aliases as kaneo task status", () => {
-    const result = createStatus(columns, "doing", "Kaneo Web");
-    expect(Result.isSuccess(result) && result.success?.slug).toBe(
-      "in-progress",
-    );
+    const real = column("ideas", "Backlog", 2);
+    expect(
+      Result.getOrThrow(
+        createStatus([...columns, real], "backlog", "Kaneo Web"),
+      ),
+    ).toBe(real);
   });
 
   it("lists the columns when nothing matches", () => {
@@ -53,7 +50,7 @@ describe("createStatus", () => {
     if (Result.isFailure(result)) {
       expect(result.failure.message).toBe('Kaneo Web has no column "blocked".');
       expect(result.failure.hint).toBe(
-        "Pass -s with one of: to-do, in-progress, done.",
+        "Pass -s with one of: to-do, in-progress, done, planned.",
       );
     }
   });

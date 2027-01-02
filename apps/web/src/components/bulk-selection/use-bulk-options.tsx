@@ -2,7 +2,7 @@ import { Inbox, Rocket } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { SPRINT_FILTER_VALUES } from "@/hooks/use-task-filters";
+import { SPRINT_FILTER_VALUES } from "@/lib/task-filters/sprint-filter-values";
 import { getColumnIcon } from "@/lib/column";
 import { getInitials } from "@/lib/get-initials";
 import { getPriorityLabel } from "@/lib/i18n/domain";

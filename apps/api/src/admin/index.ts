@@ -26,6 +26,7 @@ import sendAdminTestEmail from "./controllers/send-test-email";
 import restoreWorkspace from "./controllers/restore-workspace";
 import transferWorkspaceOwnership from "./controllers/transfer-workspace-ownership";
 import updateWorkspaceMemberRole from "./controllers/update-workspace-member-role";
+import adminEmailRoutes from "./email-routes";
 import adminRoleRoutes from "./role-routes";
 import adminWebhookRoutes from "./webhook-routes";
 import adminSettingsRoutes from "./settings-routes";
@@ -591,6 +592,7 @@ const admin = apiRouter()
   .route("/users", adminUserAccountRoutes)
   .route("/roles", adminRoleRoutes)
   .route("/settings", adminSettingsRoutes)
+  .route("/email", adminEmailRoutes)
   .route("/webhooks", adminWebhookRoutes)
   .route("/", adminUserSecurityRoutes)
   .openapi(getBrandingRoute, async (c) => c.json(await getBranding(), 200))

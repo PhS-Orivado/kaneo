@@ -1,4 +1,5 @@
 import { getBranding } from "../branding/get-branding";
+import { getEmailStatus } from "../instance-email/get-email-status";
 import { getInstanceSettings } from "../instance-settings/get-instance-settings";
 import { apiRouter, createRoute, jsonResponse } from "../openapi";
 import getSettings from "../utils/get-settings";
@@ -23,7 +24,9 @@ const getConfigRoute = createRoute({
 const config = apiRouter().openapi(getConfigRoute, async (c) =>
   c.json(
     {
-      ...getSettings(await getInstanceSettings()),
+      ...getSettings(
+        ...(await Promise.all([getInstanceSettings(), getEmailStatus()])),
+      ),
       branding: await getBranding(),
     },
     200,

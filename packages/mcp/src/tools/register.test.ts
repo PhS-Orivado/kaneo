@@ -3,7 +3,10 @@ import { registerTools } from "./register.js";
 
 type RegisteredTool = {
   name: string;
-  config: { inputSchema?: { parse: (args: unknown) => unknown } };
+  config: {
+    inputSchema?: { parse: (args: unknown) => unknown };
+    annotations?: { readOnlyHint?: boolean };
+  };
   handler: (args: Record<string, unknown>) => Promise<{
     content: Array<{ type: string; text: string }>;
     isError?: boolean;
@@ -31,7 +34,7 @@ function createServerMock() {
 
 describe("registerTools", () => {
   it("registers the MCP tools", () => {
-    const { server } = createServerMock();
+    const { server, tools } = createServerMock();
     const client = { json: vi.fn() };
 
     registerTools(server as never, { client: client as never });
@@ -47,6 +50,34 @@ describe("registerTools", () => {
       expect.any(Object),
       expect.any(Function),
     );
+
+    const readOnlyTools = [
+      "whoami",
+      "list_workspaces",
+      "list_projects",
+      "get_project",
+      "list_tasks",
+      "get_task",
+      "get_task_by_ticket_id",
+      "list_task_comments",
+      "list_workspace_labels",
+      "get_task_relations",
+      "list_workspace_members",
+      "search",
+      "list_project_columns",
+      "list_project_custom_fields",
+      "get_task_custom_field_values",
+      "list_task_time_entries",
+      "get_time_entry",
+      "list_task_activity",
+      "list_notifications",
+    ];
+    expect(readOnlyTools.every((name) => tools.has(name))).toBe(true);
+    for (const [name, tool] of tools) {
+      expect(tool.config.annotations?.readOnlyHint === true).toBe(
+        readOnlyTools.includes(name),
+      );
+    }
   });
 
   it("uses the API-key current-user endpoint for whoami", async () => {
@@ -364,6 +395,125 @@ describe("registerTools", () => {
     expect(client.json).toHaveBeenCalledWith(
       "/api/custom-field/project/project%201",
     );
+  });
+
+  const field = { projectId: "project-1", name: "Triage" };
+
+  it("creates a dropdown custom field with options", async () => {
+    const input = {
+      ...field,
+      type: "dropdown",
+      required: true,
+      options: ["needs-triage", "ready"],
+      defaultValue: "needs-triage",
+    };
+    const result = await tools.get("create_project_custom_field")?.(input);
+
+    expect(client.json).toHaveBeenCalledExactlyOnceWith("/api/custom-field", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+    expect(result?.isError).toBe(false);
+  });
+
+  it.each([
+    ["multiselect", ["API", "Web"], '["API","Web"]'],
+    ["number", 3, "3"],
+    ["boolean", false, "false"],
+  ])(
+    "encodes a %s default when creating a custom field",
+    async (type, defaultValue, encoded) => {
+      await tools.get("create_project_custom_field")?.({
+        ...field,
+        type,
+        defaultValue,
+      });
+
+      const init = client.json.mock.calls[0]?.[1];
+      expect(JSON.parse(init.body)).toEqual({
+        ...field,
+        type,
+        defaultValue: encoded,
+      });
+    },
+  );
+
+  it.each([
+    { ...field, type: "select" },
+    { ...field, name: " ", type: "text" },
+    { name: "Triage", type: "text" },
+  ])("rejects the invalid custom field %j", async (input) => {
+    const result = await tools.get("create_project_custom_field")?.(input);
+
+    expect(result?.isError).toBe(true);
+    expect(client.json).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [{ name: "Status" }, { name: "Status" }],
+    [{ required: false }, { required: false }],
+    [{ options: ["ready", "done"] }, { options: ["ready", "done"] }],
+    [{ hiddenOptions: [] }, { hiddenOptions: [] }],
+    [{ defaultValue: null }, { defaultValue: "" }],
+    [{ defaultValue: ["ready"] }, { defaultValue: '["ready"]' }],
+  ])("updates a custom field with only %j", async (changes, body) => {
+    await tools.get("update_project_custom_field")?.({
+      fieldId: "field 1",
+      ...changes,
+    });
+
+    expect(client.json).toHaveBeenCalledExactlyOnceWith(
+      "/api/custom-field/field%201",
+      { method: "PUT", body: JSON.stringify(body) },
+    );
+  });
+
+  it("reorders a project's custom fields", async () => {
+    await tools.get("reorder_project_custom_fields")?.({
+      projectId: "project 1",
+      fieldIds: ["field-2", "field-1"],
+    });
+
+    expect(client.json).toHaveBeenCalledExactlyOnceWith(
+      "/api/custom-field/reorder/project%201",
+      {
+        method: "PUT",
+        body: JSON.stringify({
+          fields: [
+            { id: "field-2", position: 0 },
+            { id: "field-1", position: 1 },
+          ],
+        }),
+      },
+    );
+  });
+
+  it("deletes a custom field", async () => {
+    await tools.get("delete_project_custom_field")?.({ fieldId: "field 1" });
+
+    expect(client.json).toHaveBeenCalledExactlyOnceWith(
+      "/api/custom-field/field%201",
+      { method: "DELETE" },
+    );
+  });
+
+  it("returns the API's reason when it refuses a custom field change", async () => {
+    client.json.mockRejectedValue(new Error("option still in use"));
+
+    const result = await tools.get("update_project_custom_field")?.({
+      fieldId: "field-1",
+      options: ["done"],
+    });
+
+    expect(result).toEqual({
+      content: [
+        {
+          type: "text",
+          text: JSON.stringify({ error: "option still in use" }, null, 2),
+        },
+      ],
+      isError: true,
+    });
   });
 
   it("reads a task's custom field values", async () => {

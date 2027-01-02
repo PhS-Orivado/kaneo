@@ -5,13 +5,16 @@ import {
   randomBytes,
 } from "node:crypto";
 import { HTTPException } from "hono/http-exception";
+import { resolveFileSecret } from "../utils/file-secret";
 
 const SECRET_PREFIX = "enc:v1:";
 const SECRET_ALGORITHM = "aes-256-gcm";
 const SECRET_IV_BYTES = 12;
 
 function getSecretEncryptionKey() {
-  const rawKey = process.env.NOTIFICATION_SECRET_ENCRYPTION_KEY?.trim();
+  const rawKey = resolveFileSecret(
+    "NOTIFICATION_SECRET_ENCRYPTION_KEY",
+  )?.trim();
   if (!rawKey) {
     return null;
   }
@@ -39,27 +42,15 @@ function decodePart(value: string) {
   return Buffer.from(value, "base64url");
 }
 
-export function isEncryptedSecret(value: string | null | undefined): boolean {
+function isEncryptedSecret(value: string | null | undefined): boolean {
   return typeof value === "string" && value.startsWith(SECRET_PREFIX);
 }
 
-function isValidEncryptedSecret(value: string): boolean {
-  try {
-    decryptSecret(value);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
+/** Encrypts any text as given, whatever it looks like. */
 export function encryptSecret(
   value: string | null | undefined,
 ): string | null | undefined {
   if (value === undefined || value === null) {
-    return value;
-  }
-
-  if (isEncryptedSecret(value) && isValidEncryptedSecret(value)) {
     return value;
   }
 
